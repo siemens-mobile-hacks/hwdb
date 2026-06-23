@@ -16,8 +16,10 @@ bus = "EBU"
 ebu.cs = 1
 ram.size = 0x1000000 # 16 Mb
 
+# S1D13732
+
 [peripheral.GIMMICK]
-type = "s1d13705"
+type = "s1d13732"
 bus = "DIF"
 in = { CS = "CIF_CS", SA0 = "CIF_RS", RESET = "CIF_RESET" }
 
