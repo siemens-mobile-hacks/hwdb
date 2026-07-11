@@ -5,7 +5,7 @@ extends = "include/siemens-sgl-r65.toml"
 
 [peripheral.PMIC]
 type = "d1094xx"
-revision = 0xED
+revision = 0xDB
 
 [gpio.inputs]
 # HWID 341
