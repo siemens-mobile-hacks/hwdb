@@ -12,7 +12,6 @@ port = { A = "ADC:M10" }
 # Same board as the CX70, so the same Sharp LS020 panel.
 [peripheral.LCD0]
 type = "lr38826"
-props = { width = 132, height = 176 }
 
 [peripheral.RF]
 type = "hd155155npeb"

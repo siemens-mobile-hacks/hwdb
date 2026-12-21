@@ -43,7 +43,6 @@ pins = {
 	CD = "DISPLAY_RS",
 	RESET = "DISPLAY_RESET",
 }
-props = { width = 132, height = 176 }
 
 [peripheral.USB_PORT]
 type = "usb-slave-port"

@@ -6,7 +6,6 @@ extends = "include/siemens-sgl-r65.toml"
 
 [peripheral.LCD0]
 type = "lr38826"
-props = { width = 132, height = 176 }
 
 [peripheral.RF]
 type = "hd155155npeb"

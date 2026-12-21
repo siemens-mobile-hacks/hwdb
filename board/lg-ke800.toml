@@ -22,7 +22,7 @@ pins = {
 	WR = "DIF_WR",
 	RESET = "DIF_RESET1",
 }
-props = { width = 240, height = 320, rotation = 0 }
+props = { rotation = 0 }
 
 [peripheral.PMIC]
 pins = { LUSB = "USB_PORT:POWER", PULLUP = "USB_PORT:PULLUP", INTOUT = "SCU:PM_INT" }

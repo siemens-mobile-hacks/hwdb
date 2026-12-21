@@ -14,8 +14,6 @@ pins = {
 	RESET = "DIF_RESET1",
 }
 props = {
-	width = 132,
-	height = 176,
 	bgr-filter = true,
 	rotation = 180,
 }
