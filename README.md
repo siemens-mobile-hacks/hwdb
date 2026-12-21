@@ -2,7 +2,7 @@
 
 Hardware descriptions of the phones and their chips, and the generators that turn them into code and catalogs:
 
-- `*.cfg`: SoCs (modules, interrupts, DMA, pins, monitor signals, QEMU integration, DSP).
+- `soc/<family>/<chip>.cfg`: SoCs (modules, interrupts, DMA, pins, monitor signals, QEMU integration, DSP).
 - `ip/<vendor>/`: on-chip module registers by IP vendor (`ifx`, `amba`).
 - `dsp/`: DSP peripheral registers.
 - `chip/<class>/`: registers of external chips; `chip/flash/cfi/`: flash CFI dumps.

@@ -69,20 +69,13 @@ sub monitorSignals {
 	return $self->{monitor_signals};
 }
 
+# SoC descriptions are soc/<family>/<chip>.cfg; the file name is the chip name.
+sub getCpuFiles {
+	return glob(getDataDir().'/soc/*/*.cfg');
+}
+
 sub getCpus {
-	my $path = getDataDir();
-	opendir my $fp, $path or die "opendir($path): $!";
-	my @files = readdir $fp;
-	closedir $fp;
-	
-	my $cpus = [];
-	for my $file (sort { $b cmp $a } @files) {
-		next if !-f $path."/".$file;
-		next if $file !~ /^pmb.*?\.cfg$/i;
-		$file =~ s/\.cfg$//gi;
-		push @$cpus, $file;
-	}
-	return $cpus;
+	return [sort { $b cmp $a } map { basename($_, '.cfg') } getCpuFiles()];
 }
 
 sub setGpios {
@@ -297,7 +290,8 @@ sub loadCPU {
 		return;
 	}
 	
-	my $file = getDataDir().'/'.$cpu.'.cfg';
+	my ($file) = grep { basename($_, '.cfg') eq $cpu } getCpuFiles();
+	die "Unknown CPU: $cpu" if !$file;
 	my @packages;
 	
 	$self->{name} = $cpu;
