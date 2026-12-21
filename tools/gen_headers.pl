@@ -16,13 +16,13 @@ my $pmb887x_private = "// IWYU pragma: private, include <pmb887x.h>";
 genPeripheralHeaders();
 
 # CPU regs
-my $cpu_file = dirname(__FILE__).'/../lib/gen/cpu.h';
+my $cpu_file = dirname(__FILE__).'/../../bsp/lib/gen/cpu.h';
 my $cpu_str = "#pragma once\n$pmb887x_private\n\n";
 
 for my $cpu (@{Sie::CpuMetadata::getCpus()}) {
 	my $cpu_meta = Sie::CpuMetadata->new($cpu);
 	
-	my $file = dirname(__FILE__).'/../lib/gen/'.$cpu.'_regs.h';
+	my $file = dirname(__FILE__).'/../../bsp/lib/gen/'.$cpu.'_regs.h';
 	
 	my $str = "#pragma once\n$pmb887x_private\n";
 	$str .= "#include <pmb887x.h>\n\n";
@@ -73,7 +73,7 @@ print F $cpu_str;
 close F;
 
 # Boards
-my $board_file = dirname(__FILE__).'/../lib/gen/board.h';
+my $board_file = dirname(__FILE__).'/../../bsp/lib/gen/board.h';
 my $board_str = "#pragma once\n$pmb887x_private\n\n";
 
 for my $board (@{Sie::BoardMetadata::getBoards()}) {
@@ -85,7 +85,7 @@ for my $board (@{Sie::BoardMetadata::getBoards()}) {
 	my $board_file = lc($board_meta->{name});
 	$board_file =~ s/-/_/g;
 	
-	my $file = dirname(__FILE__).'/../lib/gen/board_'.$board_file.'.h';
+	my $file = dirname(__FILE__).'/../../bsp/lib/gen/board_'.$board_file.'.h';
 	my $str = "#pragma once\n$pmb887x_private\n\n";
 	
 	$str .= "#define ".uc($board_meta->cpu()->{name})."\n";
@@ -120,7 +120,7 @@ close F;
 
 sub genPeripheralHeaders {
 	my $cpu_meta = Sie::CpuMetadata->new("generic");
-	my $root = dirname(__FILE__).'/../lib/gen/peripheral';
+	my $root = dirname(__FILE__).'/../../bsp/lib/gen/peripheral';
 
 	for my $peripheral (@{$cpu_meta->getAllPeripherals()}) {
 		my $relative_path = $peripheral->{relative_path};

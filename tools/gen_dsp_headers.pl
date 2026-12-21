@@ -7,7 +7,7 @@ use lib dirname(__FILE__).'/lib';
 use Sie::CpuMetadata;
 use Sie::Utils;
 
-my $output_dir = dirname(__FILE__).'/../lib/gen';
+my $output_dir = dirname(__FILE__).'/../../bsp/lib/gen';
 my $qemu = 0;
 my $qemu_regs_header;
 

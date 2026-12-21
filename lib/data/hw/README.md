@@ -1,6 +1,6 @@
 # Hardware catalog
 
-Run these commands from the BSP root. CI publishes both files alongside metadata.json.
+Run these commands from the repository root. CI publishes both files alongside metadata.json.
 
 ```sh
 perl tools/gen_chips.pl > chips.json
