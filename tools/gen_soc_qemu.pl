@@ -37,12 +37,14 @@ my $chips = "#include \"qemu/osdep.h\"\n#include \"chip.h\"\n\n";
 $chips .= genChip($_) for @chips;
 writeFile($chips_file, tabsToSpaces($chips =~ s/\n+\z/\n/r));
 
+# Each DSP hardware version is described once; the SoCs that use it carry the same description.
+my %dsps = map { (sprintf("%04X", $_->dspHardwareVersion()) => $_) } grep { defined($_->dspHardwareVersion()) } @chips;
 my $dsp_configs = "#include \"qemu/osdep.h\"\n#include \"config.h\"\n#include \"peripheral/regs.h\"\n\n";
-$dsp_configs .= genDspConfig($_) for @chips;
+$dsp_configs .= genDspConfig($_, $dsps{$_}) for sort keys %dsps;
 $dsp_configs .= "const IfxDspConfig *ifx_dsp_config_find(uint16_t hardware_version) {\n";
 $dsp_configs .= "\tswitch (hardware_version) {\n";
-for my $cpu_meta (@chips) {
-	$dsp_configs .= sprintf("\t\tcase 0x%04X:\n\t\t\treturn &%s_dsp_config;\n", $cpu_meta->dspHardwareVersion(), $cpu_meta->{name});
+for my $version (sort keys %dsps) {
+	$dsp_configs .= sprintf("\t\tcase 0x%s:\n\t\t\treturn &dsp_%s_config;\n", $version, lc($version));
 }
 $dsp_configs .= "\t\tdefault:\n\t\t\treturn NULL;\n\t}\n}\n";
 writeFile($dsp_configs_file, tabsToSpaces($dsp_configs));
@@ -242,7 +244,9 @@ sub genChip {
 	$str .= sprintf("\t.sram_mirrors_end = 0x%08X,\n", $mirror_end);
 	$str .= sprintf("\t.sram_mirrors_step = 0x%X,\n", $mirror_step);
 	$str .= sprintf("\t.brom_base = 0x%08X,\n", parseAnyInt(socValue($cpu_meta, "brom", 1)->[0]));
+	die "Missing DSP ROM version in $cpu.cfg" if !defined($cpu_meta->dspRomVersion());
 	$str .= sprintf("\t.dsp_hardware_version = 0x%04X,\n", $cpu_meta->dspHardwareVersion());
+	$str .= sprintf("\t.dsp_rom_version = 0x%04X,\n", $cpu_meta->dspRomVersion());
 	$str .= "\t.modules = ${cpu}_modules,\n";
 	$str .= "\t.modules_count = ARRAY_SIZE(${cpu}_modules),\n";
 	$str .= "\t.pads = ${cpu}_pads,\n";
@@ -331,18 +335,16 @@ sub getPageMask {
 }
 
 sub genDspConfig {
-	my ($cpu_meta) = @_;
+	my ($version, $cpu_meta) = @_;
 
-	my $cpu = $cpu_meta->{name};
+	my $var = "dsp_".lc($version);
 	my $program_rom = getDspMemory($cpu_meta, "P", "PROM_FIXED");
 	my $shared_ram = getDspMemory($cpu_meta, "D", "SHARED_RAM");
 	getDspMemory($cpu_meta, "D", "DEMODULATOR_RAM");
 	my $y_ram = getDspMemory($cpu_meta, "D", "YRAM");
 	my @program_pages = getDspPages($cpu_meta, "P", "PROM_PAGE");
 	my @data_pages = getDspPages($cpu_meta, "D", "DROM_PAGE");
-	die "Missing $cpu DSP ROM version" if !defined($cpu_meta->dspRomVersion());
-	die "Missing $cpu DSP hardware version" if !defined($cpu_meta->dspHardwareVersion());
-	die "Missing $cpu DSP ROM pages" if !@program_pages || !@data_pages;
+	die "Missing DSP $version ROM pages" if !@program_pages || !@data_pages;
 	# A CPU without a fixed data ROM pages its whole data ROM window.
 	my ($data_fixed) = grep { $_->{space} eq "D" && $_->{name} eq "DROM_FIXED" } @{$cpu_meta->dspMemory()};
 	my $data_rom_base = $data_fixed ? $data_fixed->{base} : $data_pages[0]->{base};
@@ -356,13 +358,13 @@ sub genDspConfig {
 	}
 
 	my @modules = values %{$cpu_meta->dspModules()};
-	die "Missing $cpu DSP modules" if !@modules;
+	die "Missing DSP $version modules" if !@modules;
 	my $mmio_base = min(map { $_->{base} } @modules);
 	my $mmio_end = max(map { $_->{base} + $_->{size} } @modules);
-	die "Invalid $cpu DSP interrupt module base" if $cpu_meta->dspModules()->{INT}->{base} != $mmio_base;
+	die "Invalid DSP $version interrupt module base" if $cpu_meta->dspModules()->{INT}->{base} != $mmio_base;
 	$mmio_end = ($mmio_end + 0xFF) & ~0xFF;
 
-	my $str = "static const IfxDspPeripheralConfig ${cpu}_dsp_peripherals[] = {\n";
+	my $str = "static const IfxDspPeripheralConfig ${var}_peripherals[] = {\n";
 	for my $module (sort { $a->{base} <=> $b->{base} } @modules) {
 		my $memory = getDspPeripheralMemory($cpu_meta, $module);
 
@@ -384,10 +386,9 @@ sub genDspConfig {
 	}
 	$str .= "};\n\n";
 
-	$str .= "static const IfxDspConfig ${cpu}_dsp_config = {\n";
-	$str .= "\t.name = \"$cpu\",\n";
-	$str .= sprintf("\t.default_rom_version = 0x%04X,\n", $cpu_meta->dspRomVersion());
-	$str .= sprintf("\t.hardware_version = 0x%04X,\n", $cpu_meta->dspHardwareVersion());
+	$str .= "static const IfxDspConfig ${var}_config = {\n";
+	$str .= "\t.name = \"$version\",\n";
+	$str .= sprintf("\t.hardware_version = 0x%s,\n", $version);
 	$str .= sprintf("\t.page_field_mask = 0x%04X,\n", $page_mask);
 	$str .= sprintf("\t.program_page_shift = %u,\n", $program_page_shift);
 	$str .= sprintf("\t.program_rom_base = 0x%04X,\n", $program_rom->{base});
@@ -401,8 +402,8 @@ sub genDspConfig {
 	$str .= sprintf("\t.y_space_base = 0x%04X,\n", $y_ram->{base});
 	$str .= sprintf("\t.mmio_base = 0x%04X,\n", $mmio_base);
 	$str .= sprintf("\t.mmio_size = 0x%04X,\n", $mmio_end - $mmio_base);
-	$str .= "\t.peripherals = ${cpu}_dsp_peripherals,\n";
-	$str .= "\t.peripheral_count = ARRAY_SIZE(${cpu}_dsp_peripherals),\n";
+	$str .= "\t.peripherals = ${var}_peripherals,\n";
+	$str .= "\t.peripheral_count = ARRAY_SIZE(${var}_peripherals),\n";
 	$str .= "};\n\n";
 	return $str;
 }
