@@ -11,47 +11,66 @@ use Sie::CpuMetadata;
 use Sie::BoardMetadata;
 use Sie::Utils;
 
-my $pmb887x_private = "// IWYU pragma: private, include <pmb887x.h>";
+# Header conventions of each SoC family: the BSP umbrella header, the IRQ macro prefix and the Infineon-only
+# sections (GPIO numbers, DMA request selectors, the common module registers, boards and external chips).
+my %FAMILIES = (
+	pmb887x	=> { header => "pmb887x.h", irq_prefix => "VIC_", ifx => 1 },
+	omap	=> { header => "omap.h", irq_prefix => "", ifx => 0 },
+);
 
-genPeripheralHeaders();
+die "Usage: $0 FAMILY OUT_DIR\n" if @ARGV != 2;
+my ($family_name, $out_dir) = @ARGV;
+my $family = $FAMILIES{$family_name} or die "Unknown SoC family: $family_name\n";
+my $private = "// IWYU pragma: private, include <$family->{header}>";
+my @cpus = grep { Sie::CpuMetadata->new($_)->{family} eq $family_name } @{Sie::CpuMetadata::getCpus()};
+
+genPeripheralHeaders() if $family->{ifx};
 
 # CPU regs
-my $cpu_file = dirname(__FILE__).'/../../bsp/lib/gen/cpu.h';
-my $cpu_str = "#pragma once\n$pmb887x_private\n\n";
+my $cpu_file = "$out_dir/cpu.h";
+my $cpu_str = "#pragma once\n$private\n\n";
 
-for my $cpu (@{Sie::CpuMetadata::getCpus()}) {
+for my $cpu (@cpus) {
 	my $cpu_meta = Sie::CpuMetadata->new($cpu);
 	
-	my $file = dirname(__FILE__).'/../../bsp/lib/gen/'.$cpu.'_regs.h';
+	my $file = "$out_dir/${cpu}_regs.h";
 	
-	my $str = "#pragma once\n$pmb887x_private\n";
-	$str .= "#include <pmb887x.h>\n\n";
+	my $str = "#pragma once\n$private\n";
+	$str .= "#include <$family->{header}>\n\n";
 	
 	my $irqs = {};
+	my $irq_values = {};
 	for my $id (@{$cpu_meta->getModuleNames()}) {
 		my $module = $cpu_meta->{modules}->{$id};
 		
 		for my $irq_name (keys %{$module->{irqs}}) {
-			$irqs->{"VIC_".$module->{name}.($irq_name ? "_".$irq_name : "")."_IRQ"} = $module->{irqs}->{$irq_name};
+			my $macro = $family->{irq_prefix}.$module->{name}.($irq_name ? "_".$irq_name : "")."_IRQ";
+			my $line = $module->{irq_lines}->{$irq_name};
+			$irqs->{$macro} = $module->{irqs}->{$irq_name};
+			$irq_values->{$macro} = "IRQ_$line->{controller}($line->{line})" if $line;
 		}
 	}
-	$irqs->{VIC_IRQ_COUNT} = $cpu_meta->{irq_count};
+	$irqs->{VIC_IRQ_COUNT} = $cpu_meta->{irq_count} if $family->{ifx};
 	
-	$str .= "// GPIO numbers\n";
-	$str .= getGpioHeader($cpu_meta->gpios(), 1);
-	$str .= "\n";
+	if ($family->{ifx}) {
+		$str .= "// GPIO numbers\n";
+		$str .= getGpioHeader($cpu_meta->gpios(), 1);
+		$str .= "\n";
+	}
 	
 	$str .= "// IRQ numbers\n";
-	$str .= getIrqsHeader($irqs);
+	$str .= getIrqsHeader($irqs, $irq_values);
 	$str .= "\n";
 
-	$str .= "// DMA requests\n";
-	$str .= getDmaHeader($cpu_meta->{dma});
-	$str .= "\n";
-	
-	$str .= "// Common regs for all modules\n";
-	$str .= getCommonRegsHeader($cpu_meta, $cpu_meta->{common});
-	$str .= "\n";
+	if ($family->{ifx}) {
+		$str .= "// DMA requests\n";
+		$str .= getDmaHeader($cpu_meta->{dma});
+		$str .= "\n";
+
+		$str .= "// Common regs for all modules\n";
+		$str .= getCommonRegsHeader($cpu_meta, $cpu_meta->{common});
+		$str .= "\n";
+	}
 	
 	for my $id (@{$cpu_meta->getModuleNames()}) {
 		my $module = $cpu_meta->{modules}->{$id};
@@ -68,16 +87,20 @@ for my $cpu (@{Sie::CpuMetadata::getCpus()}) {
 	$cpu_str .= "#endif\n\n";
 }
 
+$cpu_str =~ s/\n+\z/\n/;
 open(F, ">$cpu_file") or die "open($cpu_file): $!";
 print F $cpu_str;
 close F;
 
+exit if !$family->{ifx};
+
 # Boards
-my $board_file = dirname(__FILE__).'/../../bsp/lib/gen/board.h';
-my $board_str = "#pragma once\n$pmb887x_private\n\n";
+my $board_file = "$out_dir/board.h";
+my $board_str = "#pragma once\n$private\n\n";
 
 for my $board (@{Sie::BoardMetadata::getBoards()}) {
 	my $board_meta = Sie::BoardMetadata->new($board);
+	next if $board_meta->cpu()->{family} ne $family_name;
 	
 	my $board_name = uc($board_meta->{name});
 	$board_name =~ s/-/_/g;
@@ -85,8 +108,8 @@ for my $board (@{Sie::BoardMetadata::getBoards()}) {
 	my $board_file = lc($board_meta->{name});
 	$board_file =~ s/-/_/g;
 	
-	my $file = dirname(__FILE__).'/../../bsp/lib/gen/board_'.$board_file.'.h';
-	my $str = "#pragma once\n$pmb887x_private\n\n";
+	my $file = "$out_dir/board_$board_file.h";
+	my $str = "#pragma once\n$private\n\n";
 	
 	$str .= "#define ".uc($board_meta->cpu()->{name})."\n";
 	$str .= "#define BOARD_NAME \"$board_meta->{name}\"\n\n";
@@ -114,13 +137,14 @@ for my $board (@{Sie::BoardMetadata::getBoards()}) {
 	close F;
 }
 
+$board_str =~ s/\n+\z/\n/;
 open(F, ">$board_file") or die "open($board_file): $!";
 print F $board_str;
 close F;
 
 sub genPeripheralHeaders {
 	my $cpu_meta = Sie::CpuMetadata->new("generic");
-	my $root = dirname(__FILE__).'/../../bsp/lib/gen/peripheral';
+	my $root = "$out_dir/peripheral";
 
 	for my $peripheral (@{$cpu_meta->getAllPeripherals()}) {
 		my $relative_path = $peripheral->{relative_path};
@@ -310,11 +334,11 @@ sub getGpioHeader {
 }
 
 sub getIrqsHeader {
-	my ($irqs) = @_;
+	my ($irqs, $values) = @_;
 	
 	my @header;
 	for my $irq_name (getSortedKeys($irqs)) {
-		push @header, ["#define", $irq_name, $irqs->{$irq_name}];
+		push @header, ["#define", $irq_name, $values->{$irq_name} // $irqs->{$irq_name}];
 	}
 	return printTable(\@header)."\n";
 }
@@ -365,18 +389,16 @@ sub genModuleHeader {
 	
 	if (!$module->{common}) {
 		if ($module->{multi}) {
-			$name =~ s/\d+$//g;
+			$name = $module->{base_name};
 			$prefix = $name."_";
-			
-			return "" if ($module->{name} !~ /[^\d]0$/);
-			
-			for my $neighbor_id (@{$cpu_meta->getModuleNames()}) {
-				my $neighbor_module = $cpu_meta->{modules}->{$neighbor_id};
-				if ($neighbor_id =~ s/^\Q$name\E\d+$//) {
-					push @header, ["#define", $neighbor_module->{name}."_BASE", sprintf("0x%08X", $neighbor_module->{base})];
-					push @header, ["#define", $neighbor_module->{name}, sprintf("0x%08X", $neighbor_module->{base})];
-					push @header, [];
-				}
+
+			my @instances = grep { $_->{block} eq $module->{block} } map { $cpu_meta->{modules}->{$_} } @{$cpu_meta->getModuleNames()};
+			return "" if $instances[0] != $module;
+
+			for my $instance (@instances) {
+				push @header, ["#define", $instance->{name}."_BASE", sprintf("0x%08X", $instance->{base})];
+				push @header, ["#define", $instance->{name}, sprintf("0x%08X", $instance->{base})];
+				push @header, [];
 			}
 		} else {
 			push @header, ["#define", $module->{name}."_BASE", sprintf("0x%08X", $module->{base})];
@@ -431,15 +453,15 @@ sub genModuleHeader {
 		if (!$module->{common}) {
 			if ($reg->{start} != $reg->{end}) {
 				if ($module->{multi}) {
-					push @header, ["#define", $prefix.$reg_name."(base, n)", sprintf("MMIO32(base + 0x%02X + ((n) * 0x%X))", $reg->{start}, $reg->{step})];
+					push @header, ["#define", $prefix.$reg_name."(base, n)", sprintf("MMIO%d(base + 0x%02X + ((n) * 0x%X))", $module->{access}, $reg->{start}, $reg->{step})];
 				} else {
-					push @header, ["#define", $prefix.$reg_name."(n)", sprintf("MMIO32(%s + 0x%02X + ((n) * 0x%X))", $module->{name}."_BASE", $reg->{start}, $reg->{step})];
+					push @header, ["#define", $prefix.$reg_name."(n)", sprintf("MMIO%d(%s + 0x%02X + ((n) * 0x%X))", $module->{access}, $module->{name}."_BASE", $reg->{start}, $reg->{step})];
 				}
 			} else {
 				if ($module->{multi}) {
-					push @header, ["#define", $prefix.$reg_name."(base)", sprintf("MMIO32((base) + 0x%02X)", $reg->{start})];
+					push @header, ["#define", $prefix.$reg_name."(base)", sprintf("MMIO%d((base) + 0x%02X)", $module->{access}, $reg->{start})];
 				} else {
-					push @header, ["#define", $prefix.$reg_name, sprintf("MMIO32(%s + 0x%02X)", $module->{name}."_BASE", $reg->{start})];
+					push @header, ["#define", $prefix.$reg_name, sprintf("MMIO%d(%s + 0x%02X)", $module->{access}, $module->{name}."_BASE", $reg->{start})];
 				}
 			}
 		}
@@ -487,7 +509,7 @@ sub genModuleHeader {
 	if (!$module->{common}) {
 		if ($module->{type} eq "AMBA") {
 			$module_descr = sprintf("// %s [AMBA PL%03X]\n", $module->{name}, $module->{id} & 0xFFF);
-		} elsif ($module->{type} eq "MODULE") {
+		} elsif ($module->{type} eq "IFX") {
 			my $MOD_REV = $module->{id} & 0xFF;
 			my $MOD_NUM = ($module->{id} >> 16) & 0xFFFF;
 			my $MOD_32BIT = ($module->{id} >> 8) & 0xFF;

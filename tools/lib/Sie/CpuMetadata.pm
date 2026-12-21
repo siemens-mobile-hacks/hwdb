@@ -293,6 +293,7 @@ sub loadCPU {
 	
 	my ($file) = grep { basename($_, '.cfg') eq $cpu } getCpuFiles();
 	die "Unknown CPU: $cpu" if !$file;
+	$self->{family} = basename(dirname($file));
 	my @packages;
 	
 	$self->{name} = $cpu;
@@ -312,9 +313,13 @@ sub loadCPU {
 			my ($key, $version) = split("\t", $line);
 			die "Invalid DSP hardware version: $line" if !defined($version);
 			$self->{dsp_hardware_version} = parseAnyInt($version);
-		} elsif ($line =~ /^\.(icache|chip_id|default_rev|default_uid|sram|sram_mirrors|brom)\s+(.+)$/) {
+		} elsif ($line =~ /^\.(width|icache|chip_id|default_rev|default_uid|sram|sram_mirrors|brom)\s+(.+)$/) {
 			die "Duplicate .$1: $line" if exists $self->{soc}->{$1};
 			$self->{soc}->{$1} = [split(/\s+/, $2)];
+		} elsif ($line =~ /^\.irq_controller\s+(\w+)\s+(\S+)$/) {
+			$self->{irq_controllers}->{$1} = parseAnyInt($2);
+		} elsif ($line =~ /^\.multi\s+(\S+)$/) {
+			$self->{multi_blocks}->{$1} = 1;
 		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel)\s+(.+)$/) {
 			push @{$self->{soc_wiring}->{$1}}, [split(/\s+/, $2)];
 		} elsif ($line =~ /^\.irq_count/) {
@@ -377,7 +382,7 @@ sub loadCPU {
 			my ($name, $addr, $type, $id, $clock, $bus, $irqs) = split("\t", $line);
 			
 			push @{$self->{available_modules}}, {
-				id		=> parseAnyInt($id),
+				id		=> $type eq 'IP' ? $id : parseAnyInt($id),
 				type	=> $type,
 				base	=> parseAnyInt($addr),
 				name	=> $name,
@@ -466,15 +471,14 @@ sub loadDspModules {
 sub findModuleDef {
 	my ($self, $def, $module) = @_;
 	
+	return $def->{id} eq $module->{block} if $def->{type} eq 'IP';
 	return 0 if $def->{type} ne $module->{type};
 	
-	if ($def->{type} eq 'MODULE') {
+	if ($def->{type} eq 'IFX') {
 		return 1 if grep { $def->{id} == $_ } @{$module->{ids}};
 		return 0;
 	} elsif ($def->{type} eq 'AMBA') {
 		return ($def->{id} & 0xFFF) == $module->{id};
-	} elsif ($def->{type} eq 'NATIVE') {
-		return $def->{id} == $module->{id};
 	} else {
 		die "Invalid type: ".$def->{type};
 	}
@@ -549,6 +553,7 @@ sub loadModules {
 
 	for my $file (reverse getModuleFiles()) {
 		my $module = $self->parseModule($file);
+		($module->{block} = $file) =~ s{^.*/ip/(.+)\.cfg$}{$1};
 		
 		for my $id (@{$module->{ids}}) {
 			die sprintf("Module %s:%08X already defined", $module->{type}, $id)
@@ -561,6 +566,7 @@ sub loadModules {
 				my $new_module = dclone($module);
 				$new_module->{id} = $def->{id};
 				$new_module->{base_name} = $new_module->{name};
+				$new_module->{type} = $def->{type};
 				$new_module->{base} = $def->{base};
 				$new_module->{name} = $def->{name};
 				$new_module->{clock} = $def->{clock};
@@ -576,7 +582,14 @@ sub loadModules {
 						if ($irq ne "-") {
 							die sprintf("Module %s has a connected irq after an unconnected one", $def->{name})
 								if $irq_num != scalar(keys %{$new_module->{irqs}});
-							$new_module->{irqs}->{$new_module->{irqs_needed}->[$irq_num]} = $irq;
+							my $irq_name = $new_module->{irqs_needed}->[$irq_num];
+							if ($irq =~ /^(\w+):(\d+)$/) {
+								die "$self->{name}: unknown interrupt controller in $def->{name}: $irq"
+									if !exists $self->{irq_controllers}->{$1};
+								$new_module->{irq_lines}->{$irq_name} = { controller => $1, line => int($2) };
+								$irq = $self->{irq_controllers}->{$1} + $2;
+							}
+							$new_module->{irqs}->{$irq_name} = $irq;
 						}
 						$irq_num++;
 					}
@@ -585,6 +598,41 @@ sub loadModules {
 				$self->{modules}->{$def->{name}} = $new_module;
 			}
 		}
+	}
+
+	die "$self->{name}: .width is required" if !$self->{soc}->{width};
+	my $soc_width = $self->{soc}->{width}->[0];
+	for my $module (values %{$self->{modules}}) {
+		$module->{width} //= $soc_width;
+		$module->{access} //= $soc_width;
+		checkModuleWidth($module);
+	}
+
+	# A block with several instances, or one the SoC marks with .multi, gets register macros that take the base.
+	my %instances;
+	$instances{$_->{block}}++ for values %{$self->{modules}};
+	for my $block (keys %{$self->{multi_blocks} // {}}) {
+		die "$self->{name}: .multi names a block without an instance: $block" if !$instances{$block};
+	}
+	for my $module (values %{$self->{modules}}) {
+		$module->{multi} = $instances{$module->{block}} > 1 || $self->{multi_blocks}->{$module->{block}} ? 1 : 0;
+	}
+}
+
+# Infineon modules report their bus width in the ID: class 0xC0 is a 32-bit module, the others are 16-bit.
+# Every register must be reachable with the access width of the headers.
+sub checkModuleWidth {
+	my ($module) = @_;
+	my $access_bytes = $module->{access} / 8;
+
+	if ($module->{type} eq 'IFX') {
+		my $id_width = (($module->{id} >> 8) & 0xFF) == 0xC0 ? 32 : 16;
+		die sprintf("%s: .width %d does not match ID %08X", $module->{name}, $module->{width}, $module->{id})
+			if $module->{width} != $id_width;
+	}
+	for my $reg (values %{$module->{regs}}) {
+		die sprintf("%s: register %s at 0x%X is not aligned to the %d-bit access", $module->{name}, $reg->{name}, $reg->{start}, $module->{access})
+			if $reg->{start} % $access_bytes || $reg->{step} % $access_bytes;
 	}
 }
 
@@ -600,7 +648,7 @@ sub parseModule {
 	
 	my $module = {
 		ids			=> [],
-		type		=> 'MODULE',
+		type		=> '',
 		qemu		=> undef,
 		regs		=> {},
 		regions		=> {},
@@ -689,8 +737,11 @@ sub parseModule {
 						$module->{$key} = $value;
 					} elsif ($key eq "id") {
 						$module->{ids} = [map { parseAnyInt($_) } split(/\s*,\s*/, $value)];
-					} elsif ($key eq "size" || $key eq "multi" || $key eq "addr") {
+					} elsif ($key eq "size" || $key eq "addr") {
 						$module->{$key} = parseAnyInt($value);
+					} elsif ($key eq "width" || $key eq "access") {
+						die("Invalid .$key: '$line' in $file") if $value !~ /^(8|16|32)$/;
+						$module->{$key} = $value;
 					} else {
 						die("Invalid: '$line'");
 					}
@@ -781,7 +832,7 @@ sub parseModule {
 	}
 	close $fp;
 	
-	if ($module->{type} ne "MODULE") {
+	if ($module->{type} eq "AMBA") {
 		die Dumper($module) if scalar(@{$module->{ids}}) != 1;
 		$module->{id} = $module->{ids}->[0];
 	}

@@ -143,7 +143,7 @@ sub genChip {
 		push @modules, [
 			cString($module->{name}).",",
 			cString($module->{qemu}).",",
-			sprintf("0x%08X,", $module->{id}),
+			sprintf("0x%08X,", $module->{type} eq 'IP' ? 0 : $module->{id}),
 			sprintf("0x%08X,", $module->{base}),
 			cString($module->{clock}).",",
 			cString($module->{bus}).",",

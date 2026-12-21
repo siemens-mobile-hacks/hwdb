@@ -14,6 +14,7 @@ use Sie::Utils;
 if ($ARGV[0] && $ARGV[0] eq "gen_all") {
 	my $out_dir = $ARGV[1];
 	my $index_data = [];
+	my %cpus_with_boards;
 
 	my @boards = glob(dirname(__FILE__).'/../board/*.toml');
 	for my $file (@boards) {
@@ -23,28 +24,15 @@ if ($ARGV[0] && $ARGV[0] eq "gen_all") {
 		my $board = basename($file);
 		$board =~ s/\.toml$//g;
 
-		my $idc_data = "#include <idc.idc>\nstatic main() {\n";
-		my $txt_data = "";
-		my $board_meta = Sie::BoardMetadata->new($board);
-		my $cpu_meta = $board_meta->cpu();
+		my $cpu_meta = Sie::BoardMetadata->new($board)->cpu();
+		$cpus_with_boards{$cpu_meta->{name}} = 1;
+		push @$index_data, writeSymbols($out_dir, $name, $cpu_meta);
+	}
 
-		for my $id (@{$cpu_meta->getModuleNames()}) {
-			my $module = $cpu_meta->{modules}->{$id};
-			$txt_data .= genModuleSymbols($cpu_meta, $module, 0);
-			$idc_data .= genModuleSymbols($cpu_meta, $module, 1);
-		}
-
-		push @$index_data, {
-			"name"		=> $name,
-			"ida"		=> "cpu-$name.idc",
-			"ghidra"	=> "cpu-$name.txt",
-			"cpu"		=> $cpu_meta->{name},
-		};
-
-		$idc_data .= "}\n";
-
-		write_file("$out_dir/cpu-$name.idc", $idc_data);
-		write_file("$out_dir/cpu-$name.txt", $txt_data);
+	# A SoC without a board in board/ (for example one the emulator does not run) gets symbols of its own.
+	for my $cpu (sort @{Sie::CpuMetadata::getCpus()}) {
+		next if $cpus_with_boards{$cpu};
+		push @$index_data, writeSymbols($out_dir, uc($cpu), Sie::CpuMetadata->new($cpu));
 	}
 	write_file("$out_dir/index.json", JSON::PP->new->encode($index_data));
 } else {
@@ -83,13 +71,14 @@ sub genModuleSymbols {
 	my $last_reg_offset = max(map { $_->{end} } values %{$module->{regs}});
 	return "" if !defined $last_reg_offset;
 
+	my $step = $module->{access} / 8;
+	my $type = { 1 => "unsigned char", 2 => "unsigned short", 4 => "unsigned int" }->{$step};
 	my $symbols = [];
-	for (my $i = 0; $i <= $last_reg_offset; $i += 4) {
+	for (my $i = 0; $i <= $last_reg_offset; $i += $step) {
 		if ($gen_idc) {
-			push @$symbols, sprintf("\tMakeName(0x%08X, \"%s_%02X\"); SetType(0x%08X, \"volatile unsigned int\");", $module->{base} + $i, $module->{name}, $i, $module->{base} + $i);
+			push @$symbols, sprintf("\tMakeName(0x%08X, \"%s_%02X\"); SetType(0x%08X, \"volatile %s\");", $module->{base} + $i, $module->{name}, $i, $module->{base} + $i, $type);
 		} else {
-			# push @$symbols, sprintf("%s_%02X %08X l", $module->{name}, $i, $module->{base} + $i);
-			push @$symbols, sprintf("D\t%08X\t%s_%02X\tunsigned int", $module->{base} + $i, $module->{name}, $i);
+			push @$symbols, sprintf("D\t%08X\t%s_%02X\t%s", $module->{base} + $i, $module->{name}, $i, $type);
 		}
 	}
 	
@@ -102,22 +91,42 @@ sub genModuleSymbols {
 				my $reg_name = sprintf("%s_%s%d", $module->{name}, $reg->{name}, $index);
 				$reg_name = $alt_names->{$i} if (exists $alt_names->{$i});
 				if ($gen_idc) {
-					$symbols->[$i / 4] = sprintf("\tMakeName(0x%08X, \"%s\"); SetType(0x%08X, \"volatile unsigned int\");", $module->{base} + $i, $reg_name, $module->{base} + $i);
+					$symbols->[$i / $step] = sprintf("\tMakeName(0x%08X, \"%s\"); SetType(0x%08X, \"volatile %s\");", $module->{base} + $i, $reg_name, $module->{base} + $i, $type);
 				} else {
-					# $symbols->[$i / 4] = sprintf("%s %08X l", $reg_name, $module->{base} + $i);
-					$symbols->[$i / 4] = sprintf("D\t%08X\t%s\tunsigned int", $module->{base} + $i, $reg_name);
+					$symbols->[$i / $step] = sprintf("D\t%08X\t%s\t%s", $module->{base} + $i, $reg_name, $type);
 				}
 				$index++;
 			}
 		} else {
 			if ($gen_idc) {
-				$symbols->[$reg->{start} / 4] = sprintf("\tMakeName(0x%08X, \"%s_%s\"); SetType(0x%08X, \"volatile unsigned int\");", $module->{base} + $reg->{start}, $module->{name}, $reg->{name}, $module->{base} + $reg->{start});
+				$symbols->[$reg->{start} / $step] = sprintf("\tMakeName(0x%08X, \"%s_%s\"); SetType(0x%08X, \"volatile %s\");", $module->{base} + $reg->{start}, $module->{name}, $reg->{name}, $module->{base} + $reg->{start}, $type);
 			} else {
-				# $symbols->[$reg->{start} / 4] = sprintf("%s_%s %08X l", $module->{name}, $reg->{name}, $module->{base} + $reg->{start});
-				$symbols->[$reg->{start} / 4] = sprintf("D\t%08X\t%s_%s\tunsigned int", $module->{base} + $reg->{start}, $module->{name}, $reg->{name});
+				$symbols->[$reg->{start} / $step] = sprintf("D\t%08X\t%s_%s\t%s", $module->{base} + $reg->{start}, $module->{name}, $reg->{name}, $type);
 			}
 		}
 	}
 	
 	return join("\n", @$symbols)."\n";
+}
+
+sub writeSymbols {
+	my ($out_dir, $name, $cpu_meta) = @_;
+	my $idc_data = "#include <idc.idc>\nstatic main() {\n";
+	my $txt_data = "";
+
+	for my $id (@{$cpu_meta->getModuleNames()}) {
+		my $module = $cpu_meta->{modules}->{$id};
+		$txt_data .= genModuleSymbols($cpu_meta, $module, 0);
+		$idc_data .= genModuleSymbols($cpu_meta, $module, 1);
+	}
+	$idc_data .= "}\n";
+
+	write_file("$out_dir/cpu-$name.idc", $idc_data);
+	write_file("$out_dir/cpu-$name.txt", $txt_data);
+	return {
+		"name"		=> $name,
+		"ida"		=> "cpu-$name.idc",
+		"ghidra"	=> "cpu-$name.txt",
+		"cpu"		=> $cpu_meta->{name},
+	};
 }
