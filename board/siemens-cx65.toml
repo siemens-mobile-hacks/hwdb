@@ -3,6 +3,7 @@ vendor = "Siemens"
 model = "CX65"
 audio-script = "CX65-hwid00"
 extends = "include/siemens-sgl-r65.toml"
+mixins = ["include/mixins/siemens-r65-s1d13716.toml"]
 
 [peripheral.LCD0]
 type = "lr38826"

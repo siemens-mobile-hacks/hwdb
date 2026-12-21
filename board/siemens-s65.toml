@@ -9,8 +9,21 @@ type = "resistor"
 props = { value = 100000 }
 port = { A = "ADC:M10" }
 
+[peripheral.GIMMICK]
+type = "s1d13732"
+pins = {
+	SCK = "CIF_CLK",
+	SI = "CIF_MTSR",
+	SO = "CIF_MRST",
+	CS = "CIF_CS",
+	SCS = "CIF_CS_DISPLAY",
+	SA0 = "CIF_RS",
+	RESET = "CIF_RESET",
+}
+
 [peripheral.LCD0]
 type = "lr38826"
+pins = { SCLK = "GIMMICK:FPSCK", SDI = "GIMMICK:FPSO", CD = "GIMMICK:FPA0" }
 
 [peripheral.RF]
 type = "hd155155npeb"

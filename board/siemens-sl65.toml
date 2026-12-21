@@ -3,6 +3,7 @@ vendor = "Siemens"
 model = "SL65"
 audio-script = "SL65"
 extends = "include/siemens-sgl-r65.toml"
+mixins = ["include/mixins/siemens-r65-s1d13716.toml"]
 
 [peripheral.LOUDSPEAKER]
 props = { gain = -1150 }

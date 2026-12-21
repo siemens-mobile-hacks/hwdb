@@ -1,0 +1,14 @@
+[peripheral.GIMMICK]
+type = "s1d13716"
+pins = {
+	HSCLK = "CIF_CLK",
+	HSDI = "CIF_MTSR",
+	HSDO = "CIF_MRST",
+	RS = "CIF_RS",
+	NRESET = "CIF_RESET",
+	NCS_APP = "CIF_CS",
+	NCS_LCD = "CIF_CS_DISPLAY",
+}
+
+[peripheral.LCD0]
+pins = { SCLK = "GIMMICK:LCDSCLK", SDI = "GIMMICK:SDO", CD = "GIMMICK:SRS" }

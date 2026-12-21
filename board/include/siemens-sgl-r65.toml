@@ -23,25 +23,10 @@ type = "sdram"
 pins = { CE = "EBU_CS1" }
 props = { size = 0x800000 } # 8 Mb
 
-[peripheral.GIMMICK]
-type = "s1d13716"
-pins = {
-	HSCLK = "CIF_CLK",
-	HSDI = "CIF_MTSR",
-	HSDO = "CIF_MRST",
-	RS = "CIF_RS",
-	NRESET = "CIF_RESET",
-	NCS_APP = "CIF_CS",
-	NCS_LCD = "CIF_CS_DISPLAY",
-}
-
 [peripheral.LCD0]
 type = "ssd1286"
 pins = {
-	SCLK = "GIMMICK:LCDSCLK",
-	SDI = "GIMMICK:SDO",
 	CS = "DISPLAY_CS1",
-	CD = "GIMMICK:SRS",
 	RESET = "DISPLAY_RESET",
 }
 
