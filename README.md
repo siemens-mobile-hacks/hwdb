@@ -1,40 +1,51 @@
 # hwdb
 
-Hardware descriptions of the phones and their chips, and the generators that turn them into code and catalogs:
+Hardware descriptions of Siemens-era phones and their chips, and the generators that turn them into BSP headers, QEMU tables and public catalogs.
 
-- `soc/<family>/<chip>.cfg`: SoCs (`pmb887x`, `omap`): module instances, interrupts, DMA, pins, monitor signals, QEMU integration, DSP.
-- `ip/<vendor>/`: on-chip module registers by IP vendor (`ifx`, `amba`, `ti`); `ip/ifx-dsp/`: peripherals of the Infineon TeakLite DSP.
-- `dsp/<family>/<hardware version>.cfg`: DSPs (memory map, peripheral placement); a SoC selects one with `.dsp_hardware_version`.
-- `chip/<class>/`: registers of external chips; `chip/flash/cfi/`: flash CFI dumps.
-- `board/`: boards for the emulator and the BSP.
-- `hw/`: chip and board catalog from the schematics, see its [README](hw/README.md); `hw/pinout/`: SoC packages.
+## Layout
 
-## SoC and module descriptions
+| Path | Contents |
+|---|---|
+| `soc/<family>/<chip>.cfg` | SoC: module instances, interrupts, DMA, GPIO functions, monitor signals, QEMU wiring |
+| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx`, `amba`, `ti` |
+| `ip/ifx-dsp/` | Registers of the Infineon DSP peripherals |
+| `dsp/<family>/<hardware version>.cfg` | DSP memory map and peripheral placement |
+| `chip/<class>/<CHIP>.cfg` | Registers of external chips |
+| `chip/flash/cfi/` | Flash CFI dumps |
+| `board/` | Boards for the emulator and the BSP |
+| `hw/` | Chip and board catalog from the schematics, see [hw/README.md](hw/README.md) |
+| `hw/pinout/` | SoC packages |
 
-A SoC table row is `name addr type id clock bus irqs`.
-`type` and `id` select the module description: `IFX` (Infineon module ID) or `AMBA` (PrimeCell peripheral ID) with the hardware ID the module reports, or `IP` with the path of a description that has no such ID (`IP ti/UART`, `IP ifx/CGU`).
-`irqs` lists the lines of the module's `.irq` declarations in order: a number, or `<controller>:<line>` for a SoC that declares `.irq_controller <name> <first number>`.
+## SoC table
 
-| Directive | In | Meaning |
+Each module instance is a row `name addr type id clock bus irqs`.
+
+| Column | Value |
+|---|---|
+| `type`, `id` | `IFX` with the Infineon module ID, `AMBA` with the PrimeCell peripheral ID, or `IP` with the path of a module that reports no ID (`IP ti/UART`) |
+| `clock` | CGU output that clocks the module, `-` for none |
+| `bus` | Bus whose timing applies to the module in QEMU, `-` for none |
+| `irqs` | Interrupt lines in the order of the module's `.irq` declarations: a number, or `<controller>:<line>` |
+
+## Width and interrupt directives
+
+| Directive | File | Meaning |
 |---|---|---|
-| `.width 8\|16\|32` | SoC | bus width of the SoC; the default for `.width` and `.access` of its modules |
-| `.multi <vendor>/<module>` | SoC | base-taking register macros for a module with one instance here; modules with several instances get them anyway |
-| `.width 8\|16\|32` | module | width of the module registers; checked against the ID of `IFX` modules (class `0xC0` is 32-bit, others 16-bit) |
-| `.access 8\|16\|32` | module | access width in the headers (`MMIO<access>`), when the SoC width cannot be used, as for registers packed by 2 bytes |
+| `.width 8\|16\|32` | SoC | Bus width of the SoC, the default for `.width` and `.access` of its modules |
+| `.irq_controller <name> <first>` | SoC | Interrupt controller whose line `n` has the number `first + n` |
+| `.multi <vendor>/<MODULE>` | SoC | Register macros that take the base, for a module with one instance. Modules with several instances always get them. |
+| `.width 8\|16\|32` | module | Register width. For `IFX` modules it must match the ID: class `0xC0` is 32-bit, the others 16-bit. |
+| `.access 8\|16\|32` | module | Access width of the generated macros, needed where the SoC width does not fit, as for registers packed by 2 bytes |
 
 ## Generators
 
-They write into the sibling `bsp` and `qemu` checkouts of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu), which commit the generated files:
+| Command | Output |
+|---|---|
+| `tools/bsp.sh` | `bsp/lib/gen` of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu) |
+| `tools/qemu.sh` | Register headers, decoders, SoC and flash tables in `qemu` of pmb887x-emu |
+| `tools/gen_headers.pl <family> <dir>` | Headers of one SoC family, for example `omap` in [omap310-dev](https://github.com/siemens-mobile-hacks/omap310-dev) |
 
-```sh
-tools/bsp.sh                # bsp/lib/gen
-tools/qemu.sh               # qemu register headers, decoders, SoC and flash tables
-```
+`bsp.sh` and `qemu.sh` expect `hwdb`, `bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
 
-Headers for another SoC family go to the directory of its project:
-
-```sh
-tools/gen_headers.pl omap ../omap310-dev/include/gen
-```
-
-`tools/gen_symbols.pl gen_all DIR` writes Ghidra and IDA symbols for every board and for every SoC without a board.
+CI publishes Ghidra and IDA symbols for every board and for every SoC without a board, and the JSON catalogs, at <https://siepatch.dev/hwdb/>.
+`index.json` lists the symbol files.
