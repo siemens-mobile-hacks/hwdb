@@ -11,7 +11,7 @@ With no argument, gen_boards.pl runs gen_chips.pl itself.
 
 ## Board files
 
-Use the same filename as in lib/data/board. The slug joins the hardware and emulator
+Use the same filename as in board/. The slug joins the hardware and emulator
 exports. For a CPU signal, look up the board in metadata.json and match the GPIO
 by orig_name to obtain its alias. Keep GPIO configuration in the emulator board.
 

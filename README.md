@@ -2,12 +2,12 @@
 
 Hardware descriptions of the phones and their chips, and the generators that turn them into code and catalogs:
 
-- `lib/data/*.cfg`: SoCs (modules, interrupts, DMA, pins, monitor signals, QEMU integration, DSP).
-- `lib/data/modules/`, `lib/data/dsp/`: on-chip module and DSP peripheral registers.
-- `lib/data/peripheral/`: registers of external chips.
-- `lib/data/pinout/`, `lib/data/cfi/`: packages and flash CFI dumps.
-- `lib/data/board/`: boards for the emulator and the BSP.
-- `lib/data/hw/`: chip and board catalog from the schematics, see its [README](lib/data/hw/README.md).
+- `*.cfg`: SoCs (modules, interrupts, DMA, pins, monitor signals, QEMU integration, DSP).
+- `modules/`, `dsp/`: on-chip module and DSP peripheral registers.
+- `peripheral/`: registers of external chips.
+- `pinout/`, `cfi/`: packages and flash CFI dumps.
+- `board/`: boards for the emulator and the BSP.
+- `hw/`: chip and board catalog from the schematics, see its [README](hw/README.md).
 
 The generators write into the sibling `bsp` and `qemu` checkouts of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu), which commit the generated files:
 

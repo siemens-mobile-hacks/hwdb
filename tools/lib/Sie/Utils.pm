@@ -29,7 +29,7 @@ sub hex2bin($) {
 }
 
 sub getDataDir {
-	return dirname(__FILE__).'/../../../lib/data';
+	return dirname(__FILE__).'/../../..';
 }
 
 sub parseAnyInt {

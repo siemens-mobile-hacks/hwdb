@@ -15,7 +15,7 @@ if ($ARGV[0] && $ARGV[0] eq "gen_all") {
 	my $out_dir = $ARGV[1];
 	my $index_data = [];
 
-	my @boards = glob(dirname(__FILE__).'/../lib/data/board/*.toml');
+	my @boards = glob(dirname(__FILE__).'/../board/*.toml');
 	for my $file (@boards) {
 		my $name = basename($file);
 		$name =~ s/^(siemens|generic)-|\.toml$//g;
