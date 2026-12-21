@@ -1,7 +1,7 @@
 [board]
 vendor = "Siemens"
 model = "CX70"
-audio_script = "CX70-hwid00"
+audio-script = "CX70-hwid00"
 extends = "include/siemens-sgl-r65.toml"
 
 [peripheral.REMOTE_KEYS_PULL_DOWN]

@@ -1,7 +1,7 @@
 [board]
 vendor = "Siemens"
 model = "S75"
-audio_script = "S75"
+audio-script = "S75"
 extends = "include/siemens-sg2-x75.toml"
 mixins = ["include/mixins/siemens-accessory-lumberg.toml"]
 

@@ -1,15 +1,14 @@
 [board]
-cpu.type = "pmb8876"
 vendor = "Generic"
 model = "APOXI PMB8876"
 platform = "apoxi"
 
+[soc]
+type = "pmb8876"
+
 [peripheral.USB_PORT]
 type = "usb-slave-port"
 pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
-
-[dsp]
-rom_version = 0x0801
 
 [gpio.pull-resistors]
 I2C_SCL = 1

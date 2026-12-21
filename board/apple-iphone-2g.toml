@@ -1,7 +1,9 @@
 [board]
 vendor = "Apple"
 model = "iPhone 2G"
-cpu.type = "pmb8876"
+
+[soc]
+type = "pmb8876"
 
 # M68 radio sheet 3, U1 PF38F1030W0YTQ2 (Intel 251407-010, Table 23).
 [peripheral.FLASH0]

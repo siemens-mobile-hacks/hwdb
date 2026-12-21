@@ -3,11 +3,13 @@ mixins = ["include/mixins/siemens-analog.toml"]
 vendor = "BenQ-Siemens"
 model = "CL61A"
 platform = "apoxi"
-cpu.type = "pmb8876"
-cpu.rev = 0x10
 patterns = [
 	{ offset = 0x40C00, pattern = '"DRV_MPE_NBG_"' },
 ]
+
+[soc]
+type = "pmb8876"
+props = { revision = 0x10 }
 
 [peripheral.LCD0]
 type = "jbt6k71"
@@ -72,9 +74,6 @@ port = { IN = "DSP:AFE_EPPA" }
 type = "pmb6272"
 pins = { CLK = "RF_CLK", DA = "RF_DATA", EN = "RF_STR0" }
 port = { IQ_TX = "DSP:IQ_RX" }
-
-[dsp]
-rom_version = 0x0801
 
 [gpio.pull-resistors]
 I2C_SCL = 1

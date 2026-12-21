@@ -1,7 +1,7 @@
 [board]
 vendor = "Siemens"
 model = "C65"
-audio_script = "C65"
+audio-script = "C65"
 extends = "include/siemens-sgl-r65.toml"
 
 [peripheral.LCD0]

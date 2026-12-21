@@ -3,15 +3,14 @@ extends = "include/lg-sg2-capulet.toml"
 mixins = ["include/mixins/apoxi-analog.toml"]
 vendor = "LG"
 model = "KE970"
-# cpu.rev = 0x10 # newer units may have 0x11, LG firmware supports both even in V10a
-cpu.rev = 0x11
-cpu.uid0 = 0x03157463
-cpu.uid1 = 0x18000283
-cpu.uid2 = 0x00090D0C
 patterns = [
 	{ offset = 0x40C00, pattern = '"DWD_DRIVER_SON80_"' },
 	{ pattern = '"+DDLI:\"KE970\""' },
 ]
+
+[soc]
+# revision = 0x10 # newer units may have 0x11, LG firmware supports both even in V10a
+props = { revision = 0x11, uid0 = 0x03157463, uid1 = 0x18000283, uid2 = 0x00090D0C }
 
 [peripheral.SD_SLOT]
 pins.POWER = "TF_PWR_EN"
@@ -28,7 +27,7 @@ props = {
 	width = 240,
 	height = 320,
 	rotation = 0,
-	bgr_filter = true,
+	bgr-filter = true,
 }
 
 [peripheral.SPEAKER_SWITCH]

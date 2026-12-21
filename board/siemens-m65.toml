@@ -1,7 +1,7 @@
 [board]
 vendor = "Siemens"
 model = "M65"
-audio_script = "M65-hwid00"
+audio-script = "M65-hwid00"
 extends = "include/siemens-sgl-r65.toml"
 
 [peripheral.REMOTE_KEYS_PULL_DOWN]

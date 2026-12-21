@@ -1,9 +1,11 @@
 [board]
 mixins = ["mixins/siemens-analog.toml"]
 platform = "siemens"
-hw_platform = "siemens-x85"
-cpu.type = "pmb8876"
-cpu.rev = 0x10
+hw-platform = "siemens-x85"
+
+[soc]
+type = "pmb8876"
+props = { revision = 0x10 }
 
 [peripheral.BT]
 type = "brf6150"
@@ -87,10 +89,7 @@ port = { IN = "PMIC:MONO" }
 props = { gain = -250 }
 
 [quirks]
-MCI = { sync_on_datactrl = true }
-
-[dsp]
-rom_version = 0x0801
+MCI = { sync-on-datactrl = true }
 
 [gpio.pull-resistors]
 I2C_SCL = 1

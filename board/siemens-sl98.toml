@@ -3,12 +3,14 @@ mixins = ["include/mixins/siemens-analog.toml"]
 vendor = "BenQ-Siemens"
 model = "SL98"
 platform = "apoxi"
-cpu.type = "pmb8876"
-cpu.rev = 0x10
 patterns = [
 	{ offset = 0x40C00, pattern = '"DEMOBL SMARTI_PM SGOLD" 00' },
 	{ pattern = '"SP85" 00 00 00 00 "SIEMENS" 00' },
 ]
+
+[soc]
+type = "pmb8876"
+props = { revision = 0x10 }
 
 [peripheral.LCD0]
 type = "jbt6k71"
@@ -74,9 +76,6 @@ port = { IN = "PMIC:OUT" }
 type = "pmb6272"
 pins = { CLK = "RF_CLK", DA = "RF_DATA", EN = "RF_STR0" }
 port = { IQ_TX = "DSP:IQ_RX" }
-
-[dsp]
-rom_version = 0x0801
 
 [gpio.pull-resistors]
 I2C_SCL = 1

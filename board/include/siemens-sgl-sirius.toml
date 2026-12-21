@@ -4,8 +4,10 @@ mixins = [
 	"mixins/siemens-accessory-lumberg.toml",
 ]
 platform = "siemens"
-cpu.type = "pmb8875"
-cpu.rev = 0x05
+
+[soc]
+type = "pmb8875"
+props = { revision = 0x05 }
 
 [peripheral.REMOTE_KEYS_PULL_DOWN]
 type = "resistor"
@@ -90,9 +92,6 @@ props = { gain = -700 }
 type = "hd155155npeb"
 pins = { CLK = "RF_CLK", SDATA = "RF_DATA", LE = "RF_STR" }
 port = { IQ_TX = "DSP:IQ_RX" }
-
-[dsp]
-rom_version = 0x0602
 
 [gpio.pull-resistors]
 I2C_SCL = 1

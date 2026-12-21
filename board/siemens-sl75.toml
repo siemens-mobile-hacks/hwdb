@@ -1,7 +1,7 @@
 [board]
 vendor = "Siemens"
 model = "SL75"
-audio_script = "SL75"
+audio-script = "SL75"
 extends = "include/siemens-sg2-x75.toml"
 mixins = ["include/mixins/siemens-accessory-lumberg.toml"]
 
@@ -29,7 +29,7 @@ pins = {
 props = {
 	width = 132,
 	height = 176,
-	bgr_filter = true,
+	bgr-filter = true,
 	rotation = 180,
 }
 

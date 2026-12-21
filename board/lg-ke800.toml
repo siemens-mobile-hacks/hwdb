@@ -3,11 +3,13 @@ extends = "include/lg-sg2-capulet.toml"
 mixins = ["include/mixins/apoxi-analog.toml"]
 vendor = "LG"
 model = "KE800"
-cpu.rev = 0x10
 patterns = [
 	{ offset = 0x40C00, pattern = '"DWD_DRIVER_SON80_"' },
 	{ pattern = '"+DDLI:\"KE800\""' },
 ]
+
+[soc]
+props = { revision = 0x10 }
 
 [peripheral.SD_SLOT]
 pins.POWER = "TF_PWR_EN"

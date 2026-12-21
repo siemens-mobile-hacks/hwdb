@@ -1,7 +1,7 @@
 [board]
 vendor = "BenQ-Siemens"
 model = "S68"
-audio_script = "S68"
+audio-script = "S68"
 extends = "include/siemens-sg2-elka.toml"
 
 [peripheral.LCD0]
@@ -16,7 +16,7 @@ pins = {
 props = {
 	width = 132,
 	height = 176,
-	bgr_filter = true,
+	bgr-filter = true,
 	rotation = 180,
 }
 

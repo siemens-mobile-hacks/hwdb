@@ -1,8 +1,10 @@
 [board]
-cpu.type = "pmb8876"
 vendor = "Generic"
 model = "PMB8876"
 platform = "apoxi"
+
+[soc]
+type = "pmb8876"
 
 [peripheral.USB_PORT]
 type = "usb-slave-port"
@@ -21,9 +23,6 @@ props = { vid = 0x0020, pid = 0x8819 }
 type = "sdram"
 pins = { CE = "EBU_CS1" }
 props = { size = 0x2000000 } # 32 MiB
-
-[dsp]
-rom_version = 0x0801
 
 [gpio.pull-resistors]
 I2C_SCL = 1

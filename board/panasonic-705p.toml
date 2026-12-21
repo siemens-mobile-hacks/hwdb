@@ -3,14 +3,13 @@ mixins = ["include/mixins/apoxi-analog.toml"]
 vendor = "Panasonic"
 model = "705p"
 platform = "apoxi"
-cpu.type = "pmb8876"
-cpu.rev = 0x11
-cpu.uid0 = 0x030488E3
-cpu.uid1 = 0x1B040288
-cpu.uid2 = 0x000E0A0B
 patterns = [
 	{ offset = 0x40000, pattern = '"VS70"' },
 ]
+
+[soc]
+type = "pmb8876"
+props = { revision = 0x11, uid0 = 0x030488E3, uid1 = 0x1B040288, uid2 = 0x000E0A0B }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
@@ -69,9 +68,6 @@ port = { IN = "DSP:AFE_EP" }
 [peripheral.AFE_EPPA_SPEAKER]
 type = "speaker"
 port = { IN = "DSP:AFE_EPPA" }
-
-[dsp]
-rom_version = 0x0801
 
 [gpio.aliases]
 T_OUT6 = "MMC_VCC_EN"

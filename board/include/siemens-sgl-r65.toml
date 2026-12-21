@@ -4,8 +4,10 @@ mixins = [
 	"mixins/siemens-accessory-lumberg.toml",
 ]
 platform = "siemens"
-cpu.type = "pmb8875"
-cpu.rev = 0x05
+
+[soc]
+type = "pmb8875"
+props = { revision = 0x05 }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
@@ -63,9 +65,6 @@ props = { addr = 0x31, revision = 0xDB }
 type = "speaker"
 port = { IN = "PMIC:MONO" }
 props = { gain = -850 }
-
-[dsp]
-rom_version = 0x0602
 
 [gpio.pull-resistors]
 I2C_SCL = 1

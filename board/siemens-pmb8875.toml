@@ -1,15 +1,14 @@
 [board]
-cpu.type = "pmb8875"
 vendor = "Generic"
 model = "Siemens PMB8875"
 platform = "siemens"
 
+[soc]
+type = "pmb8875"
+
 [peripheral.USB_PORT]
 type = "usb-slave-port"
 pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
-
-[dsp]
-rom_version = 0x0602
 
 [gpio.pull-resistors]
 I2C_SCL = 1

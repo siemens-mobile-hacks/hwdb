@@ -1,7 +1,7 @@
 [board]
 vendor = "Siemens"
 model = "CF75"
-audio_script = "CF75-rom0602"
+audio-script = "CF75-rom0602"
 extends = "include/siemens-sgl-r65.toml"
 
 [peripheral.REMOTE_KEYS_PULL_DOWN]
@@ -19,8 +19,8 @@ type = "s6b33b2"
 props = {
 	width = 128,
 	height = 160,
-	gram_y = 2,
-	bgr_filter = true,
+	gram-y = 2,
+	bgr-filter = true,
 }
 
 # Flip Hall switch: the stock firmware uses the main display while CLAM_SW1 is high, the outer one while it is low.

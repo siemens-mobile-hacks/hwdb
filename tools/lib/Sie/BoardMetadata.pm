@@ -125,9 +125,9 @@ sub loadBoard {
 	$self->{config} = $cfg;
 	$self->{model} = $cfg->{board}->{model};
 	$self->{vendor} = $cfg->{board}->{vendor};
-	$self->{audio_script} = $cfg->{board}->{audio_script};
+	$self->{audio_script} = $cfg->{board}->{'audio-script'};
 	$self->{peripherals} = $cfg->{peripheral} || {};
-	$self->{cpu} = Sie::CpuMetadata->new($cfg->{board}->{cpu}->{type});
+	$self->{cpu} = Sie::CpuMetadata->new($cfg->{soc}->{type});
 	
 	if (exists $cfg->{gpio}->{aliases}) {
 		for my $gpio_cpu_name (keys %{$cfg->{gpio}->{aliases}}) {

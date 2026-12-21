@@ -1,9 +1,11 @@
 [board]
 platform = "apoxi"
-cpu.type = "pmb8876"
 
-[rtc]
-format = "calendar"
+[soc]
+type = "pmb8876"
+
+[soc.RTC]
+props = { cnt-format = "calendar" }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
@@ -35,9 +37,6 @@ type = "key-switch"
 key = "END_CALL"
 props = { level = true }
 pins = { OUT = "PMIC:ON" }
-
-[dsp]
-rom_version = 0x0801
 
 [gpio.pull-resistors]
 I2C_SCL = 1

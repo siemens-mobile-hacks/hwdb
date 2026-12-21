@@ -253,7 +253,7 @@ sub addBoardConfigMacros {
 	my ($macros, $path, $value) = @_;
 	my $key = join(".", @$path);
 	return if grep { $_ eq $key } qw(
-		board.extends board.mixins board.patterns board.aliases gpio.aliases startup quirks rtc
+		board.extends board.mixins board.patterns board.aliases gpio.aliases startup quirks soc.RTC
 		peripheral.IO_CONNECTOR.accessories peripheral.KEYPAD_MATRIX.keys
 	);
 

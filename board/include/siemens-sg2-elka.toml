@@ -4,9 +4,11 @@ mixins = [
 	"mixins/siemens-accessory-nano.toml",
 ]
 platform = "siemens"
-hw_platform = "siemens-x85"
-cpu.type = "pmb8876"
-cpu.rev = 0x10
+hw-platform = "siemens-x85"
+
+[soc]
+type = "pmb8876"
+props = { revision = 0x10 }
 
 [peripheral.BT]
 type = "brf6150"
@@ -66,10 +68,7 @@ type = "microphone"
 port = { OUT = "DSP:AFE_MIC1" }
 
 [quirks]
-MCI = { sync_on_datactrl = true }
-
-[dsp]
-rom_version = 0x0801
+MCI = { sync-on-datactrl = true }
 
 [gpio.pull-resistors]
 I2C_SCL = 1
