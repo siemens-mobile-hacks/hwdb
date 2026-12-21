@@ -337,7 +337,7 @@ sub parseAmdPRI {
 }
 
 sub loadFlashes {
-	my $path = getDataDir().'/cfi';
+	my $path = getDataDir().'/chip/flash/cfi';
 	opendir my $fp, $path or die "opendir($path): $!";
 	my @files = sort readdir $fp;
 	closedir $fp;

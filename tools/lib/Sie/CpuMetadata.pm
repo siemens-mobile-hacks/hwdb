@@ -483,7 +483,7 @@ sub getAllModules {
 sub getAllPeripherals {
 	my ($self) = @_;
 
-	my $path = getDataDir().'/peripheral';
+	my $path = getDataDir().'/chip';
 	my @dirs = ($path);
 	my @files;
 	while (my $dir = shift @dirs) {
