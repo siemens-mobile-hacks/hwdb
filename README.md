@@ -9,6 +9,7 @@ Hardware descriptions of Siemens-era phones and their chips, and the generators 
 | `soc/<family>/<chip>.cfg` | SoC: module instances, interrupts, DMA, GPIO functions, monitor signals, QEMU wiring |
 | `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx`, `amba`, `ti` |
 | `ip/ifx-dsp/` | Registers of the Infineon DSP peripherals |
+| `ip/ati-xtensa/` | Registers of the ATI Imageon media DSP blocks (per-core control, mailbox, memory bridge, semaphores, debug) |
 | `dsp/<family>/<hardware version>.cfg` | DSP memory map and peripheral placement |
 | `chip/<class>/<CHIP>.cfg` | Registers of external chips |
 | `chip/flash/cfi/` | Flash CFI dumps |
