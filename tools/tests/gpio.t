@@ -1,6 +1,7 @@
 use strict;
 use warnings;
 use FindBin;
+use File::Path qw(make_path);
 use File::Temp qw(tempdir);
 use lib "$FindBin::Bin/../lib";
 use Sie::BoardMetadata;
@@ -206,19 +207,19 @@ like($warnings[0], qr/pmb8875-bga345[.]cfg:\d+: warning: no matching GPIO for US
 	"Unmapped CTS2 still reports its coordinate");
 
 my $dir = tempdir(CLEANUP => 1);
-mkdir "$dir/pinout" or die $!;
+make_path("$dir/hw/pinout") or die $!;
 {
 	my $cpu = Sie::CpuMetadata->new("generic");
 	local *Sie::CpuMetadata::getDataDir = sub { $dir };
 	for my $ball (qw(ZZ999 A4 A2)) {
-		open my $cfg, ">", "$dir/pinout/generic-test.cfg" or die $!;
+		open my $cfg, ">", "$dir/hw/pinout/generic-test.cfg" or die $!;
 		print $cfg ".row\tA\tX.X\n.group\tTEST\n.ball\tSIGNAL\t$ball\n";
 		close $cfg or die $!;
 		eval { $cpu->loadPinout("test") };
 		like($@, qr/invalid ball $ball for SIGNAL/, "Reject unpopulated or out-of-range ball $ball");
 	}
 
-	open my $cfg, ">", "$dir/pinout/generic-test.cfg" or die $!;
+	open my $cfg, ">", "$dir/hw/pinout/generic-test.cfg" or die $!;
 	print $cfg ".row A XX\n.group POWER\n.ball VDD A1 -\n.group GROUND\n.ball VDD A2 -\n";
 	close $cfg or die $!;
 	eval { $cpu->loadPinout("test") };

@@ -232,7 +232,7 @@ sub dumpReg {
 sub loadPinout {
 	my ($self, $package) = @_;
 	die "Duplicate pinout: $package" if exists $self->{pinouts}->{$package};
-	my $file = getDataDir()."/pinout/$self->{name}-$package.cfg";
+	my $file = getDataDir()."/hw/pinout/$self->{name}-$package.cfg";
 	open my $fp, "<", $file or die "open($file): $!";
 
 	my %rows;
