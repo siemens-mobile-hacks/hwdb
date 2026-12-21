@@ -14,25 +14,21 @@ use Sie::Utils;
 if ($ARGV[0] && $ARGV[0] eq "gen_all") {
 	my $out_dir = $ARGV[1];
 	my $index_data = [];
-	my %cpus_with_boards;
 
-	my @boards = glob(dirname(__FILE__).'/../board/*.toml');
-	for my $file (@boards) {
-		my $name = basename($file);
-		$name =~ s/^(siemens|generic)-|\.toml$//g;
-		$name = uc($name);
-		my $board = basename($file);
-		$board =~ s/\.toml$//g;
+	my %cpus = map { $_ => 1 } @{Sie::CpuMetadata::getCpus()};
 
-		my $cpu_meta = Sie::BoardMetadata->new($board)->cpu();
-		$cpus_with_boards{$cpu_meta->{name}} = 1;
-		push @$index_data, writeSymbols($out_dir, $name, $cpu_meta);
+	for my $cpu (sort keys %cpus) {
+		push @$index_data, writeSymbols($out_dir, uc($cpu), Sie::CpuMetadata->new($cpu));
 	}
 
-	# A SoC without a board in board/ (for example one the emulator does not run) gets symbols of its own.
-	for my $cpu (sort @{Sie::CpuMetadata::getCpus()}) {
-		next if $cpus_with_boards{$cpu};
-		push @$index_data, writeSymbols($out_dir, uc($cpu), Sie::CpuMetadata->new($cpu));
+	for my $file (sort glob(dirname(__FILE__).'/../board/*.toml')) {
+		my $board = basename($file, '.toml');
+		my $name = $board =~ s/^siemens-//r;
+		$name = $board if $cpus{$name};
+
+		my $entry = writeSymbols($out_dir, uc($name), Sie::BoardMetadata->new($board)->cpu());
+		$entry->{board} = $board;
+		push @$index_data, $entry;
 	}
 	write_file("$out_dir/index.json", JSON::PP->new->encode($index_data));
 } else {

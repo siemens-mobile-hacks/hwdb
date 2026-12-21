@@ -47,5 +47,6 @@ Each module instance is a row `name addr type id clock bus irqs`.
 
 `bsp.sh` and `qemu.sh` expect `hwdb`, `bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
 
-CI publishes Ghidra and IDA symbols for every board and for every SoC without a board, and the JSON catalogs, at <https://siepatch.dev/hwdb/>.
-`index.json` lists the symbol files.
+CI publishes Ghidra and IDA symbols for every SoC and every board, and the JSON catalogs, at <https://siepatch.dev/hwdb/>.
+SoC symbols name the GPIO pins after the SoC; board symbols add the board aliases.
+`index.json` lists the symbol files; board entries carry a `board` field.
