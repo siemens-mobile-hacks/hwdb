@@ -9,6 +9,7 @@ use List::Util qw(min max);
 use Sie::Utils;
 
 my %warned_unmapped_balls;
+my $COMMON_REGS_PATH = 'ip/ifx/common_regs.cfg';
 
 sub new {
 	my ($class, $cpu) = @_;
@@ -468,23 +469,15 @@ sub getModuleNames {
 	return [sort { $self->{modules}->{$a}->{base} <=> $self->{modules}->{$b}->{base} } keys %{$self->{modules}}];
 }
 
+# Module descriptions of all IP vendors in ip/*/, as one list ordered by file name.
+sub getModuleFiles {
+	my @files = grep { !m{/\Q$COMMON_REGS_PATH\E$} } glob(getDataDir().'/ip/*/*.cfg');
+	return sort { basename($a) cmp basename($b) } @files;
+}
+
 sub getAllModules {
 	my ($self) = @_;
-	
-	my $path = getDataDir().'/modules';
-	opendir my $fp, $path or die "opendir($path): $!";
-	my @files = readdir $fp;
-	closedir $fp;
-	
-	my $modules = [];
-	for my $file (sort @files) {
-		next if !-f "$path/$file";
-		
-		my $module = $self->parseModule("$path/$file");
-		push @$modules, $module;
-	}
-	
-	return $modules;
+	return [map { $self->parseModule($_) } getModuleFiles()];
 }
 
 sub getAllPeripherals {
@@ -534,17 +527,10 @@ sub loadModules {
 	
 	return if ($self->{name} eq "generic");
 	
-	my $path = getDataDir().'/modules';
-	opendir my $fp, $path or die "opendir($path): $!";
-	my @files = readdir $fp;
-	closedir $fp;
-	
 	my $uniq_modules_ids = {};
 
-	for my $file (sort { $b cmp $a } @files) {
-		next if !-f "$path/$file";
-		
-		my $module = $self->parseModule("$path/$file");
+	for my $file (reverse getModuleFiles()) {
+		my $module = $self->parseModule($file);
 		
 		for my $id (@{$module->{ids}}) {
 			die sprintf("Module %s:%08X already defined", $module->{type}, $id)
@@ -586,7 +572,7 @@ sub loadModules {
 
 sub loadCommonRegs {
 	my ($self) = @_;
-	my $tmp_module = $self->parseModule(getDataDir()."/common_regs.cfg", 1);
+	my $tmp_module = $self->parseModule(getDataDir().'/'.$COMMON_REGS_PATH, 1);
 	return $tmp_module->{regs};
 }
 

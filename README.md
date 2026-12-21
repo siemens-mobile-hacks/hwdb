@@ -3,7 +3,8 @@
 Hardware descriptions of the phones and their chips, and the generators that turn them into code and catalogs:
 
 - `*.cfg`: SoCs (modules, interrupts, DMA, pins, monitor signals, QEMU integration, DSP).
-- `modules/`, `dsp/`: on-chip module and DSP peripheral registers.
+- `ip/<vendor>/`: on-chip module registers by IP vendor (`ifx`, `amba`).
+- `dsp/`: DSP peripheral registers.
 - `peripheral/`: registers of external chips.
 - `pinout/`, `cfi/`: packages and flash CFI dumps.
 - `board/`: boards for the emulator and the BSP.
