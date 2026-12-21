@@ -10,6 +10,7 @@ use Sie::Utils;
 
 my %warned_unmapped_balls;
 my $COMMON_REGS_PATH = 'ip/ifx/common_regs.cfg';
+my $DSP_IP_PATH = 'ip/ifx-dsp';
 
 sub new {
 	my ($class, $cpu) = @_;
@@ -300,15 +301,7 @@ sub loadCPU {
 	
 	open my $fp, "<$file" or die("open($file): $!");
 	while (my $line = <$fp>) {
-		next if $line =~ /^\s*(\/\/|#)/;
-		
-		# Replace comments
-		$line =~ s/\/\*.*?\*\///sig;
-		
-		# Normalize spaces
-		$line =~ s/[\t]+/\t/g;
-		$line =~ s/^\s+|\s+$//g;
-		
+		$line = cleanConfigLine($line);
 		next if !length($line);
 		
 		if ($line =~ /^\.dsp_rom_version/) {
@@ -319,25 +312,6 @@ sub loadCPU {
 			my ($key, $version) = split("\t", $line);
 			die "Invalid DSP hardware version: $line" if !defined($version);
 			$self->{dsp_hardware_version} = parseAnyInt($version);
-		} elsif ($line =~ /^\.dsp_memory/) {
-			my ($key, $space, $name, $base, $size, $type, $page) = split("\t", $line);
-			die "Invalid DSP memory: $line" if !defined($page);
-			push @{$self->{dsp_memory}}, {
-				space		=> $space,
-				name		=> $name,
-				base		=> parseAnyInt($base),
-				size		=> parseAnyInt($size),
-				type		=> $type,
-				page		=> $page eq '-' ? undef : parseAnyInt($page),
-			};
-		} elsif ($line =~ /^\.dsp_module/) {
-			my ($key, $name, $base, $definition) = split("\t", $line);
-			die "Invalid DSP module: $line" if !defined($definition);
-			push @{$self->{available_dsp_modules}}, {
-				name		=> $name,
-				base		=> parseAnyInt($base),
-				definition	=> $definition,
-			};
 		} elsif ($line =~ /^\.(icache|chip_id|default_rev|default_uid|sram|sram_mirrors|brom)\s+(.+)$/) {
 			die "Duplicate .$1: $line" if exists $self->{soc}->{$1};
 			$self->{soc}->{$1} = [split(/\s+/, $2)];
@@ -418,12 +392,62 @@ sub loadCPU {
 	$self->loadPinout($_) for @packages;
 	$_->{group} //= "GPIO" for values %{$self->{gpios}};
 	$self->loadModules();
+	$self->loadDsp() if defined($self->{dsp_hardware_version});
 	$self->loadDspModules();
+}
+
+# A line of a .cfg file without comments and with single tabs between fields; empty when nothing is left.
+sub cleanConfigLine {
+	my ($line) = @_;
+	return "" if $line =~ /^\s*(\/\/|#)/;
+	$line =~ s/\/\*.*?\*\///sig;
+	$line =~ s/[\t]+/\t/g;
+	$line =~ s/^\s+|\s+$//g;
+	return $line;
+}
+
+# The DSP is described in dsp/<family>/<hardware version>.cfg: its memory map and where its peripherals sit.
+sub loadDsp {
+	my ($self) = @_;
+	my $version = sprintf("%04X", $self->{dsp_hardware_version});
+	my @files = glob(getDataDir()."/dsp/*/$version.cfg");
+	die "Expected one DSP description for hardware version $version, found ".scalar(@files) if @files != 1;
+	my $file = $files[0];
+
+	open my $fp, "<", $file or die "open($file): $!";
+	while (my $line = <$fp>) {
+		$line = cleanConfigLine($line);
+		next if !length($line);
+
+		if ($line =~ /^\.dsp_memory/) {
+			my ($key, $space, $name, $base, $size, $type, $page) = split("\t", $line);
+			die "Invalid DSP memory: $line" if !defined($page);
+			push @{$self->{dsp_memory}}, {
+				space		=> $space,
+				name		=> $name,
+				base		=> parseAnyInt($base),
+				size		=> parseAnyInt($size),
+				type		=> $type,
+				page		=> $page eq '-' ? undef : parseAnyInt($page),
+			};
+		} elsif ($line =~ /^\.dsp_module/) {
+			my ($key, $name, $base, $definition) = split("\t", $line);
+			die "Invalid DSP module: $line" if !defined($definition);
+			push @{$self->{available_dsp_modules}}, {
+				name		=> $name,
+				base		=> parseAnyInt($base),
+				definition	=> $definition,
+			};
+		} else {
+			die "Unexpected line in $file: $line";
+		}
+	}
+	close $fp;
 }
 
 sub loadDspModules {
 	my ($self) = @_;
-	my $path = getDataDir().'/dsp';
+	my $path = getDataDir().'/'.$DSP_IP_PATH;
 
 	for my $def (@{$self->{available_dsp_modules}}) {
 		die "Invalid DSP module definition: $def->{definition}"
@@ -463,9 +487,9 @@ sub getModuleNames {
 	return [sort { $self->{modules}->{$a}->{base} <=> $self->{modules}->{$b}->{base} } keys %{$self->{modules}}];
 }
 
-# Module descriptions of all IP vendors in ip/*/, as one list ordered by file name.
+# SoC module descriptions of all IP vendors in ip/*/ except the DSP peripherals, as one list ordered by file name.
 sub getModuleFiles {
-	my @files = grep { !m{/\Q$COMMON_REGS_PATH\E$} } glob(getDataDir().'/ip/*/*.cfg');
+	my @files = grep { !m{/\Q$COMMON_REGS_PATH\E$} && !m{/\Q$DSP_IP_PATH\E/} } glob(getDataDir().'/ip/*/*.cfg');
 	return sort { basename($a) cmp basename($b) } @files;
 }
 
