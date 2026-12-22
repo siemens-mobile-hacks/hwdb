@@ -237,13 +237,18 @@ sub genPeripheralHeader {
 			$str .= "};\n\n";
 		}
 
-		my $reg_macro = $use_macros ? $peripheral->{id}."_".$reg_name.($reg->{start} != $reg->{end} ? "(0)" : "") : undef;
-		push @regs, [
-			cString($reg->{name}).",",
-			$use_macros ? "$reg_macro," : sprintf("0x%X,", $reg->{start}),
-			@fields ? $fields_var."," : "NULL,",
-			@fields ? "ARRAY_SIZE(".$fields_var.")" : "0"
-		];
+		my $is_array = $reg->{start} != $reg->{end};
+		my $count = $is_array ? int(($reg->{end} - $reg->{start}) / $reg->{step}) + 1 : 1;
+		for my $index (0..$count - 1) {
+			my $offset = $reg->{start} + $index * $reg->{step};
+			my $reg_macro = $use_macros ? $peripheral->{id}."_".$reg_name.($is_array ? "($index)" : "") : undef;
+			push @regs, [
+				cString($reg->{name}.($is_array ? $index : "")).",",
+				$use_macros ? "$reg_macro," : sprintf("0x%X,", $offset),
+				@fields ? $fields_var."," : "NULL,",
+				@fields ? "ARRAY_SIZE(".$fields_var.")" : "0"
+			];
+		}
 	}
 
 	$str .= "static const DebugReg ".$var."_regs[] = {\n";
