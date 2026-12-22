@@ -39,3 +39,18 @@ pins = {
 	RESET = "GPU:LCDD16",
 }
 props = { id = 0x00671D, has-vertical-write = false }
+
+# CIF_PD enables the DVDD_CAMERA LDO, which also feeds the I2C pull-ups.
+[peripheral.CAMERA]
+type = "mt9m111"
+pins = {
+	SCLK = "GPU:SCL",
+	SDATA = "GPU:SDA",
+	CLKIN = "GPU:VIP0CLKO",
+	VDD = "CIF_PD",
+}
+props = { addr = 0x5D }
+
+[gpio.pull-resistors]
+"GPU:SCL" = "CIF_PD"
+"GPU:SDA" = "CIF_PD"
