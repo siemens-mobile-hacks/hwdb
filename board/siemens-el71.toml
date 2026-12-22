@@ -55,6 +55,29 @@ type = "hd155153np"
 pins = { CLK = "RF_CLK", SDATA = "RF_DATA", LE = "RF_STR" }
 port = { IQ_TX = "DSP:IQ_RX" }
 
+# Camera socket: CIF_PD enables the DVDD_CAMERA LDO, CLKOUT2 is the sensor XCLK.
+# The stock firmware probes the OV9650 first, then the MT9M111.
+[peripheral.CAMERA]
+type = "ov9650"
+pins = {
+	SCL = "I2C_2_CLK",
+	SDA = "I2C_2_DAT",
+	XCLK = "CAM_CLKOUT",
+	PCLK = "CAM_PCLK",
+	HREF = "CAM_HSYNC",
+	VSYNC = "CAM_VSYNC",
+	D0 = "CAM_DAT0",
+	D1 = "CAM_DAT1",
+	D2 = "CAM_DAT2",
+	D3 = "CAM_DAT3",
+	D4 = "CAM_DAT4",
+	D5 = "CAM_DAT5",
+	D6 = "CAM_DAT6",
+	D7 = "CAM_DAT7",
+	DVDD = "CIF_PD",
+}
+props = { addr = 0x30 }
+
 [gpio.aliases]
 MMCI_DAT1 = "OPEN_CLOSE_SW2"
 DIF_HD = "OPEN_CLOSE_SW1"
