@@ -65,8 +65,9 @@ sub getWires {
 }
 
 # A module realizes after the modules whose clocks it reads; a kernel realizes with its wrapper, right after it.
+# Clock inputs named in $unordered, such as bus interface clocks that loop back to the clock source, set no order.
 sub getRealizeOrder {
-	my ($cpu_meta, $wrappers, $clock_source) = @_;
+	my ($cpu_meta, $wrappers, $clock_source, $unordered) = @_;
 	my $cpu = $cpu_meta->{name};
 	my @names = grep { $cpu_meta->{modules}->{$_}->{qemu} } @{$cpu_meta->getModuleNames()};
 	my $unit = sub { $wrappers->{$_[0]} // $_[0] };
@@ -81,8 +82,9 @@ sub getRealizeOrder {
 	}
 	for my $wire (@{$cpu_meta->{soc_wiring}->{clock} // []}) {
 		my ($out_device) = split(/:/, $wire->[0]);
-		my ($in_device) = split(/:/, $wire->[1]);
-		$add_prerequisite->($in_device, $out_device) if $out_device ne "CPU";
+		my ($in_device, $in_line) = split(/:/, $wire->[1]);
+		next if $out_device eq "CPU" || ($unordered // {})->{$in_line};
+		$add_prerequisite->($in_device, $out_device);
 	}
 
 	my @units = grep { !$wrappers->{$_} } @names;

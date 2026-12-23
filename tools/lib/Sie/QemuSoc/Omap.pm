@@ -21,7 +21,7 @@ sub genChip {
 	my $cpu = $cpu_meta->{name};
 	my $str = "";
 
-	my @order = getRealizeOrder($cpu_meta, {}, "CLKM");
+	my @order = getRealizeOrder($cpu_meta, {}, "CLKM", { TIPB_CK => 1 });
 	my %realized = map { $_ => 1 } @order;
 
 	my @modules;
@@ -58,6 +58,15 @@ sub genChip {
 	$str .= printTable(\@dedicated_pins, "\t{ ", " },");
 	$str .= "};\n\n";
 
+	my @mmio;
+	for my $mmio (@{$cpu_meta->{soc_wiring}->{mmio} // []}) {
+		die "Invalid .mmio in $cpu.cfg: @$mmio" if @$mmio != 3 || !$realized{$mmio->[0]};
+		push @mmio, [cString($mmio->[0]).",", parseAnyInt($mmio->[1]).",", sprintf("0x%08X", parseAnyInt($mmio->[2]))];
+	}
+	$str .= "static const Omap310ChipMmio ${cpu}_mmio[] = {\n";
+	$str .= printTable(\@mmio, "\t{ ", " },");
+	$str .= "};\n\n";
+
 	my @wires = getWires($cpu_meta, \%realized, "OMAP310_CHIP_");
 	$str .= "static const Omap310ChipWire ${cpu}_wires[] = {\n";
 	$str .= printTable(\@wires, "\t{ ", " },");
@@ -71,6 +80,8 @@ sub genChip {
 	$str .= "\t.modules_count = ARRAY_SIZE(${cpu}_modules),\n";
 	$str .= "\t.dedicated_pins = ${cpu}_dedicated_pins,\n";
 	$str .= "\t.dedicated_pins_count = ARRAY_SIZE(${cpu}_dedicated_pins),\n";
+	$str .= "\t.mmio = ${cpu}_mmio,\n";
+	$str .= "\t.mmio_count = ARRAY_SIZE(${cpu}_mmio),\n";
 	$str .= "\t.wires = ${cpu}_wires,\n";
 	$str .= "\t.wires_count = ARRAY_SIZE(${cpu}_wires),\n";
 	$str .= "};\n\n";
