@@ -1,0 +1,20 @@
+[board]
+vendor = "Siemens"
+model = "SX1"
+
+[soc]
+type = "omap310"
+
+# Service manual L2.5e section 5.5.3: 16+16 MiB Intel Strata or Tyax flash; the part is unknown, see 0089-8803.hex.
+[peripheral.FLASH0]
+type = "cfi-flash"
+bus = "EMIFS"
+pins = { CE = "FLASH_CS0" }
+props = { vid = 0x0089, pid = 0x8803 }
+
+# Service manual L2.5e section 5.5.2: 16 MiB low-power SDRAM. EMIFF has no chip select pin.
+[peripheral.SDRAM]
+type = "sdram"
+bus = "EMIFF"
+pins = { CE = "GND" }
+props = { size = 0x1000000 }

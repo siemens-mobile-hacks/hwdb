@@ -418,6 +418,7 @@ sub loadDsp {
 	my @files = glob(getDataDir()."/dsp/*/$version.cfg");
 	die "Expected one DSP description for hardware version $version, found ".scalar(@files) if @files != 1;
 	my $file = $files[0];
+	$self->{dsp_family} = basename(dirname($file));
 
 	open my $fp, "<", $file or die "open($file): $!";
 	while (my $line = <$fp>) {

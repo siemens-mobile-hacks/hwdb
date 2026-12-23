@@ -82,6 +82,7 @@ sub qemuModuleRegsVar {
 		(my $name = $1) =~ s/-/_/g;
 		return "${name}_debug_regs";
 	}
+	return "ti_".lc($module->{name})."_debug_regs" if $module->{qemu_dir} =~ m{^hw/ti/};
 	return "ifx_".lc($module->{name})."_debug_regs";
 }
 

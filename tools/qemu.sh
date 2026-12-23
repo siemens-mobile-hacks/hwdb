@@ -7,5 +7,5 @@ cd $(dirname $0)
 ./gen_qemu_flashes.pl > ../../qemu/hw/block/cfi-flash/parts.c
 ./gen_qemu_sdmmc.pl > ../../qemu/hw/sd/sdmmc/profiles.c
 ./gen_dsp_headers.pl --qemu ../../qemu/hw/ifx/dsp/peripheral/regs.h
-./gen_soc_qemu.pl ../../qemu/hw/ifx/soc/pmb887x/chips.c ../../qemu/hw/ifx/dsp/configs.c
+./gen_soc_qemu.pl ../../qemu
 ../../bsp/tools/gen_dsp_rom_qemu.pl ../../qemu/hw/ifx/dsp

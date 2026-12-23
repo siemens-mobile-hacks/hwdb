@@ -101,7 +101,8 @@ sub parsePRI {
 
 	my $pri_vendor;
 	if ($pri_vendor_id == 0x0001 || $pri_vendor_id == 0x0003) {
-		die "Unknown Intel PRI version: ".$pri->{version} if $pri->{version} ne '1.3';
+		# K3/K18 report PRI 1.1: the 1.3 layout without partition regions (28F256K18 Tables 30-32).
+		die "Unknown Intel PRI version: ".$pri->{version} if $pri->{version} ne '1.1' && $pri->{version} ne '1.3';
 		$pri_vendor = "intel";
 	} elsif ($pri_vendor_id == 0x0200) {
 		die "Unknown ST PRI version: ".$pri->{version} if $pri->{version} ne '1.4';

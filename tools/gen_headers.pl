@@ -12,7 +12,7 @@ use Sie::BoardMetadata;
 use Sie::Utils;
 
 # Header conventions of each SoC family: the BSP umbrella header, the IRQ macro prefix and the Infineon-only
-# sections (GPIO numbers, DMA request selectors, the common module registers, boards and external chips).
+# sections (GPIO numbers, DMA request selectors, the common module registers and external chips).
 my %FAMILIES = (
 	pmb887x	=> { header => "pmb887x.h", irq_prefix => "VIC_", ifx => 1 },
 	omap	=> { header => "omap.h", irq_prefix => "", ifx => 0 },
@@ -92,8 +92,6 @@ open(F, ">$cpu_file") or die "open($cpu_file): $!";
 print F $cpu_str;
 close F;
 
-exit if !$family->{ifx};
-
 # Boards
 my $board_file = "$out_dir/board.h";
 my $board_str = "#pragma once\n$private\n\n";
@@ -123,9 +121,11 @@ for my $board (@{Sie::BoardMetadata::getBoards()}) {
 	$str .= getBoardConfigHeader($board_meta->{config});
 	$str .= "\n";
 	
-	$str .= "// GPIO numbers\n";
-	$str .= getGpioHeader($board_meta->gpios(), 0);
-	$str .= "\n";
+	if ($family->{ifx}) {
+		$str .= "// GPIO numbers\n";
+		$str .= getGpioHeader($board_meta->gpios(), 0);
+		$str .= "\n";
+	}
 	
 	$board_str .= "#ifdef BOARD_".$board_name."\n";
 	$board_str .= "#include \"board_".$board_file.".h\" // IWYU pragma: export\n";

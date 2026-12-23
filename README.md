@@ -25,7 +25,7 @@ Each module instance is a row `name addr type id clock bus irqs`.
 | Column | Value |
 |---|---|
 | `type`, `id` | `IFX` with the Infineon module ID, `AMBA` with the PrimeCell peripheral ID, or `IP` with the path of a module that reports no ID (`IP ti/UART`) |
-| `clock` | CGU output that clocks the module, `-` for none |
+| `clock` | Output of the SoC clock module (CGU on the PMB887x, CLKM on the OMAP310) that clocks the module, `-` for none |
 | `bus` | Bus whose timing applies to the module in QEMU, `-` for none |
 | `irqs` | Interrupt lines in the order of the module's `.irq` declarations: a number, or `<controller>:<line>` |
 
@@ -43,11 +43,14 @@ Each module instance is a row `name addr type id clock bus irqs`.
 
 | Command | Output |
 |---|---|
-| `tools/bsp.sh` | `bsp/lib/gen` of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu) |
+| `tools/bsp.sh` | `bsp/lib/gen` and `omap-bsp/include/gen` of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu) |
 | `tools/qemu.sh` | Register headers, decoders, SoC and flash tables in `qemu` of pmb887x-emu |
 | `tools/gen_headers.pl <family> <dir>` | Headers of one SoC family, for example `omap` in [omap310-dev](https://github.com/siemens-mobile-hacks/omap310-dev) |
 
-`bsp.sh` and `qemu.sh` expect `hwdb`, `bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
+`bsp.sh` and `qemu.sh` expect `hwdb`, `bsp`, `omap-bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
+
+`tools/gen_soc_qemu.pl QEMU_ROOT` writes the QEMU tables with one generator per `soc/<family>` (`tools/lib/Sie/QemuSoc/Pmb887x.pm`, `Omap.pm`) and per `dsp/<family>` (`tools/lib/Sie/QemuDsp/IfxTeak.pm`), on the shared helpers in `tools/lib/Sie/QemuSoc.pm`.
+A family gets QEMU tables once its generator is listed in `%SOC_GENERATORS` or `%DSP_GENERATORS` of `gen_soc_qemu.pl`; `dsp/ati-xtensa` has none yet.
 
 CI publishes Ghidra and IDA symbols for every SoC and every board, and the JSON catalogs, at <https://siepatch.dev/hwdb/>.
 SoC symbols name the GPIO pins after the SoC; board symbols add the board aliases.

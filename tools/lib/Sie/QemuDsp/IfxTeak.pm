@@ -1,0 +1,137 @@
+package Sie::QemuDsp::IfxTeak;
+
+use warnings;
+use strict;
+use List::Util qw(min max);
+use Sie::QemuSoc;
+
+# The DSP configurations in hw/ifx/dsp, one per DSP hardware version of dsp/ifx-teak.
+sub generate {
+	my ($qemu_root, @cpus) = @_;
+
+	# Each DSP hardware version is described once; the SoCs that use it carry the same description.
+	my %dsps = map { (sprintf("%04X", $_->dspHardwareVersion()) => $_) } @cpus;
+	die "No SoC config uses an ifx-teak DSP" if !%dsps;
+
+	my $dsp_configs = "#include \"qemu/osdep.h\"\n#include \"config.h\"\n#include \"peripheral/regs.h\"\n\n";
+	$dsp_configs .= genDspConfig($_, $dsps{$_}) for sort keys %dsps;
+	$dsp_configs .= "const IfxDspConfig *ifx_dsp_config_find(uint16_t hardware_version) {\n";
+	$dsp_configs .= "\tswitch (hardware_version) {\n";
+	for my $version (sort keys %dsps) {
+		$dsp_configs .= sprintf("\t\tcase 0x%s:\n\t\t\treturn &dsp_%s_config;\n", $version, lc($version));
+	}
+	$dsp_configs .= "\t\tdefault:\n\t\t\treturn NULL;\n\t}\n}\n";
+	writeSource("$qemu_root/hw/ifx/dsp/configs.c", $dsp_configs);
+}
+
+sub getDspMemory {
+	my ($cpu_meta, $space, $name) = @_;
+	my @matches = grep { $_->{space} eq $space && $_->{name} eq $name } @{$cpu_meta->dspMemory()};
+	die "Missing $cpu_meta->{name} DSP $space:$name memory" if @matches != 1;
+	return $matches[0];
+}
+
+sub getDspPages {
+	my ($cpu_meta, $space, $prefix) = @_;
+	my @pages = grep { $_->{space} eq $space && $_->{name} =~ /^\Q$prefix\E\d+$/ } @{$cpu_meta->dspMemory()};
+	@pages = sort { $a->{page} <=> $b->{page} } @pages;
+	for (my $i = 0; $i < @pages; $i++) {
+		die "Invalid $cpu_meta->{name} DSP $space:$prefix page index" if $pages[$i]->{page} != $i;
+	}
+	return @pages;
+}
+
+sub getDspPeripheralMemory {
+	my ($cpu_meta, $module) = @_;
+	my @names = ($module->{name}."_RAM", $module->{base_name}."_RAM");
+	push @names, "DEMODULATOR_RAM" if $module->{definition} eq "BASEBAND";
+
+	for my $name (@names) {
+		my @matches = grep { $_->{space} eq "D" && $_->{name} eq $name } @{$cpu_meta->dspMemory()};
+		return $matches[0] if @matches == 1;
+	}
+	return undef;
+}
+
+sub getPageMask {
+	my ($count) = @_;
+	my $mask = 0;
+	$mask = ($mask << 1) | 1 while $mask + 1 < $count;
+	return $mask;
+}
+
+sub genDspConfig {
+	my ($version, $cpu_meta) = @_;
+
+	my $var = "dsp_".lc($version);
+	my $program_rom = getDspMemory($cpu_meta, "P", "PROM_FIXED");
+	my $shared_ram = getDspMemory($cpu_meta, "D", "SHARED_RAM");
+	getDspMemory($cpu_meta, "D", "DEMODULATOR_RAM");
+	my $y_ram = getDspMemory($cpu_meta, "D", "YRAM");
+	my @program_pages = getDspPages($cpu_meta, "P", "PROM_PAGE");
+	my @data_pages = getDspPages($cpu_meta, "D", "DROM_PAGE");
+	die "Missing DSP $version ROM pages" if !@program_pages || !@data_pages;
+	# A CPU without a fixed data ROM pages its whole data ROM window.
+	my ($data_fixed) = grep { $_->{space} eq "D" && $_->{name} eq "DROM_FIXED" } @{$cpu_meta->dspMemory()};
+	my $data_rom_base = $data_fixed ? $data_fixed->{base} : $data_pages[0]->{base};
+
+	my $page_mask = getPageMask(max(scalar(@program_pages), scalar(@data_pages)));
+	my $program_page_shift = 0;
+	my $mask = $page_mask;
+	while ($mask != 0) {
+		$program_page_shift++;
+		$mask >>= 1;
+	}
+
+	my @modules = values %{$cpu_meta->dspModules()};
+	die "Missing DSP $version modules" if !@modules;
+	my $mmio_base = min(map { $_->{base} } @modules);
+	my $mmio_end = max(map { $_->{base} + $_->{size} } @modules);
+	die "Invalid DSP $version interrupt module base" if $cpu_meta->dspModules()->{INT}->{base} != $mmio_base;
+	$mmio_end = ($mmio_end + 0xFF) & ~0xFF;
+
+	my $str = "static const IfxDspPeripheralConfig ${var}_peripherals[] = {\n";
+	for my $module (sort { $a->{base} <=> $b->{base} } @modules) {
+		my $memory = getDspPeripheralMemory($cpu_meta, $module);
+
+		# Version and numeric suffixes select register layouts, not QEMU peripheral implementations.
+		my $type = $module->{definition};
+		my $version = $type =~ s/v([0-9]+)$// ? $1 : 0;
+		$type =~ s/_[0-9]+$//;
+
+		$str .= "\t{\n";
+		$str .= "\t\t.name = \"$module->{name}\",\n";
+		$str .= "\t\t.type = IFX_DSP_PERIPHERAL_$type,\n";
+		$str .= "\t\t.version = $version,\n" if $version;
+		$str .= sprintf("\t\t.base = 0x%04X,\n", $module->{base});
+		$str .= sprintf("\t\t.size = 0x%04X,\n", $module->{size});
+		$str .= sprintf("\t\t.ram_base = 0x%04X,\n", $memory ? $memory->{base} : 0);
+		$str .= sprintf("\t\t.ram_size = 0x%04X,\n", $memory ? $memory->{size} : 0);
+		$str .= "\t\t.regs = &ifx_dsp_".lc($module->{definition})."_debug_regs,\n";
+		$str .= "\t},\n";
+	}
+	$str .= "};\n\n";
+
+	$str .= "static const IfxDspConfig ${var}_config = {\n";
+	$str .= "\t.name = \"$version\",\n";
+	$str .= sprintf("\t.hardware_version = 0x%s,\n", $version);
+	$str .= sprintf("\t.page_field_mask = 0x%04X,\n", $page_mask);
+	$str .= sprintf("\t.program_page_shift = %u,\n", $program_page_shift);
+	$str .= sprintf("\t.program_rom_base = 0x%04X,\n", $program_rom->{base});
+	$str .= sprintf("\t.program_bank_base = 0x%04X,\n", $program_pages[0]->{base});
+	$str .= sprintf("\t.program_bank_count = %u,\n", scalar(@program_pages));
+	$str .= sprintf("\t.data_rom_base = 0x%04X,\n", $data_rom_base);
+	$str .= sprintf("\t.data_bank_base = 0x%04X,\n", $data_pages[0]->{base});
+	$str .= sprintf("\t.data_bank_count = %u,\n", scalar(@data_pages));
+	$str .= sprintf("\t.shared_base = 0x%04X,\n", $shared_ram->{base});
+	$str .= sprintf("\t.shared_size = 0x%04X,\n", $shared_ram->{size});
+	$str .= sprintf("\t.y_space_base = 0x%04X,\n", $y_ram->{base});
+	$str .= sprintf("\t.mmio_base = 0x%04X,\n", $mmio_base);
+	$str .= sprintf("\t.mmio_size = 0x%04X,\n", $mmio_end - $mmio_base);
+	$str .= "\t.peripherals = ${var}_peripherals,\n";
+	$str .= "\t.peripheral_count = ARRAY_SIZE(${var}_peripherals),\n";
+	$str .= "};\n\n";
+	return $str;
+}
+
+1;
