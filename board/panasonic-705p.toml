@@ -85,11 +85,11 @@ pins = {
 # Unverified: no schematic yet, so the AFE outputs drive speakers directly.
 [peripheral.AFE_EP_SPEAKER]
 type = "speaker"
-port = { IN = "DSP:AFE_EP" }
+pins = { A = "EP_P1", B = "EP_N1" }
 
 [peripheral.AFE_EPPA_SPEAKER]
 type = "speaker"
-port = { IN = "DSP:AFE_EPPA" }
+pins = { A = "EP_PA1", B = "EP_PA2" }
 
 [gpio.aliases]
 T_OUT6 = "MMC_VCC_EN"

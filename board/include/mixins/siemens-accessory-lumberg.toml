@@ -41,15 +41,15 @@ accessories = {
 	},
 	music-set = {
 		gpio = { AC_RX = 0, AC_CTS = 1, AC_RTS = 1, AC_DCD = 0 },
-		port = { "MUSIC_SET:IN" = "PMIC:STEREO" },
+		pins = { "MUSIC_SET:A" = "PMIC:STEREO1_OUT", "MUSIC_SET:B" = "PMIC:STEREO2_OUT" },
 	},
 	headset-mono = {
 		gpio = { AC_RX = "AC_TX", AC_CTS = 0, AC_RTS = "AC_TX", AC_DCD = 1 },
-		port = { "HEADSET_MONO:IN" = "PMIC:STEREO" },
+		pins = { "HEADSET_MONO:A" = "PMIC:STEREO1_OUT", "HEADSET_MONO:B" = "PMIC:STEREO2_OUT" },
 	},
 	headset-stereo = {
 		gpio = { AC_RX = "AC_TX", AC_CTS = 1, AC_RTS = 0, AC_DCD = "AC_TX" },
-		port = { "HEADSET_STEREO:IN" = "PMIC:STEREO" },
+		pins = { "HEADSET_STEREO:A" = "PMIC:STEREO1_OUT", "HEADSET_STEREO:B" = "PMIC:STEREO2_OUT" },
 	},
 	atc-device = {
 		gpio = { AC_RX = 1, AC_CTS = 1, AC_RTS = 1, AC_DCD = 0 },

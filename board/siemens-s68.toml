@@ -20,7 +20,8 @@ props = {
 
 [peripheral.PMIC]
 type = "d1094xx"
-port = { LINE = "DSP:AFE_EPPA" }
+pins.LINEA = "EP_PA2"
+pins.LINEB = "EP_PA1"
 pins.I2S_RX = "I2S2_TX"
 pins.I2S_TX = "I2S2_RX"
 pins.SCL = "I2C_CLK"
@@ -29,12 +30,12 @@ props = { addr = 0x31, revision = 0xED }
 
 [peripheral.LOUDSPEAKER]
 type = "speaker"
-port = { IN = "PMIC:MONO" }
+pins = { A = "PMIC:MONO1_OUT", B = "PMIC:MONO2_OUT" }
 props = { gain = -700 }
 
 [peripheral.RECEIVER]
 type = "speaker"
-port = { IN = "DSP:AFE_EP" }
+pins = { A = "EP_P1", B = "EP_N1" }
 
 [peripheral.RF]
 type = "hd155165bp"

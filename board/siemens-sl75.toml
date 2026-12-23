@@ -5,6 +5,11 @@ audio-script = "SL75"
 extends = "include/siemens-sg2-x75.toml"
 mixins = ["include/mixins/siemens-accessory-lumberg.toml"]
 
+# Schematic sheets 10 and 13: the EP_PA pair runs straight, unlike the crossed pair of C81 and S75.
+[peripheral.PMIC]
+pins.LINEA = "EP_PA1"
+pins.LINEB = "EP_PA2"
+
 [peripheral.HEADSET_STEREO]
 props = { gain = 2300 }
 

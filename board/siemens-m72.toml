@@ -18,7 +18,8 @@ props = { rotation = 180 }
 
 [peripheral.PMIC]
 type = "d1094xx"
-port = { LINE = "PMIC_LINE_IN:OUT" }
+pins.LINEA = "EP_P1"
+pins.LINEB = "EP_N1"
 pins.I2S_RX = "I2S2_TX"
 pins.I2S_TX = "I2S2_RX"
 pins.SCL = "I2C_CLK"
@@ -41,17 +42,13 @@ pins = {
 
 [peripheral.LOUDSPEAKER]
 type = "speaker"
-port = { IN = "PMIC:MONO" }
+pins = { A = "PMIC:MONO1_OUT", B = "PMIC:MONO2_OUT" }
 props = { gain = -250 }
 
 [peripheral.FM]
 type = "tea5761uk"
-pins = { SCL = "I2C_CLK", SDA = "I2C_DAT" }
+pins = { SCL = "I2C_CLK", SDA = "I2C_DAT", VAFL = "EP_P1", VAFR = "EP_N1" }
 props = { addr = 0x10 }
-
-[peripheral.PMIC_LINE_IN]
-type = "audio-junction"
-port = { IN0 = "DSP:AFE_EP", IN1 = "FM:OUT" }
 
 [gpio.aliases]
 DIF_HD = "HW_DET_FM_RADIO"

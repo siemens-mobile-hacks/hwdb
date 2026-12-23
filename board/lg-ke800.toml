@@ -29,16 +29,15 @@ pins = { LUSB = "USB_PORT:POWER", PULLUP = "USB_PORT:PULLUP", INTOUT = "SCU:PM_I
 
 [peripheral.RECEIVER]
 type = "speaker"
-port = { IN = "DSP:AFE_EP" }
+pins = { A = "EP_P1", B = "EP_N1" }
 
 [peripheral.LOUDSPEAKER]
 type = "speaker"
-port = { IN = "AMP:SPEAKER" }
+pins = { A = "AMP:MONO+", B = "AMP:MONO-" }
 
 [peripheral.HEADSET_SWITCH]
 type = "audio-switch"
-port = { IN0 = "AMP:HEADPHONE" }
-pins = { SELECT = "HSO_SEL" }
+pins = { NC1 = "AMP:ROUT", NC2 = "AMP:LOUT", SELECT = "HSO_SEL" }
 
 [peripheral.HEADSET]
 type = "speaker"
@@ -62,16 +61,22 @@ accessories = {
 	},
 	headset-stereo = {
 		gpio = { JACK_DETECT = 0, CTS_0 = 1 },
-		port = { "HEADSET:IN" = "HEADSET_SWITCH:OUT" },
+		pins = { "HEADSET:A" = "HEADSET_SWITCH:COM1", "HEADSET:B" = "HEADSET_SWITCH:COM2" },
 	},
 }
 
 # LIN/RIN come from the FM/EPPA multiplexer, which is not modeled: they take EPPA.
 [peripheral.AMP]
 type = "lm4946"
-pins = { SCL = "SCL", SDA = "SDA" }
+pins = {
+	SCL = "SCL",
+	SDA = "SDA",
+	"MONO_IN+" = "EP_PA1",
+	"MONO_IN-" = "EP_PA2",
+	LIN = "EP_PA1",
+	RIN = "EP_PA2",
+}
 props = { addr = 0x7C }
-port = { PHONE_IN = "DSP:AFE_EPPA", LINE_IN = "DSP:AFE_EPPA" }
 
 
 [peripheral.HW_VERSION]

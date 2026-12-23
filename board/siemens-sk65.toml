@@ -189,12 +189,12 @@ keys.QWERTY_SHIFT_RIGHT	= [0, 4]
 
 [peripheral.LOUDSPEAKER]
 type = "speaker"
-port = { IN = "PMIC:MONO" }
+pins = { A = "PMIC:MONO1_OUT", B = "PMIC:MONO2_OUT" }
 props = { gain = -1150 }
 
 [peripheral.HEADSET]
 type = "speaker"
-port = { IN = "PMIC:STEREO" }
+pins = { A = "PMIC:STEREO1_OUT", B = "PMIC:STEREO2_OUT" }
 props = { gain = 2000 }
 
 [peripheral.RF]

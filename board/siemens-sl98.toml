@@ -65,9 +65,8 @@ pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
 
 [peripheral.PMIC]
 type = "pmb6812"
-pins = { SCL = "I2C_SCL", SDA = "I2C_SDA" }
+pins = { SCL = "I2C_SCL", SDA = "I2C_SDA", AUIP = "EP_PA1", AUIN = "EP_PA2" }
 props = { addr = 0x08 }
-port = { IN = "DSP:AFE_EPPA" }
 
 [peripheral.SD_SLOT]
 type = "sd-slot"
@@ -82,11 +81,11 @@ pins = {
 
 [peripheral.RECEIVER]
 type = "speaker"
-port = { IN = "DSP:AFE_EP" }
+pins = { A = "EP_P1", B = "EP_N1" }
 
 [peripheral.LOUDSPEAKER]
 type = "speaker"
-port = { IN = "PMIC:OUT" }
+pins = { A = "PMIC:AUOP", B = "PMIC:AUON" }
 
 [peripheral.RF]
 type = "pmb6272"

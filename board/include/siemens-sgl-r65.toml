@@ -58,7 +58,7 @@ props = { addr = 0x31, revision = 0xDB }
 
 [peripheral.LOUDSPEAKER]
 type = "speaker"
-port = { IN = "PMIC:MONO" }
+pins = { A = "PMIC:MONO1_OUT", B = "PMIC:MONO2_OUT" }
 props = { gain = -850 }
 
 [gpio.pull-resistors]

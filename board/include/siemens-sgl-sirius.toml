@@ -73,7 +73,7 @@ pins = {
 
 [peripheral.MICROPHONE]
 type = "microphone"
-port = { OUT = "PMIC:MIC1" }
+pins = { A = "PMIC:MIC1A", B = "PMIC:MIC1B" }
 # CX75 bench: the firmware recording route records the -36 dBFS host tone at -40.9 dBFS.
 props = { gain = 880 }
 
@@ -95,7 +95,7 @@ props = { addr = 0x31, revision = 0xEC }
 
 [peripheral.LOUDSPEAKER]
 type = "speaker"
-port = { IN = "PMIC:MONO" }
+pins = { A = "PMIC:MONO1_OUT", B = "PMIC:MONO2_OUT" }
 props = { gain = -700 }
 
 [peripheral.RF]
