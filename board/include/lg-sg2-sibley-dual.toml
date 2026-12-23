@@ -5,7 +5,13 @@ extends = "lg-sg2-sibley.toml"
 # KE850 BOM p. 165 fits R207 and R208 for separate chip selects.
 [peripheral.FLASH1]
 type = "cfi-flash"
-pins = { CE = "EBU_CS2" }
+pins = {
+	CE = "EBU_CS2",
+	OE = "EBU_RD",
+	WE = "EBU_WR",
+	"A[0..24]" = "EBU_A[0..24]",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { vid = 0x0089, pid = 0x887E }
 
 [peripheral.SDRAM]

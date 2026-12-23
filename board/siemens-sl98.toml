@@ -29,17 +29,33 @@ pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
-pins = { CE = "EBU_CS0" }
+pins = {
+	CE = "EBU_CS0",
+	OE = "EBU_RD",
+	WE = "EBU_WR",
+	"A[0..24]" = "EBU_A[0..24]",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { vid = 0x0089, pid = 0x887E }
 
 [peripheral.FLASH1]
 type = "cfi-flash"
-pins = { CE = "EBU_CS2" }
+pins = {
+	CE = "EBU_CS2",
+	OE = "EBU_RD",
+	WE = "EBU_WR",
+	"A[0..24]" = "EBU_A[0..24]",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { vid = 0x0089, pid = 0x887E }
 
 [peripheral.SDRAM]
 type = "sdram"
-pins = { CE = "EBU_CS1" }
+pins = {
+	CE = "EBU_CS1",
+	WE = "EBU_WR",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { size = 0x2000000 } # 32 Mb
 
 # No schematic: the wiring follows the firmware audio routes.

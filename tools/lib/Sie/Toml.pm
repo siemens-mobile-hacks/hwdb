@@ -57,9 +57,25 @@ sub joinInlineTables {
 	return $result;
 }
 
+# "A[0..2]" = "EBU_A[0..2]" connects A0 to EBU_A0, A1 to EBU_A1 and A2 to EBU_A2.
+sub expandLineRanges {
+	my ($text, $file) = @_;
+	my $range = qr/"([^"\[\]\n]+)\[(\d{1,3})\.\.(\d{1,3})\]"/;
+
+	$text =~ s{$range *= *$range}{
+		my ($pair, $line, $first, $last, $target, $target_first, $target_last) = ($&, $1, $2, $3, $4, $5, $6);
+		my $target_offset = $target_first - $first;
+		die "$file: ranges do not match: $pair\n" if $first > $last || $last + $target_offset != $target_last;
+		join(", ", map { "\"$line$_\" = \"$target".($_ + $target_offset)."\"" } $first .. $last);
+	}ge;
+	die "$file: range $& must connect to another range\n" if $text =~ $range;
+	return $text;
+}
+
 sub parseToml {
 	my ($file) = @_;
-	return TOML::Tiny::from_toml(joinInlineTables(scalar(read_file($file))));
+	my $text = expandLineRanges(scalar(read_file($file)), $file);
+	return TOML::Tiny::from_toml(joinInlineTables($text));
 }
 
 1;

@@ -17,21 +17,43 @@ pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
-pins = { CE = "EBU_CS0" }
+pins = {
+	CE = "EBU_CS0",
+	OE = "EBU_RD",
+	WE = "EBU_WR",
+	"A[0..23]" = "EBU_A[0..23]",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { vid = 0x0001, pid = 0x227E, pid2 = 0x2230, pid3 = 0x2200 }
 
 [peripheral.FLASH1]
 type = "cfi-flash"
-pins = { CE = "EBU_CS2" }
+pins = {
+	CE = "EBU_CS2",
+	OE = "EBU_RD",
+	WE = "EBU_WR",
+	"A[0..23]" = "EBU_A[0..23]",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { vid = 0x0001, pid = 0x227E, pid2 = 0x2230, pid3 = 0x2200 }
 
 [peripheral.UMTS]
 type = "bcm2141"
-pins = { CE = "EBU_CS3", IRQ = "UMTS_IRQ" }
+pins = {
+	CE = "EBU_CS3",
+	OE = "EBU_RD",
+	WE = "EBU_WR",
+	IRQ = "UMTS_IRQ",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 
 [peripheral.SDRAM]
 type = "sdram"
-pins = { CE = "EBU_CS1" }
+pins = {
+	CE = "EBU_CS1",
+	WE = "EBU_WR",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { size = 0x2000000 } # 32 Mb
 
 [peripheral.USB_PORT]

@@ -4,10 +4,20 @@ extends = "lg-sg2.toml"
 # PF38F5060M0Y0B0 (KE260 U302 and KE820 U101).
 [peripheral.FLASH0]
 type = "cfi-flash"
-pins = { CE = "EBU_CS0" }
+pins = {
+	CE = "EBU_CS0",
+	OE = "EBU_RD",
+	WE = "EBU_WR",
+	"A[0..24]" = "EBU_A[0..24]",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { vid = 0x0089, pid = 0x887E }
 
 [peripheral.SDRAM]
 type = "sdram"
-pins = { CE = "EBU_CS1" }
+pins = {
+	CE = "EBU_CS1",
+	WE = "EBU_WR",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { size = 0x1000000 } # 16 MiB

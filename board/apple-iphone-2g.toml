@@ -8,13 +8,23 @@ type = "pmb8876"
 # M68 radio sheet 3, U1 PF38F1030W0YTQ2 (Intel 251407-010, Table 23).
 [peripheral.FLASH0]
 type = "cfi-flash"
-pins = { CE = "EBU_CS0" }
+pins = {
+	CE = "EBU_CS0",
+	OE = "EBU_RD",
+	WE = "EBU_WR",
+	"A[0..20]" = "EBU_A[0..20]",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { vid = 0x0089, pid = 0x8862 }
 
 # The EBU RAM model represents the 2 MiB PSRAM on CS1.
 [peripheral.PSRAM]
 type = "sdram"
-pins = { CE = "EBU_CS1" }
+pins = {
+	CE = "EBU_CS1",
+	WE = "EBU_WR",
+	"DQ[0..15]" = "EBU_AD[0..15]",
+}
 props = { size = 0x200000 }
 
 [peripheral.SIM_SLOT]
