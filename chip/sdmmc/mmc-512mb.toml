@@ -1,0 +1,9 @@
+# MMC 3.x 512 MB, registers and delays read from the card in a Siemens C81. The serial number is fictional.
+type = "mmc"
+ocr = "00FF8000"
+cid = "2C0000414620524D2010" # MID, OID, PNM, PRV
+serial = "51454D55"
+date = "78"
+csd = "8C5E002A1F5983D3EDB707FF964000"
+read-delay-us = 130
+program-delay-us = 220

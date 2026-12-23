@@ -13,6 +13,7 @@ Hardware descriptions of Siemens-era phones and their chips, and the generators 
 | `dsp/<family>/<hardware version>.cfg` | DSP memory map and peripheral placement |
 | `chip/<class>/<CHIP>.cfg` | Registers of external chips |
 | `chip/flash/cfi/` | Flash CFI dumps |
+| `chip/sdmmc/` | SD and MMC cards: registers and delays |
 | `board/` | Boards for the emulator and the BSP |
 | `hw/` | Chip and board catalog from the schematics, see [hw/README.md](hw/README.md) |
 | `hw/pinout/` | SoC packages |

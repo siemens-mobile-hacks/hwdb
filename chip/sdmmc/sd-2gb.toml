@@ -1,0 +1,11 @@
+# Kodak microSD 2 GB, registers from the Aaru test fixtures. OCR is the usual 2.7-3.6 V window, not a capture.
+# The serial number is fictional. The delays are measured on an SDHC 32 GB card in a Siemens E71.
+type = "sd"
+ocr = "00FF8000"
+cid = "02544D534430324738" # MID, OID, PNM, PRV
+serial = "51454D55"
+date = "0091"
+csd = "002601325B5A83C7F6DBFF9F168040"
+scr = "02A5000000000000"
+read-delay-us = 180
+program-delay-us = 2400
