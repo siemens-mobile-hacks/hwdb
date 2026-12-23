@@ -69,8 +69,15 @@ pins.ON_OFF_OUT = "KP_IN0"
 
 [peripheral.RF]
 type = "bright-6pla"
-pins = { CLK = "RF_CLK", SDATA = "RF_DATA", LE = "RF_STR" }
-port = { IQ_TX = "DSP:IQ_RX" }
+pins = {
+	CLK = "RF_CLK",
+	SDATA = "RF_DATA",
+	LE = "RF_STR",
+	IOUT_IIN = "BB_I",
+	IOUTB_IINB = "BB_IX",
+	QOUT_QIN = "BB_Q",
+	QOUTB_QINB = "BB_QX",
+}
 
 # EL71 L3 manual 12.1, E71 schematic: microphone XG2001 (MIC1A, MIC1B) on AFE MICP1/MICN1, biased by VMICP.
 [peripheral.MICROPHONE]

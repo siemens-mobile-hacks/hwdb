@@ -15,8 +15,16 @@ type = "lr38826"
 
 [peripheral.RF]
 type = "pmb6270"
-pins = { CLK = "RF_CLK", DA = "RF_DATA", EN = "RF_STR" }
-port = { IQ_TX = "DSP:IQ_RX" }
+# The schematic inverts both I/Q pairs.
+pins = {
+	CLK = "RF_CLK",
+	DA = "RF_DATA",
+	EN = "RF_STR",
+	A = "BB_IX",
+	AX = "BB_I",
+	B = "BB_QX",
+	BX = "BB_Q",
+}
 
 [gpio.aliases]
 KP_IN6 = "AC_CLIPIT_DIR"

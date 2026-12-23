@@ -88,8 +88,15 @@ pins = { A = "EP_PA1", B = "EP_PA2" }
 
 [peripheral.RF]
 type = "pmb6272"
-pins = { CLK = "RF_CLK", DA = "RF_DATA", EN = "RF_STR0" }
-port = { IQ_TX = "DSP:IQ_RX" }
+pins = {
+	CLK = "RF_CLK",
+	DA = "RF_DATA",
+	EN = "RF_STR0",
+	A = "BB_I",
+	AX = "BB_IX",
+	B = "BB_Q",
+	BX = "BB_QX",
+}
 
 [gpio.pull-resistors]
 I2C_SCL = 1

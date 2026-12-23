@@ -94,8 +94,15 @@ pins = {
 
 [peripheral.RF]
 type = "hd155153np"
-pins = { CLK = "RF_CLK", SDATA = "RF_DATA", LE = "RF_STR" }
-port = { IQ_TX = "DSP:IQ_RX" }
+pins = {
+	CLK = "RF_CLK",
+	SDATA = "RF_DATA",
+	LE = "RF_STR",
+	IOUT_IIN = "BB_I",
+	IOUTB_IINB = "BB_IX",
+	QOUT_QIN = "BB_Q",
+	QOUTB_QINB = "BB_QX",
+}
 
 [peripheral.LOUDSPEAKER]
 type = "speaker"

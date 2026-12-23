@@ -27,8 +27,15 @@ pins = { SCLK = "GIMMICK:FPSCK", SDI = "GIMMICK:FPSO", CD = "GIMMICK:FPA0" }
 
 [peripheral.RF]
 type = "hd155155npeb"
-pins = { CLK = "RF_CLK", SDATA = "RF_DATA", LE = "RF_STR" }
-port = { IQ_TX = "DSP:IQ_RX" }
+pins = {
+	CLK = "RF_CLK",
+	SDATA = "RF_DATA",
+	LE = "RF_STR",
+	IOUT_IIN = "BB_I",
+	IOUTB_IINB = "BB_IX",
+	QOUT_QIN = "BB_Q",
+	QOUTB_QINB = "BB_QX",
+}
 
 [gpio.aliases]
 USART1_RXD = "IR_BT_RX"

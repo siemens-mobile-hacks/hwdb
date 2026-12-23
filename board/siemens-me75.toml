@@ -7,8 +7,15 @@ mixins = ["include/mixins/siemens-r65-s1d13716.toml"]
 
 [peripheral.RF]
 type = "hd155165bp"
-pins = { CLK = "RF_CLK", SDATA = "RF_DATA", LE = "RF_STR" }
-port = { IQ_TX = "DSP:IQ_RX" }
+pins = {
+	CLK = "RF_CLK",
+	SDATA = "RF_DATA",
+	LE = "RF_STR",
+	IOUT_IIN = "BB_I",
+	IOUTB_IINB = "BB_IX",
+	QOUT_QIN = "BB_Q",
+	QOUTB_QINB = "BB_QX",
+}
 
 [gpio.inputs]
 # HWID 5004

@@ -29,8 +29,15 @@ pins = {
 
 [peripheral.RF]
 type = "pmb6272"
-pins = { CLK = "RF_CLK", DA = "RF_DATA", EN = "RF_EN" }
-port = { IQ_TX = "DSP:IQ_RX" }
+pins = {
+	CLK = "RF_CLK",
+	DA = "RF_DATA",
+	EN = "RF_EN",
+	A = "BB_I",
+	AX = "BB_IX",
+	B = "BB_Q",
+	BX = "BB_QX",
+}
 
 [peripheral.END_KEY]
 type = "key-switch"

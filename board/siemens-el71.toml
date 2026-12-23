@@ -52,8 +52,15 @@ props = { gain = -1000 }
 
 [peripheral.RF]
 type = "hd155153np"
-pins = { CLK = "RF_CLK", SDATA = "RF_DATA", LE = "RF_STR" }
-port = { IQ_TX = "DSP:IQ_RX" }
+pins = {
+	CLK = "RF_CLK",
+	SDATA = "RF_DATA",
+	LE = "RF_STR",
+	IOUT_IIN = "BB_I",
+	IOUTB_IINB = "BB_IX",
+	QOUT_QIN = "BB_Q",
+	QOUTB_QINB = "BB_QX",
+}
 
 # Camera socket: CIF_PD enables the DVDD_CAMERA LDO, CLKOUT2 is the sensor XCLK.
 # The stock firmware probes the OV9650 first, then the MT9M111.
