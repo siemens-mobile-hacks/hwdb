@@ -2,10 +2,10 @@
 [peripheral.HEADSET_MIC]
 type = "microphone"
 
-[peripheral.IO_CONNECTOR.accessories.headset-mono.pins]
+[peripheral.IO_CONNECTOR.accessories.headset-mono]
 "HEADSET_MIC:A" = "MICP2"
 "HEADSET_MIC:B" = "MICN2"
 
-[peripheral.IO_CONNECTOR.accessories.headset-stereo.pins]
+[peripheral.IO_CONNECTOR.accessories.headset-stereo]
 "HEADSET_MIC:A" = "MICP2"
 "HEADSET_MIC:B" = "MICN2"

@@ -18,37 +18,35 @@ props = { gain = 1250 }
 type = "accessory-connector"
 props = { accessory = "data-cable", unplugged = "none" }
 accessories = {
-	none = {
-		gpio = { AC_RX = 0, AC_CTS = 0, AC_RTS = 1, AC_DCD = 1 },
-	},
-	data-cable = {
-		gpio = { AC_RX = 1, AC_CTS = 0, AC_RTS = 0, AC_DCD = 0 },
-	},
-	usb-cable = {
-		gpio = { "PMIC:VBUS" = 1, AC_RX = "AC_TX", AC_CTS = 0, AC_RTS = 0, AC_DCD = 0 },
-	},
-	usb-cable-nc = {
-		gpio = { AC_RX = "AC_TX", AC_CTS = 0, AC_RTS = 1, AC_DCD = 0 },
-	},
-	boot-box = {
-		gpio = { AC_RX = 1, AC_CTS = 0, AC_RTS = 1, AC_DCD = 1 },
-	},
-	tty = {
-		gpio = { AC_RX = 0, AC_CTS = 0, AC_RTS = 0, AC_DCD = "AC_TX" },
-	},
+	none = { AC_RX = 0, AC_CTS = 0, AC_RTS = 1, AC_DCD = 1 },
+	data-cable = { AC_RX = 1, AC_CTS = 0, AC_RTS = 0, AC_DCD = 0 },
+	usb-cable = { "PMIC:VBUS" = 1, AC_RX = "AC_TX", AC_CTS = 0, AC_RTS = 0, AC_DCD = 0 },
+	usb-cable-nc = { AC_RX = "AC_TX", AC_CTS = 0, AC_RTS = 1, AC_DCD = 0 },
+	boot-box = { AC_RX = 1, AC_CTS = 0, AC_RTS = 1, AC_DCD = 1 },
+	tty = { AC_RX = 0, AC_CTS = 0, AC_RTS = 0, AC_DCD = "AC_TX" },
 	music-cable = {
-		gpio = { AC_RX = "AC_TX", AC_CTS = "AC_TX", AC_RTS = 0, AC_DCD = "AC_TX" },
-		pins = { "MUSIC_CABLE:A" = "PMIC:STEREO1_OUT", "MUSIC_CABLE:B" = "PMIC:STEREO2_OUT" },
+		AC_RX = "AC_TX",
+		AC_CTS = "AC_TX",
+		AC_RTS = 0,
+		AC_DCD = "AC_TX",
+		"MUSIC_CABLE:A" = "PMIC:STEREO1_OUT",
+		"MUSIC_CABLE:B" = "PMIC:STEREO2_OUT",
 	},
 	headset-mono = {
-		gpio = { AC_RX = "AC_TX", AC_CTS = "AC_TX", AC_RTS = 0, AC_DCD = 1 },
-		pins = { "HEADSET_MONO:A" = "PMIC:STEREO1_OUT", "HEADSET_MONO:B" = "PMIC:STEREO2_OUT" },
+		AC_RX = "AC_TX",
+		AC_CTS = "AC_TX",
+		AC_RTS = 0,
+		AC_DCD = 1,
+		"HEADSET_MONO:A" = "PMIC:STEREO1_OUT",
+		"HEADSET_MONO:B" = "PMIC:STEREO2_OUT",
 	},
 	headset-stereo = {
-		gpio = { AC_RX = 0, AC_CTS = "AC_TX", AC_RTS = 0, AC_DCD = 1 },
-		pins = { "HEADSET_STEREO:A" = "PMIC:STEREO1_OUT", "HEADSET_STEREO:B" = "PMIC:STEREO2_OUT" },
+		AC_RX = 0,
+		AC_CTS = "AC_TX",
+		AC_RTS = 0,
+		AC_DCD = 1,
+		"HEADSET_STEREO:A" = "PMIC:STEREO1_OUT",
+		"HEADSET_STEREO:B" = "PMIC:STEREO2_OUT",
 	},
-	atc-device = {
-		gpio = { AC_RX = 1, AC_CTS = 1, AC_RTS = 1, AC_DCD = 0 },
-	},
+	atc-device = { AC_RX = 1, AC_CTS = 1, AC_RTS = 1, AC_DCD = 0 },
 }

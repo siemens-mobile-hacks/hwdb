@@ -50,18 +50,14 @@ pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS", VBUS = "PMIC:VBUS" }
 type = "accessory-connector"
 props = { accessory = "data-cable", unplugged = "none" }
 accessories = {
-	none = {
-		gpio = { JACK_DETECT = 1, CTS_0 = 1 },
-	},
-	data-cable = {
-		gpio = { JACK_DETECT = 1, CTS_0 = 0 },
-	},
-	usb-cable = {
-		gpio = { JACK_DETECT = 1, CTS_0 = 1, "PMIC:VBUS" = 1 },
-	},
+	none = { JACK_DETECT = 1, CTS_0 = 1 },
+	data-cable = { JACK_DETECT = 1, CTS_0 = 0 },
+	usb-cable = { JACK_DETECT = 1, CTS_0 = 1, "PMIC:VBUS" = 1 },
 	headset-stereo = {
-		gpio = { JACK_DETECT = 0, CTS_0 = 1 },
-		pins = { "HEADSET:A" = "HEADSET_SWITCH:COM1", "HEADSET:B" = "HEADSET_SWITCH:COM2" },
+		JACK_DETECT = 0,
+		CTS_0 = 1,
+		"HEADSET:A" = "HEADSET_SWITCH:COM1",
+		"HEADSET:B" = "HEADSET_SWITCH:COM2",
 	},
 }
 
