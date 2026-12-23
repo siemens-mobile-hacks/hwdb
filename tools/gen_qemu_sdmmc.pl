@@ -7,6 +7,7 @@ use Sie::Toml qw(parseToml);
 use Sie::Utils;
 
 my %REGISTER_SIZES = (cid => 15, csd => 15, scr => 8);
+my %EXT_CSD_OFFSETS = (EXT_CSD_REV => 192, CSD_STRUCTURE => 194, CARD_TYPE => 196, S_CMD_SET => 504);
 my %CARD_TYPES = (sd => "SDMMC_CARD_SD", mmc => "SDMMC_CARD_MMC");
 
 my $dir = getDataDir()."/chip/sdmmc";
@@ -34,6 +35,7 @@ for my $file (sort glob("$dir/*.toml")) {
 	for my $name (sort keys %registers) {
 		$output .= "\t\t.$name = { ".dumpRegister($file, $name, $registers{$name})." },\n";
 	}
+	$output .= "\t\t.ext_csd = { ".dumpExtCsd($file, $profile->{"ext-csd"})." },\n" if $profile->{"ext-csd"};
 	$output .= "\t},\n";
 }
 $output .= "};\n";
@@ -49,6 +51,15 @@ const SdmmcProfile *sdmmc_find_profile(const char *name) {
 |;
 
 print tabsToSpaces($output);
+
+sub dumpExtCsd {
+	my ($file, $fields) = @_;
+	for my $name (keys %$fields) {
+		die "$file: unknown EXT_CSD field '$name'" if !exists $EXT_CSD_OFFSETS{$name};
+	}
+	my @names = sort { $EXT_CSD_OFFSETS{$a} <=> $EXT_CSD_OFFSETS{$b} } keys %$fields;
+	return join(", ", map { sprintf("[%d] = 0x%02X", $EXT_CSD_OFFSETS{$_}, $fields->{$_}) } @names);
+}
 
 sub dumpRegister {
 	my ($file, $name, $hex) = @_;

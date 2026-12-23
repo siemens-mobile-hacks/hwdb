@@ -1,0 +1,17 @@
+# TakeMS MMC 4.x 256 MB, CID and CSD from the Aaru test fixtures. The serial number is fictional.
+# EXT_CSD is not a capture: it is the minimum for a 52 MHz card of version 4.2 according to JESD84-A43.
+# The delays are measured on an MMC 3.x card in a Siemens C81.
+type = "mmc"
+ocr = "00FF8000"
+cid = "2C0000414620484D5010" # MID, OID, PNM, PRV
+serial = "51454D55"
+date = "68"
+csd = "905E002A1F5983D3EDB683FF964000"
+read-delay-us = 130
+program-delay-us = 220
+
+[ext-csd]
+S_CMD_SET = 1
+CARD_TYPE = 3
+CSD_STRUCTURE = 2
+EXT_CSD_REV = 2

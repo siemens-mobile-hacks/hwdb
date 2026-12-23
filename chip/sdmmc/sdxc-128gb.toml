@@ -1,0 +1,13 @@
+# Samsung microSDXC 128 GB, CID and CSD from https://gist.github.com/rct/2307aeba1f7486fa36c248523fb3b931.
+# The captured SCR is 0205848700000000; here it reports version 3.0 and only CMD20, which is all the model supports.
+# OCR is the usual 2.7-3.6 V window, not a capture. The serial number is fictional.
+# The delays are measured on an SDHC 32 GB card in a Siemens E71.
+type = "sd"
+ocr = "00FF8000"
+cid = "1B534D464434513930" # MID, OID, PNM, PRV
+serial = "51454D55"
+date = "0178"
+csd = "400E0032DB790003BAFF7F800A4000"
+scr = "0205800100000000"
+read-delay-us = 180
+program-delay-us = 2400
