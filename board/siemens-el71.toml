@@ -3,6 +3,7 @@ vendor = "BenQ-Siemens"
 model = "EL71"
 audio-script = "EL71"
 extends = "include/siemens-sg2-elka.toml"
+mixins = ["include/mixins/siemens-headset-mic.toml"]
 aliases = ["siemens-c1f0"]
 
 [peripheral.REMOTE_KEYS_PULL_DOWN]

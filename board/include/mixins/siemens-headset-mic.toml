@@ -1,0 +1,9 @@
+# EL71 X1510 and E71 X1504, MICEA/MICEB to MICP2/MICN2.
+[peripheral.HEADSET_MIC]
+type = "microphone"
+
+[peripheral.IO_CONNECTOR.accessories.headset-mono.port]
+"HEADSET_MIC:OUT" = "DSP:AFE_MIC2"
+
+[peripheral.IO_CONNECTOR.accessories.headset-stereo.port]
+"HEADSET_MIC:OUT" = "DSP:AFE_MIC2"

@@ -3,6 +3,7 @@ vendor = "BenQ-Siemens"
 model = "E71"
 audio-script = "E71"
 extends = "include/siemens-sg2-elka.toml"
+mixins = ["include/mixins/siemens-headset-mic.toml"]
 
 [peripheral.LCD0]
 type = "jbt6k71"
