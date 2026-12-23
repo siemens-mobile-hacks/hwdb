@@ -11,7 +11,7 @@ mixins = [
 [peripheral.REMOTE_KEYS_PULL_DOWN]
 type = "resistor"
 props = { value = 100000 }
-port = { A = "ADC:M10" }
+pins = { A = "M_10" }
 
 [gpio.aliases]
 DIF_RESET1 = "LCD_RESET"

@@ -77,7 +77,7 @@ port = { PHONE_IN = "DSP:AFE_EPPA", LINE_IN = "DSP:AFE_EPPA" }
 [peripheral.HW_VERSION]
 type = "resistor"
 props = { value = 3300 }
-port = { A = "ADC:M7" }
+pins = { A = "M_7" }
 
 [gpio.pull-resistors]
 RPWRON = 0

@@ -7,7 +7,7 @@ props = { voltage = 4000 }
 [peripheral.VSUPPLY_DIVIDER]
 type = "voltage-divider"
 props = { top = 390000, bottom = 100000 }
-port = { IN = "BATTERY:VBAT", OUT = "ADC:M8" }
+pins = { IN = "BATTERY:VBAT", OUT = "M_8" }
 
 [peripheral.VCXO_EN_SUPPLY]
 type = "voltage-source"
@@ -16,13 +16,13 @@ props = { voltage = 1800 }
 [peripheral.BATT_TEMP_PULL_UP]
 type = "resistor"
 props = { value = 22000 }
-port = { A = "VCXO_EN_SUPPLY:OUT", B = "ADC:M0" }
+pins = { A = "VCXO_EN_SUPPLY:OUT", B = "M_0" }
 
 # Inside the battery; r25 and beta are fitted to the firmware table
 [peripheral.BATT_TEMP]
 type = "thermistor"
 props = { r25 = 68000, beta = 4100, temperature = 25 }
-port = { A = "ADC:M0" }
+pins = { A = "M_0" }
 
 [peripheral.RF_TEMP]
 type = "thermistor"
@@ -32,7 +32,7 @@ props = {
 	shunt = 22000,
 	temperature = 25,
 }
-port = { A = "ADC:M1" }
+pins = { A = "M_1" }
 
 # The current monitor gives 1.03 mV per mA
 [peripheral.CURRENT_MONITOR]
@@ -42,4 +42,4 @@ props = { voltage = 155 }
 [peripheral.I_MONITOR_LOAD]
 type = "resistor"
 props = { value = 2200 }
-port = { A = "CURRENT_MONITOR:OUT", B = "ADC:M9" }
+pins = { A = "CURRENT_MONITOR:OUT", B = "M_9" }

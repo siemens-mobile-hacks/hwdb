@@ -18,12 +18,12 @@ props = { rom-version = 0x0604 }
 [peripheral.LIGHT_SENSE]
 type = "resistor"
 props = { value = 100000 }
-port = { A = "ADC:M7" }
+pins = { A = "M_7" }
 
 [peripheral.PCB_ID]
 type = "resistor"
 props = { value = 100000 }
-port = { A = "ADC:M10" }
+pins = { A = "M_10" }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"

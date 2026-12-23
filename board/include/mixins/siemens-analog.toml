@@ -1,12 +1,12 @@
 [peripheral.BATTERY]
 type = "battery"
 props = { voltage = 3700, bsi = 14500 }
-port = { BSI = "ADC:M7" }
+pins = { BSI = "M_7" }
 
 [peripheral.VBAT_DIVIDER]
 type = "voltage-divider"
 props = { top = 330000, bottom = 220000 }
-port = { IN = "BATTERY:VBAT", OUT = "ADC:M1" }
+pins = { IN = "BATTERY:VBAT", OUT = "M_1" }
 
 # Also used as the battery temperature
 [peripheral.VCXO_TEMP]
@@ -17,14 +17,14 @@ props = {
 	shunt = 15000,
 	temperature = 25,
 }
-port = { A = "ADC:M0" }
+pins = { A = "M_0" }
 
 [peripheral.BREF_LOAD]
 type = "resistor"
 props = { value = 15000 }
-port = { A = "ADC:M9" }
+pins = { A = "M_9" }
 
 [peripheral.GND_M8]
 type = "resistor"
 props = { value = 0 }
-port = { A = "ADC:M8" }
+pins = { A = "M_8" }

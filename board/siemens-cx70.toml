@@ -8,7 +8,7 @@ mixins = ["include/mixins/siemens-r65-s1d13716.toml"]
 [peripheral.REMOTE_KEYS_PULL_DOWN]
 type = "resistor"
 props = { value = 100000 }
-port = { A = "ADC:M10" }
+pins = { A = "M_10" }
 
 [peripheral.LCD0]
 type = "lr38826"

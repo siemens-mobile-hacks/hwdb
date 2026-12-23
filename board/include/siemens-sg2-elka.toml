@@ -25,12 +25,12 @@ pins = {
 [peripheral.GND_M2]
 type = "resistor"
 props = { value = 0 }
-port = { A = "ADC:M2" }
+pins = { A = "M_2" }
 
 [peripheral.REMOTE_KEYS_PULL_DOWN]
 type = "resistor"
 props = { value = 100000 }
-port = { A = "ADC:M10" }
+pins = { A = "M_10" }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
