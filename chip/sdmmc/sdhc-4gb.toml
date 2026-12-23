@@ -1,0 +1,11 @@
+# Kingston microSDHC 4 GB, registers from the Aaru test fixtures. OCR is the usual 2.7-3.6 V window, not a capture.
+# The serial number is fictional. The delays are measured on an SDHC 32 GB card in a Siemens E71.
+type = "sd"
+ocr = "00FF8000"
+cid = "02544D534430344738" # MID, OID, PNM, PRV
+serial = "51454D55"
+date = "0089"
+csd = "400E00325B5900001D877F800A4000"
+scr = "02B500001C022102"
+read-delay-us = 180
+program-delay-us = 2400
