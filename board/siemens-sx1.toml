@@ -5,9 +5,12 @@ model = "SX1"
 [soc]
 type = "omap310"
 
-# Service manual L2.5e section 5.5.3: 16+16 MiB Intel Strata or Tyax flash; the part is unknown, see 0089-8803.hex.
-# MMI diagram sheet 4, D4001: FLASH.CS0 goes to CE1, FLASH.CS1 to CE2, FLASH.A[23:1] to A22..A0, FLASH.A24 to ball D3.
-# The SX1 kernel command line has one 32 MiB MTD device (mtdparts=Flash1:...,0xfe0000@0x1000000), so one 256 Mbit die on CS0 is modelled.
+# Service manual L2.5e section 5.5.3: 16+16 MiB Intel Strata or Tyax flash.
+# MMI diagram sheet 4: D4001 is drawn as a generic footprint (DUMMY-FLASH); FLASH.CS0 goes to CE1, FLASH.CS1 to CE2,
+# FLASH.A[23:1] to A22..A0 and FLASH.A24 to ball D3.
+# The SX1 Linux flash driver knows only the 28F256L18T and the 28F128L18T, reads the device ID at offset 0 of CS0 and
+# maps one 32 MiB device (mtdparts=Flash1:...,0xfe0000@0x1000000); the upper 16 MiB of the SX1 image hold their own
+# data. This fits one 28F256L18T on CS0.
 [peripheral.FLASH0]
 type = "cfi-flash"
 pins = {
@@ -17,7 +20,7 @@ pins = {
 	"A[0..23]" = "FLASH_A[1..24]",
 	"DQ[0..15]" = "FLASH_D[0..15]",
 }
-props = { vid = 0x0089, pid = 0x8803 }
+props = { vid = 0x0089, pid = 0x880D }
 
 # Service manual L2.5e section 5.5.2: 16 MiB low-power SDRAM. EMIFF has no chip select pin; MMI diagram sheet 4 ties CS of D4000 to GND through XG4001.
 [peripheral.SDRAM]
