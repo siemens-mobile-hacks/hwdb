@@ -28,3 +28,12 @@ pins = {
 	"DQ[0..15]" = "SDRAM_D[0..15]",
 }
 props = { size = 0x1000000 }
+
+# MMI diagram sheet 3: GPIO4 reaches DTR_BOOTHOLD through XG3027, GPIO14 drives IPC_ACTIVE.
+[gpio.aliases]
+GPIO4 = "DTR_BOOTHOLD"
+GPIO14 = "IPC_ACTIVE"
+
+# The E-GOLD+ modem is not modelled; the SX1 U-Boot waits for it to raise DTR_BOOTHOLD.
+[gpio.inputs]
+DTR_BOOTHOLD = 1
