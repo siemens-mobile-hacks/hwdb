@@ -29,10 +29,30 @@ pins = {
 }
 props = { size = 0x1000000 }
 
-# MMI diagram sheet 3: GPIO4 reaches DTR_BOOTHOLD through XG3027, GPIO14 drives IPC_ACTIVE.
+# MMI diagram sheet 3: GPIO4 reaches DTR_BOOTHOLD through XG3027, GPIO14 drives IPC_ACTIVE, and the keyboard is a 6x5
+# matrix on KB.C[5:0] (A_KB10..A_KB5) and KB.R[4:0] (A_KB4..A_KB0).
 [gpio.aliases]
 GPIO4 = "DTR_BOOTHOLD"
 GPIO14 = "IPC_ACTIVE"
+KB_R0 = "A_KB0"
+KB_R1 = "A_KB1"
+KB_R2 = "A_KB2"
+KB_R3 = "A_KB3"
+KB_R4 = "A_KB4"
+KB_C0 = "A_KB5"
+KB_C1 = "A_KB6"
+KB_C2 = "A_KB7"
+KB_C3 = "A_KB8"
+KB_C4 = "A_KB9"
+KB_C5 = "A_KB10"
+
+# MMI diagram sheet 1: R1208-R1211 and R1222 pull the rows up with 220 kOhm.
+[gpio.pull-resistors]
+A_KB0 = 1
+A_KB1 = 1
+A_KB2 = 1
+A_KB3 = 1
+A_KB4 = 1
 
 # The E-GOLD+ modem is not modelled; the SX1 U-Boot waits for it to raise DTR_BOOTHOLD.
 [gpio.inputs]
