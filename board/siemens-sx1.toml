@@ -77,6 +77,55 @@ pins = {
 	CTS = "A_IPC_RTS",
 }
 
+# The key positions [KB.R, KB.C] are those of the keymap the SX1 kernel keeps in RAM (24 keys) and of the Linux
+# board-sx1.c keymap, which agree; Linux also maps the camera key at [3, 5]. KEY_APP and SHIFT are the names on MMI
+# diagram sheet 3.
+[peripheral.KEYPAD_MATRIX]
+type = "key-matrix"
+pins = {
+	IN0 = "A_KB5",
+	IN1 = "A_KB6",
+	IN2 = "A_KB7",
+	IN3 = "A_KB8",
+	IN4 = "A_KB9",
+	IN5 = "A_KB10",
+	OUT0 = "A_KB0",
+	OUT1 = "A_KB1",
+	OUT2 = "A_KB2",
+	OUT3 = "A_KB3",
+	OUT4 = "A_KB4",
+}
+# keys.NAME = [out, in]
+keys.END_CALL		= [0, 0]
+keys.SEND			= [1, 0]
+keys.APP			= [2, 0]
+keys.NAV_UP			= [3, 0]
+
+keys.CLEAR			= [1, 1]
+keys.SOFT_LEFT		= [2, 1]
+keys.NAV_RIGHT		= [3, 1]
+
+keys.SHIFT			= [1, 2]
+keys.SOFT_RIGHT		= [2, 2]
+keys.NAV_DOWN		= [3, 2]
+
+keys.NAV_CENTER		= [3, 3]
+keys.NAV_LEFT		= [3, 4]
+keys.CAMERA			= [3, 5]
+
+keys.NUM1			= [0, 5]
+keys.NUM2			= [0, 4]
+keys.NUM3			= [0, 3]
+keys.NUM4			= [4, 3]
+keys.NUM5			= [4, 4]
+keys.NUM6			= [1, 4]
+keys.NUM7			= [1, 5]
+keys.NUM8			= [1, 3]
+keys.NUM9			= [2, 3]
+keys.STAR			= [4, 5]
+keys.NUM0			= [2, 5]
+keys.HASH			= [2, 4]
+
 # MMI diagram sheet 3: GPIO4 reaches DTR_BOOTHOLD through XG3027, GPIO14 drives IPC_ACTIVE, GPIO3, 7, 9, 12, 13 and
 # MCBSP3.CLKX drive the display serial port, and the keyboard is a 6x5
 # matrix on KB.C[5:0] (A_KB10..A_KB5) and KB.R[4:0] (A_KB4..A_KB0).
