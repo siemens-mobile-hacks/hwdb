@@ -8,13 +8,21 @@ type = "omap310"
 # Service manual L2.5e section 5.5.3: 16+16 MiB Intel Strata or Tyax flash; the part is unknown, see 0089-8803.hex.
 [peripheral.FLASH0]
 type = "cfi-flash"
-bus = "EMIFS"
-pins = { CE = "FLASH_CS0" }
+pins = {
+	CE = "FLASH_CS0",
+	OE = "FLASH_OE",
+	WE = "FLASH_WE",
+	"A[0..23]" = "FLASH_A[1..24]",
+	"DQ[0..15]" = "FLASH_D[0..15]",
+}
 props = { vid = 0x0089, pid = 0x8803 }
 
 # Service manual L2.5e section 5.5.2: 16 MiB low-power SDRAM. EMIFF has no chip select pin.
 [peripheral.SDRAM]
 type = "sdram"
-bus = "EMIFF"
-pins = { CE = "GND" }
+pins = {
+	CE = "GND",
+	WE = "SDRAM_WE",
+	"DQ[0..15]" = "SDRAM_D[0..15]",
+}
 props = { size = 0x1000000 }
