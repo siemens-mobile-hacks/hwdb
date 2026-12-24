@@ -49,6 +49,23 @@ pins = {
 	"D[0..15]" = "LCD_P[0..15]",
 }
 
+# MAIN diagram sheet 10: the MMC connector XG2551 takes A_CLK_MMC, A_CMD_MMC, A_DAT0_MMC and A_DAT1_SD..A_DAT3_SD.
+# R2554 pulls CMD up to SOF_VDD_MMC, which the Sofia MMC regulator supplies (not modelled, so POWER stays unconnected).
+# Connector pin 6 is VSS2 of the card: R2563 pulls it up to SOF_VDD_MMC and the card pulls it low as A_MMC_IN, which
+# reaches MPUIO3 (ARMIO_3, V8) through X1100 (MMI diagram sheet 5).
+[peripheral.MMC_SLOT]
+type = "sd-slot"
+props = { cd-pull-up = true, cd-active-high = false }
+pins = {
+	CLK = "MMC_CLK",
+	CMD = "MMC_CMD",
+	DAT0 = "MMC_DAT0",
+	DAT1 = "MMC_DAT1",
+	DAT2 = "MMC_DAT2",
+	DAT3 = "MMC_DAT3",
+	CD = "A_MMC_IN",
+}
+
 # MMI diagram sheet 3: GPIO4 reaches DTR_BOOTHOLD through XG3027, GPIO14 drives IPC_ACTIVE, GPIO3, 7, 9, 12, 13 and
 # MCBSP3.CLKX drive the display serial port, and the keyboard is a 6x5
 # matrix on KB.C[5:0] (A_KB10..A_KB5) and KB.R[4:0] (A_KB4..A_KB0).
@@ -60,6 +77,7 @@ GPIO9 = "_A_LCD_RESET"
 GPIO12 = "_A_LCD_SSC_CS"
 GPIO13 = "_A_LCD_SSC_A0"
 GPIO14 = "IPC_ACTIVE"
+MPUIO3 = "A_MMC_IN"
 MCBSP3_CLKX = "A_LCD_SSC_CLK"
 KB_R0 = "A_KB0"
 KB_R1 = "A_KB1"
