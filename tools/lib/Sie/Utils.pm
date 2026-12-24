@@ -83,6 +83,7 @@ sub qemuModuleRegsVar {
 		return "${name}_debug_regs";
 	}
 	return "ti_".lc($module->{name})."_debug_regs" if $module->{qemu_dir} =~ m{^hw/ti/};
+	return "ati_dsp_".lc($module->{name})."_debug_regs" if $module->{qemu_dir} eq "hw/gpu/ati-dsp";
 	return "ifx_".lc($module->{name})."_debug_regs";
 }
 
