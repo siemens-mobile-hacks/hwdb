@@ -58,6 +58,8 @@ sub genChip {
 	$str .= printTable(\@dedicated_pins, "\t{ ", " },");
 	$str .= "};\n\n";
 
+	$str .= genPads($cpu_meta);
+
 	my @mmio;
 	for my $mmio (@{$cpu_meta->{soc_wiring}->{mmio} // []}) {
 		die "Invalid .mmio in $cpu.cfg: @$mmio" if @$mmio != 3 || !$realized{$mmio->[0]};
@@ -80,10 +82,76 @@ sub genChip {
 	$str .= "\t.modules_count = ARRAY_SIZE(${cpu}_modules),\n";
 	$str .= "\t.dedicated_pins = ${cpu}_dedicated_pins,\n";
 	$str .= "\t.dedicated_pins_count = ARRAY_SIZE(${cpu}_dedicated_pins),\n";
+	$str .= "\t.pads = ${cpu}_pads,\n";
+	$str .= "\t.pads_count = ARRAY_SIZE(${cpu}_pads),\n";
 	$str .= "\t.mmio = ${cpu}_mmio,\n";
 	$str .= "\t.mmio_count = ARRAY_SIZE(${cpu}_mmio),\n";
 	$str .= "\t.wires = ${cpu}_wires,\n";
 	$str .= "\t.wires_count = ARRAY_SIZE(${cpu}_wires),\n";
+	$str .= "};\n\n";
+	return $str;
+}
+
+# The register offset and shift of field $field_name of a CONFIG register.
+sub findConfigField {
+	my ($cpu_meta, $field_name) = @_;
+	for my $reg (values %{$cpu_meta->{modules}->{CONFIG}->{regs}}) {
+		my $field = $reg->{fields}->{$field_name};
+		return ($reg->{start}, $field->{start}, $field->{size}) if $field;
+	}
+	die "Unknown CONFIG field $field_name";
+}
+
+# The pads of the pins that CONFIG multiplexes or pulls, with the functions of the modelled modules.
+sub genPads {
+	my ($cpu_meta) = @_;
+	my $cpu = $cpu_meta->{name};
+	my $str = "";
+	my %used_signals;
+
+	my @pads;
+	for my $pad (@{$cpu_meta->pads()}) {
+		my $var = lc("${cpu}_pad_$pad->{name}");
+		my ($mux_offset, $mux_shift, $mux_size) = $pad->{mux} ? findConfigField($cpu_meta, $pad->{mux}) : (-1, 0, 0);
+		my ($pulldown_offset, $pulldown_bit) = $pad->{pulldown} ? findConfigField($cpu_meta, $pad->{pulldown}) : (-1, 0);
+		my $low_modes = 0;
+		my @functions;
+		for my $mode (@{$pad->{modes}}) {
+			die "Pad $pad->{name}: mode $mode->{value} does not fit $pad->{mux}"
+				if $pad->{mux} && $mode->{value} >= (1 << $mux_size);
+			$low_modes |= 1 << $mode->{value} if $mode->{kind} eq "low";
+			next if $mode->{kind} ne "signal";
+
+			my $target = $cpu_meta->padSignals()->{$mode->{signal}};
+			next if !$target;
+			$used_signals{$mode->{signal}} = 1;
+			my ($module_name, $line) = split(/:/, $target);
+			my $module = $cpu_meta->{modules}->{$module_name};
+			die "Unknown module $module_name for pad signal $mode->{signal}" if !$module;
+			die "GPIO line $line not found in $module_name" if !grep { $_ eq $line } @{$module->{gpio_lines}};
+			my @directions = (($mode->{type} =~ /I/ ? "PIN_PAD_INPUT" : ()), ($mode->{type} =~ /O/ ? "PIN_PAD_OUTPUT" : ()));
+			push @functions, [
+				"$mode->{value},", cString($module_name).",", cString($line).",", join(" | ", @directions).",",
+				$mode->{deselected} // "-1",
+			];
+		}
+		if (@functions) {
+			$str .= "static const Omap310ChipPadFunction ${var}_functions[] = {\n";
+			$str .= printTable(\@functions, "\t{ ", " },");
+			$str .= "};\n\n";
+		}
+		my $pull = !$pad->{pull} ? "NONE" : $pad->{pull} =~ /^PU/ ? "UP" : "DOWN";
+		push @pads, [
+			cString($pad->{name}).",", "$mux_offset,", "$mux_shift,", "$pulldown_offset,", "$pulldown_bit,",
+			"PIN_PAD_PULL_$pull,", sprintf("0x%02X,", $low_modes),
+			@functions ? "${var}_functions," : "NULL,", @functions ? "ARRAY_SIZE(${var}_functions)" : "0",
+		];
+	}
+	for my $signal (sort keys %{$cpu_meta->padSignals()}) {
+		die "Pad signal $signal is on no pad" if !$used_signals{$signal};
+	}
+	$str .= "static const Omap310ChipPad ${cpu}_pads[] = {\n";
+	$str .= printTable(\@pads, "\t{ ", " },");
 	$str .= "};\n\n";
 	return $str;
 }

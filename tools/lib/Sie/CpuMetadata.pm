@@ -22,6 +22,8 @@ sub new {
 		gpios => {},
 		pinouts => {},
 		dedicated_pins => {},
+		pads => [],
+		pad_signals => {},
 		dma => {},
 		monitor_signals => [],
 		soc => {},
@@ -43,6 +45,16 @@ sub gpios {
 sub dedicatedPins {
 	my ($self) = @_;
 	return $self->{dedicated_pins};
+}
+
+sub pads {
+	my ($self) = @_;
+	return $self->{pads};
+}
+
+sub padSignals {
+	my ($self) = @_;
+	return $self->{pad_signals};
 }
 
 sub dspMemory {
@@ -379,6 +391,32 @@ sub loadCPU {
 		} elsif ($line =~ /^\.dedicated_pin\b/) {
 			die "Invalid dedicated pin: $line" unless $line =~ /^\.dedicated_pin\s+(\w+)\s+(\w+:\w+)\s*$/;
 			$self->{dedicated_pins}->{$1} = $2;
+		} elsif ($line =~ /^\.pad\t/) {
+			my ($key, $name, $ball, $mux, $pulldown, $pull, @modes) = split(/\t+/, $line);
+			die "Invalid pad: $line" if !@modes || $name !~ /^\w+$/ || $pull !~ /^(-|P[DU]\d+)$/;
+			my @parsed;
+			for my $mode (@modes) {
+				die "Invalid pad mode: $mode"
+					unless $mode =~ /^(\d+)=(LOW|Z|-|([^:]+):([IOZ\/]+)(?::([01]))?)$/;
+				push @parsed, {
+					value		=> int($1),
+					kind		=> $3 ? "signal" : { LOW => "low", Z => "z", "-" => "reserved" }->{$2},
+					signal		=> $3,
+					type		=> $4,
+					deselected	=> $5,
+				};
+			}
+			push @{$self->{pads}}, {
+				name		=> $name,
+				ball		=> $ball,
+				mux			=> $mux eq "-" ? undef : $mux,
+				pulldown	=> $pulldown eq "-" ? undef : $pulldown,
+				pull		=> $pull eq "-" ? undef : $pull,
+				modes		=> \@parsed,
+			};
+		} elsif ($line =~ /^\.pad_signal\b/) {
+			die "Invalid pad signal: $line" unless $line =~ /^\.pad_signal\s+(\S+)\s+(\w+:\w+)\s*$/;
+			$self->{pad_signals}->{$1} = $2;
 		} elsif ($line =~ /^\.gpio/) {
 			my ($key, $name, $id, $alt_list) = split("\t", $line);
 			$self->{gpios}->{$name} = {
