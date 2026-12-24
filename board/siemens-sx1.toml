@@ -66,6 +66,17 @@ pins = {
 	CD = "A_MMC_IN",
 }
 
+# Service manual L2.5e section 5.5 (UART inter-processor interface) and MMI diagram sheet 3: the E-GOLD+ modem D2300
+# talks to UART2 through M_IPC_TX (R9), A_IPC_TX (V6), M_IPC_RTS (Y5) and A_IPC_RTS (W5, through R3011).
+[peripheral.MODEM]
+type = "sx1-modem"
+pins = {
+	TXD = "M_IPC_TX",
+	RXD = "A_IPC_TX",
+	RTS = "M_IPC_RTS",
+	CTS = "A_IPC_RTS",
+}
+
 # MMI diagram sheet 3: GPIO4 reaches DTR_BOOTHOLD through XG3027, GPIO14 drives IPC_ACTIVE, GPIO3, 7, 9, 12, 13 and
 # MCBSP3.CLKX drive the display serial port, and the keyboard is a 6x5
 # matrix on KB.C[5:0] (A_KB10..A_KB5) and KB.R[4:0] (A_KB4..A_KB0).
@@ -78,6 +89,10 @@ GPIO12 = "_A_LCD_SSC_CS"
 GPIO13 = "_A_LCD_SSC_A0"
 GPIO14 = "IPC_ACTIVE"
 MPUIO3 = "A_MMC_IN"
+UART2_RX = "M_IPC_TX"
+UART2_TX = "A_IPC_TX"
+UART2_CTS = "M_IPC_RTS"
+UART2_RTS = "A_IPC_RTS"
 MCBSP3_CLKX = "A_LCD_SSC_CLK"
 KB_R0 = "A_KB0"
 KB_R1 = "A_KB1"
