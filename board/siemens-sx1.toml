@@ -52,7 +52,18 @@ pins = {
 # MMI diagram sheet 4: the power supply ASIC Sofia (D2002) sits on the OMAP I2C bus with its TWI port.
 [peripheral.SOFIA]
 type = "d0951ba"
-pins = { TWI_CLK = "I2C_SCL", TWI_DATA = "I2C_SDA" }
+pins = { TWI_CLK = "I2C_SCL", TWI_DATA = "I2C_SDA", SOF_VDD_USB = "SOF_VDD_USB" }
+
+# MMI diagram sheet 3: the buffer D3001 (TC7SZ125FU), supplied from SOF_VDD_USB, drives the 1.5-kOhm D+ pullup R3010
+# from A_USB_PUEN while A_USB_ON enables it; R3008 pulls A_USB_ON up to SOF_VDD_USB.
+[peripheral.USB_PULLUP]
+type = "tristate-buffer"
+pins = { VCC = "SOF_VDD_USB", NOE = "A_USB_ON", A = "A_USB_PUEN", Y = "USB_PORT:PULLUP" }
+
+# MMI diagram sheets 1 and 3: USB.DP and USB.DM reach the board connector X1100 as A_USB_DPLUS and A_USB_DMINUS.
+[peripheral.USB_PORT]
+type = "usb-slave-port"
+pins = { DPLUS = "A_USB_DPLUS", DMINUS = "A_USB_DMINUS", POWER = "SOF_VDD_USB" }
 
 # MAIN diagram sheet 10: the MMC connector XG2551 takes A_CLK_MMC, A_CMD_MMC, A_DAT0_MMC and A_DAT1_SD..A_DAT3_SD.
 # R2554 pulls CMD up to SOF_VDD_MMC, which the Sofia MMC regulator supplies.
@@ -143,12 +154,17 @@ GPIO9 = "_A_LCD_RESET"
 GPIO12 = "_A_LCD_SSC_CS"
 GPIO13 = "_A_LCD_SSC_A0"
 GPIO14 = "IPC_ACTIVE"
+GPIO15 = "A_USB_ON"
 MPUIO3 = "A_MMC_IN"
 UART2_RX = "M_IPC_TX"
 UART2_TX = "A_IPC_TX"
 UART2_CTS = "M_IPC_RTS"
 UART2_RTS = "A_IPC_RTS"
 MCBSP3_CLKX = "A_LCD_SSC_CLK"
+USB_DP = "A_USB_DPLUS"
+USB_DM = "A_USB_DMINUS"
+USB_PUEN = "A_USB_PUEN"
+DVDD2 = "SOF_VDD_USB"
 KB_R0 = "A_KB0"
 KB_R1 = "A_KB1"
 KB_R2 = "A_KB2"
@@ -169,6 +185,9 @@ A_KB1 = 1
 A_KB2 = 1
 A_KB3 = 1
 A_KB4 = 1
+A_USB_ON = "SOF_VDD_USB"
+# USB 1.1 section 7.1.5: the host pulls D+ down with 15 kOhm, so a released D3001 output leaves no pullup.
+"USB_PORT:PULLUP" = 0
 
 # The E-GOLD+ modem is not modelled; the SX1 U-Boot waits for it to raise DTR_BOOTHOLD.
 [gpio.inputs]
