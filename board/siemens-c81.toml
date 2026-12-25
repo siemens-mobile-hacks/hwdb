@@ -8,6 +8,13 @@ mixins = [
 	"include/mixins/siemens-x75-w218x.toml",
 ]
 
+# C81 schematic sheet 27: MIC1A and MIC1B go to the PMIC and to MICP1 and MICN1 of the SoC.
+[peripheral.MICROPHONE]
+type = "microphone"
+pins = { A = "PMIC:MIC1A", B = "PMIC:MIC1B" }
+# C81 bench: the firmware recording route records the -30 dBFS host tone at -51 dBFS.
+props = { gain = 1010 }
+
 [peripheral.REMOTE_KEYS_PULL_DOWN]
 type = "resistor"
 props = { value = 100000 }

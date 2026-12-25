@@ -13,7 +13,18 @@ pins = {
 	AD20 = "DIF_CS1",
 	"DQ[0..7]" = "CIF_D[0..7]",
 	"DQ[8..15]" = "DIF_D[0..7]",
+	GPIOC2 = "I2S2_CLK0_TX",
+	GPIOC3 = "I2S2_WA0_TX",
+	GPIOC4 = "I2S2_TX",
+	GPIOC5 = "I2S2_CLK1_RX",
+	GPIOC6 = "I2S2_WA1_RX",
+	GPIOC7 = "I2S2_RX",
 }
+
+# C81 schematic sheets 8 and 11, S75 schematic sheet 54: I2S2 reaches the PMIC only through the companion chip.
+[peripheral.PMIC]
+pins.I2S_RX = "GPU:GPIOD2"
+pins.I2S_TX = "GPU:GPIOD6"
 
 [peripheral.LCD0]
 type = "pcf8882"
