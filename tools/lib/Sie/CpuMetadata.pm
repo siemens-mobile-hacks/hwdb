@@ -363,7 +363,7 @@ sub loadCPU {
 			$self->{irq_controllers}->{$1} = parseAnyInt($2);
 		} elsif ($line =~ /^\.multi\s+(\S+)$/) {
 			$self->{multi_blocks}->{$1} = 1;
-		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel|register)\s+(.+)$/) {
+		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel|register|prop)\s+(.+)$/) {
 			push @{$self->{soc_wiring}->{$1}}, [split(/\s+/, $2)];
 		} elsif ($line =~ /^\.irq_count/) {
 			my ($key, $count) = split("\t", $line);

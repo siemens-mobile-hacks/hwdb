@@ -158,6 +158,8 @@ sub genChip {
 	$str .= printTable(\@wires, "\t{ ", " },");
 	$str .= "};\n\n";
 
+	die ".prop is not supported in $cpu.cfg" if $cpu_meta->{soc_wiring}->{prop};
+
 	my @mmio;
 	for my $mmio (@{$cpu_meta->{soc_wiring}->{mmio} // []}) {
 		die "Invalid .mmio in $cpu.cfg: @$mmio" if @$mmio != 3 || !$realized{$mmio->[0]};

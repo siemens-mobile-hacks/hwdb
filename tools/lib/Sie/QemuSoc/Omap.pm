@@ -69,6 +69,15 @@ sub genChip {
 	$str .= printTable(\@mmio, "\t{ ", " },");
 	$str .= "};\n\n";
 
+	my @props;
+	for my $prop (@{$cpu_meta->{soc_wiring}->{prop} // []}) {
+		die "Invalid .prop in $cpu.cfg: @$prop" if @$prop != 3 || !$realized{$prop->[0]};
+		push @props, [cString($prop->[0]).",", cString($prop->[1]).",", cString($prop->[2])];
+	}
+	$str .= "static const Omap310ChipProp ${cpu}_props[] = {\n";
+	$str .= printTable(\@props, "\t{ ", " },");
+	$str .= "};\n\n";
+
 	my @wires = getWires($cpu_meta, \%realized, "OMAP310_CHIP_");
 	$str .= "static const Omap310ChipWire ${cpu}_wires[] = {\n";
 	$str .= printTable(\@wires, "\t{ ", " },");
@@ -86,6 +95,8 @@ sub genChip {
 	$str .= "\t.pads_count = ARRAY_SIZE(${cpu}_pads),\n";
 	$str .= "\t.mmio = ${cpu}_mmio,\n";
 	$str .= "\t.mmio_count = ARRAY_SIZE(${cpu}_mmio),\n";
+	$str .= "\t.props = ${cpu}_props,\n";
+	$str .= "\t.props_count = ARRAY_SIZE(${cpu}_props),\n";
 	$str .= "\t.wires = ${cpu}_wires,\n";
 	$str .= "\t.wires_count = ARRAY_SIZE(${cpu}_wires),\n";
 	$str .= "};\n\n";
