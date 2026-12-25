@@ -49,8 +49,13 @@ pins = {
 	"D[0..15]" = "LCD_P[0..15]",
 }
 
+# MMI diagram sheet 4: the power supply ASIC Sofia (D2002) sits on the OMAP I2C bus with its TWI port.
+[peripheral.SOFIA]
+type = "d0951ba"
+pins = { TWI_CLK = "I2C_SCL", TWI_DATA = "I2C_SDA" }
+
 # MAIN diagram sheet 10: the MMC connector XG2551 takes A_CLK_MMC, A_CMD_MMC, A_DAT0_MMC and A_DAT1_SD..A_DAT3_SD.
-# R2554 pulls CMD up to SOF_VDD_MMC, which the Sofia MMC regulator supplies (not modelled, so POWER stays unconnected).
+# R2554 pulls CMD up to SOF_VDD_MMC, which the Sofia MMC regulator supplies.
 # Connector pin 6 is VSS2 of the card: R2563 pulls it up to SOF_VDD_MMC and the card pulls it low as A_MMC_IN, which
 # reaches MPUIO3 (ARMIO_3, V8) through X1100 (MMI diagram sheet 5).
 [peripheral.MMC_SLOT]
@@ -64,6 +69,7 @@ pins = {
 	DAT2 = "MMC_DAT2",
 	DAT3 = "MMC_DAT3",
 	CD = "A_MMC_IN",
+	POWER = "SOFIA:SOF_VDD_MMC",
 }
 
 # Service manual L2.5e section 5.5 (UART inter-processor interface) and MMI diagram sheet 3: the E-GOLD+ modem D2300
