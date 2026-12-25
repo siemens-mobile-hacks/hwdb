@@ -26,7 +26,7 @@ my $family = $FAMILIES{$family_name} or die "Unknown SoC family: $family_name\n"
 my $private = "// IWYU pragma: private, include <$family->{header}>";
 my @cpus = grep { Sie::CpuMetadata->new($_)->{family} eq $family_name } @{Sie::CpuMetadata::getCpus()};
 
-genPeripheralHeaders() if $family->{ifx};
+genPeripheralHeaders();
 
 # CPU regs
 my $cpu_file = "$out_dir/cpu.h";
