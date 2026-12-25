@@ -5,6 +5,18 @@ model = "SX1"
 [soc]
 type = "omap310"
 
+# Linux arch/arm/mach-omap1/id.c, omap_ids: the OMAP310 has jtag_id 0xb574, die_rev 2 and omap_id 0x03310315.
+[soc.JTAG]
+props = { omap32-id = 0x03310315, idcode = 0x2B57402F }
+
+# SPRS197D Table 3-24: I2C_REV reads 0x0011.
+[soc.I2C]
+props = { revision = 0x11 }
+
+# SPRS197D Table 3-27 gives no value for REV; the SX1 reads revision 0x27, which its U-Boot 2027.01 port requires.
+[soc.USB_FUNC]
+props = { revision = 0x27 }
+
 # Service manual L2.5e section 5.5.3: 16+16 MiB Intel Strata or Tyax flash.
 # MMI diagram sheet 4: D4001 is drawn as a generic footprint (DUMMY-FLASH); FLASH.CS0 goes to CE1, FLASH.CS1 to CE2,
 # FLASH.A[23:1] to A22..A0 and FLASH.A24 to ball D3.
