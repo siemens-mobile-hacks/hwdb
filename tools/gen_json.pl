@@ -92,7 +92,7 @@ if ($raw) {
 		my @ranges;
 		for my $id (@{$cpu_meta->getModuleNames()}) {
 			my $module = $cpu_meta->{modules}->{$id};
-			next if !defined($module->{base});
+			next if !$module->{base};
 			push @ranges, {
 				name	=> $module->{name},
 				start	=> $module->{base},

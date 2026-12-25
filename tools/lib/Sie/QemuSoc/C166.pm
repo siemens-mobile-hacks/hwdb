@@ -22,6 +22,8 @@ sub genChip {
 	my @modules;
 	for my $name (sort keys %{$cpu_meta->{modules}}) {
 		my $module = $cpu_meta->{modules}->{$name};
+		next if !$module->{qemu};
+
 		my $var = lc("${cpu}_${name}");
 		my @mmio = getRegisters($cpu_meta, $module);
 		my @irqs = map { $module->{irqs}->{$_} } grep { exists $module->{irqs}->{$_} } @{$module->{irqs_needed}};
@@ -51,38 +53,11 @@ sub genChip {
 	return $str;
 }
 
-# A module without a base address has its registers placed one by one with .mmio.
-# The address "-" removes a register that the chip does not have.
 sub getRegisters {
 	my ($cpu_meta, $module) = @_;
-	my $name = $module->{name};
-	my %offsets = map { $_->{name} => $_->{start} } values %{$module->{regions}};
-	for my $reg (values %{$module->{regs}}) {
-		if ($reg->{start} == $reg->{end}) {
-			$offsets{$reg->{name}} = $reg->{start};
-			next;
-		}
-		my $count = ($reg->{end} - $reg->{start}) / $reg->{step} + 1;
-		$offsets{"$reg->{name}$_"} = $reg->{start} + $_ * $reg->{step} for 0..$count - 1;
-	}
-
-	my %addresses;
-	if (defined($module->{base})) {
-		%addresses = map { $_ => $module->{base} + $offsets{$_} } keys %offsets;
-	}
-	for my $mmio (grep { $_->[0] eq $name } @{$cpu_meta->{soc_wiring}->{mmio} // []}) {
-		my (undef, $reg_name, $address) = @$mmio;
-		die "Invalid .mmio in $cpu_meta->{name}.cfg: @$mmio" if !defined($address) || !exists $offsets{$reg_name};
-		if ($address eq "-") {
-			delete $addresses{$reg_name};
-		} else {
-			$addresses{$reg_name} = parseAnyInt($address);
-		}
-	}
-	die "No registers of $name are placed in $cpu_meta->{name}.cfg" if !%addresses;
-
-	return map { [sprintf("0x%04X,", $offsets{$_}), sprintf("0x%04X", $addresses{$_})] }
-		sort { $addresses{$a} <=> $addresses{$b} } keys %addresses;
+	my $placement = $cpu_meta->getPlacement($module);
+	die "No registers of $module->{name} are placed in $cpu_meta->{name}.cfg" if !@$placement;
+	return map { [sprintf("0x%04X,", $_->{offset}), sprintf("0x%04X", $_->{address})] } @$placement;
 }
 
 1;

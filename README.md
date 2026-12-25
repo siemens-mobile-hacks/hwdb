@@ -7,7 +7,7 @@ Hardware descriptions of Siemens-era phones and their chips, and the generators 
 | Path | Contents |
 |---|---|
 | `soc/<family>/<chip>.cfg` | SoC: module instances, interrupts, DMA, GPIO functions, monitor signals, QEMU wiring |
-| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx`, `amba`, `ti` |
+| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx`, `ifx16` (16-bit modules of the C166 chips), `amba`, `ti` |
 | `ip/ifx-dsp/` | Registers of the Infineon DSP peripherals |
 | `ip/ati-xtensa/` | Registers of the ATI Imageon media DSP blocks (per-core control, mailbox, memory bridge, semaphores, debug) |
 | `dsp/<family>/<hardware version>.cfg` | DSP memory map and peripheral placement |
@@ -39,6 +39,14 @@ Each module instance is a row `name addr type id clock bus irqs`.
 | `.width 8\|16\|32` | module | Register width. For `IFX` modules it must match the ID: class `0xC0` is 32-bit, the others 16-bit. |
 | `.access 8\|16\|32` | module | Access width of the generated macros, needed where the SoC width does not fit, as for registers packed by 2 bytes |
 
+## Register placement
+
+On the C166 chips the registers of one module are scattered over the SFR and ESFR areas, and other chips have them at other addresses.
+Such a module uses data addresses as offsets and gets the base `0x0000`, or `-` when the SoC places every register itself.
+
+`.register <module> <register> <address>` in the SoC file moves one register to another address; the address `-` removes it.
+An element of an indexed register is named with its index: `CC0_7`.
+
 ## Generators
 
 | Command | Output |
@@ -49,7 +57,7 @@ Each module instance is a row `name addr type id clock bus irqs`.
 
 `bsp.sh` and `qemu.sh` expect `hwdb`, `bsp`, `omap-bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
 
-`tools/gen_soc_qemu.pl QEMU_ROOT` writes the QEMU tables with one generator per `soc/<family>` (`tools/lib/Sie/QemuSoc/Pmb887x.pm`, `Omap.pm`) and per `dsp/<family>` (`tools/lib/Sie/QemuDsp/IfxTeak.pm`), on the shared helpers in `tools/lib/Sie/QemuSoc.pm`.
+`tools/gen_soc_qemu.pl QEMU_ROOT` writes the QEMU tables with one generator per `soc/<family>` (`tools/lib/Sie/QemuSoc/Pmb887x.pm`, `Omap.pm`, `C166.pm`) and per `dsp/<family>` (`tools/lib/Sie/QemuDsp/IfxTeak.pm`), on the shared helpers in `tools/lib/Sie/QemuSoc.pm`.
 A family gets QEMU tables once its generator is listed in `%SOC_GENERATORS` or `%DSP_GENERATORS` of `gen_soc_qemu.pl`; `dsp/ati-xtensa` has none yet.
 
 CI publishes Ghidra and IDA symbols for every SoC and every board, and the JSON catalogs, at <https://siepatch.dev/hwdb/>.

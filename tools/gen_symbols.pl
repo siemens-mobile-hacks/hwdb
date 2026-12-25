@@ -64,45 +64,34 @@ sub genModuleSymbols {
 		}
 	}
 	
+	my $placement = $cpu_meta->getPlacement($module);
 	my $last_reg_offset = max(map { $_->{end} } values %{$module->{regs}});
 	return "" if !defined $last_reg_offset;
 
 	my $step = $module->{access} / 8;
 	my $type = { 1 => "unsigned char", 2 => "unsigned short", 4 => "unsigned int" }->{$step};
-	my $symbols = [];
-	for (my $i = 0; $i <= $last_reg_offset; $i += $step) {
+	my %names;
+	# At the base 0 the offsets are data addresses of the whole address space, the gaps belong to other modules.
+	if ($module->{base}) {
+		for (my $i = 0; $i <= $last_reg_offset; $i += $step) {
+			$names{$module->{base} + $i} = sprintf("%s_%02X", $module->{name}, $i);
+		}
+	}
+	for my $place (grep { $_->{reg} } @$placement) {
+		my $reg_name = $module->{name}."_".$place->{name};
+		$reg_name = $alt_names->{$place->{offset}} if $place->{reg}->{step} && exists $alt_names->{$place->{offset}};
+		$names{$place->{address}} = $reg_name;
+	}
+
+	my $str = "";
+	for my $address (sort { $a <=> $b } keys %names) {
 		if ($gen_idc) {
-			push @$symbols, sprintf("\tMakeName(0x%08X, \"%s_%02X\"); SetType(0x%08X, \"volatile %s\");", $module->{base} + $i, $module->{name}, $i, $module->{base} + $i, $type);
+			$str .= sprintf("\tMakeName(0x%08X, \"%s\"); SetType(0x%08X, \"volatile %s\");\n", $address, $names{$address}, $address, $type);
 		} else {
-			push @$symbols, sprintf("D\t%08X\t%s_%02X\t%s", $module->{base} + $i, $module->{name}, $i, $type);
+			$str .= sprintf("D\t%08X\t%s\t%s\n", $address, $names{$address}, $type);
 		}
 	}
-	
-	for my $reg_name (getSortedKeys($module->{regs}, 'start')) {
-		my $reg = $module->{regs}->{$reg_name};
-		
-		if ($reg->{start} != $reg->{end}) {
-			my $index = 0;
-			for (my $i = $reg->{start}; $i <= $reg->{end}; $i += $reg->{step}) {
-				my $reg_name = sprintf("%s_%s%d", $module->{name}, $reg->{name}, $index);
-				$reg_name = $alt_names->{$i} if (exists $alt_names->{$i});
-				if ($gen_idc) {
-					$symbols->[$i / $step] = sprintf("\tMakeName(0x%08X, \"%s\"); SetType(0x%08X, \"volatile %s\");", $module->{base} + $i, $reg_name, $module->{base} + $i, $type);
-				} else {
-					$symbols->[$i / $step] = sprintf("D\t%08X\t%s\t%s", $module->{base} + $i, $reg_name, $type);
-				}
-				$index++;
-			}
-		} else {
-			if ($gen_idc) {
-				$symbols->[$reg->{start} / $step] = sprintf("\tMakeName(0x%08X, \"%s_%s\"); SetType(0x%08X, \"volatile %s\");", $module->{base} + $reg->{start}, $module->{name}, $reg->{name}, $module->{base} + $reg->{start}, $type);
-			} else {
-				$symbols->[$reg->{start} / $step] = sprintf("D\t%08X\t%s_%s\t%s", $module->{base} + $reg->{start}, $module->{name}, $reg->{name}, $type);
-			}
-		}
-	}
-	
-	return join("\n", @$symbols)."\n";
+	return $str;
 }
 
 sub writeSymbols {

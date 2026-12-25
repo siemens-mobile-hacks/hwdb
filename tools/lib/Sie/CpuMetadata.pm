@@ -95,14 +95,53 @@ sub setGpios {
 	}
 }
 
+# The registers and regions of a module that the SoC has, by name; an indexed register has one entry per element.
+# They sit at the base address of the module.
+# .register places one of them elsewhere, or removes it with the address "-".
+sub getPlacement {
+	my ($self, $module) = @_;
+	my %places;
+
+	my $add = sub {
+		my ($name, $offset, %source) = @_;
+		die "$module->{name}: $name is defined twice" if exists $places{$name};
+		$places{$name} = { name => $name, offset => $offset, %source };
+		$places{$name}->{address} = $module->{base} + $offset if defined($module->{base});
+	};
+	$add->($_->{name}, $_->{start}, region => $_) for values %{$module->{regions}};
+	for my $reg (values %{$module->{regs}}) {
+		if ($reg->{start} == $reg->{end}) {
+			$add->($reg->{name}, $reg->{start}, reg => $reg);
+			next;
+		}
+		my $index = 0;
+		for (my $offset = $reg->{start}; $offset <= $reg->{end}; $offset += $reg->{step}) {
+			$add->($reg->{name}.$index++, $offset, reg => $reg);
+		}
+	}
+
+	for my $register (grep { $_->[0] eq $module->{name} } @{$self->{soc_wiring}->{register} // []}) {
+		my (undef, $name, $address) = @$register;
+		die "Invalid .register in $self->{name}.cfg: @$register" if !defined($address) || !exists $places{$name};
+		$places{$name}->{address} = $address eq "-" ? undef : parseAnyInt($address);
+	}
+	my @present = grep { defined($_->{address}) } values %places;
+	return [sort { $a->{address} <=> $b->{address} || $a->{name} cmp $b->{name} } @present];
+}
+
 sub buildRegIndex {
 	my ($self) = @_;
 	
 	$self->{id2irq} = {};
 	$self->{addr2reg} = {};
 	$self->{regions} = [];
+	my %owners;
 	
-	for my $module (grep { defined($_->{base}) } values %{$self->{modules}}) {
+	for my $id (@{$self->getModuleNames()}) {
+		my $module = $self->{modules}->{$id};
+		my $placement = $self->getPlacement($module);
+		next if !@$placement && !defined($module->{base});
+
 		my $alt_names = {};
 		if ($module->{name} eq "GPIO") {
 			for my $gpio_name (keys %{$self->gpios()}) {
@@ -127,32 +166,24 @@ sub buildRegIndex {
 			$self->{id2irq}->{$module->{irqs}->{$irq_name}} = $module->{name}.($irq_name ? "_".$irq_name : "");
 		}
 		
-		for my $reg (values %{$module->{regs}}) {
-			if ($reg->{start} != $reg->{end}) {
-				my $index = 0;
-				for (my $i = $reg->{start}; $i <= $reg->{end}; $i += $reg->{step}) {
-					my $reg_name = sprintf("%s_%s%d", $module->{name}, $reg->{name}, $index);
-					$reg_name = $alt_names->{$i} if (exists $alt_names->{$i});
-					
-					$self->{addr2reg}->{$module->{base} + $i} = {
-						name		=> $reg_name,
-						fields		=> $reg->{fields}
-					};
-					$index++;
-				}
-			} else {
-				$self->{addr2reg}->{$module->{base} + $reg->{start}} = {
-					name		=> sprintf("%s_%s", $module->{name}, $reg->{name}),
-					fields		=> $reg->{fields}
+		for my $place (@$placement) {
+			if ($place->{region}) {
+				push @{$self->{regions}}, {
+					name	=> $module->{name}."_".$place->{name},
+					start	=> $place->{address},
+					end		=> $place->{address} + $place->{region}->{size},
 				};
+				next;
 			}
-		}
 
-		for my $region (values %{$module->{regions}}) {
-			push @{$self->{regions}}, {
-				name	=> $module->{name}."_".$region->{name},
-				start	=> $module->{base} + $region->{start},
-				end		=> $module->{base} + $region->{end},
+			my $reg_name = $module->{name}."_".$place->{name};
+			$reg_name = $alt_names->{$place->{offset}} if $place->{reg}->{step} && exists $alt_names->{$place->{offset}};
+			my $owner = $owners{$place->{address}} //= $module->{name};
+			die sprintf("%s: %s and %s share the address 0x%X", $self->{name}, $owner, $reg_name, $place->{address})
+				if $owner ne $module->{name};
+			$self->{addr2reg}->{$place->{address}} = {
+				name		=> $reg_name,
+				fields		=> $place->{reg}->{fields}
 			};
 		}
 	}
@@ -212,7 +243,7 @@ sub dumpReg {
 			}
 		}
 
-		for my $module (grep { defined($_->{base}) } values %{$self->{modules}}) {
+		for my $module (grep { $_->{base} } values %{$self->{modules}}) {
 			if ($addr >= $module->{base} && $addr <= $module->{base} + $module->{size}) {
 				return "(".$module->{name}."_*)";
 				last;
@@ -320,7 +351,7 @@ sub loadCPU {
 			$self->{irq_controllers}->{$1} = parseAnyInt($2);
 		} elsif ($line =~ /^\.multi\s+(\S+)$/) {
 			$self->{multi_blocks}->{$1} = 1;
-		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel)\s+(.+)$/) {
+		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel|register)\s+(.+)$/) {
 			push @{$self->{soc_wiring}->{$1}}, [split(/\s+/, $2)];
 		} elsif ($line =~ /^\.irq_count/) {
 			my ($key, $count) = split("\t", $line);
@@ -599,6 +630,10 @@ sub loadModules {
 				$self->{modules}->{$def->{name}} = $new_module;
 			}
 		}
+	}
+
+	for my $register (@{$self->{soc_wiring}->{register} // []}) {
+		die "$self->{name}: .register names an unknown module: @$register" if !exists $self->{modules}->{$register->[0]};
 	}
 
 	die "$self->{name}: .width is required" if !$self->{soc}->{width};
