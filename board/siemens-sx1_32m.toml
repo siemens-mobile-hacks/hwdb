@@ -1,0 +1,8 @@
+[board]
+vendor = "Siemens"
+model = "SX1 (32 MiB RAM)"
+extends = "siemens-sx1.toml"
+aliases = []
+
+[peripheral.SDRAM]
+props = { size = 0x2000000 } # 32 MiB
