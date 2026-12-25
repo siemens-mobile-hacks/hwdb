@@ -102,7 +102,7 @@ sub buildRegIndex {
 	$self->{addr2reg} = {};
 	$self->{regions} = [];
 	
-	for my $module (values %{$self->{modules}}) {
+	for my $module (grep { defined($_->{base}) } values %{$self->{modules}}) {
 		my $alt_names = {};
 		if ($module->{name} eq "GPIO") {
 			for my $gpio_name (keys %{$self->gpios()}) {
@@ -212,7 +212,7 @@ sub dumpReg {
 			}
 		}
 
-		for my $module (values %{$self->{modules}}) {
+		for my $module (grep { defined($_->{base}) } values %{$self->{modules}}) {
 			if ($addr >= $module->{base} && $addr <= $module->{base} + $module->{size}) {
 				return "(".$module->{name}."_*)";
 				last;
@@ -384,7 +384,7 @@ sub loadCPU {
 			push @{$self->{available_modules}}, {
 				id		=> $type eq 'IP' ? $id : parseAnyInt($id),
 				type	=> $type,
-				base	=> parseAnyInt($addr),
+				base	=> $addr eq '-' ? undef : parseAnyInt($addr),
 				name	=> $name,
 				clock	=> $clock eq "-" ? undef : $clock,
 				bus		=> $bus eq "-" ? undef : $bus,
@@ -489,7 +489,7 @@ sub findModuleDef {
 
 sub getModuleNames {
 	my ($self) = @_;
-	return [sort { $self->{modules}->{$a}->{base} <=> $self->{modules}->{$b}->{base} } keys %{$self->{modules}}];
+	return [sort { ($self->{modules}->{$a}->{base} // 0) <=> ($self->{modules}->{$b}->{base} // 0) || $a cmp $b } keys %{$self->{modules}}];
 }
 
 # SoC module descriptions of all IP vendors in ip/*/ except the DSP peripherals, as one list ordered by file name.

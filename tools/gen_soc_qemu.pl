@@ -5,11 +5,13 @@ use File::Basename;
 use lib dirname(__FILE__).'/lib';
 use Sie::CpuMetadata;
 use Sie::QemuDsp::IfxTeak;
+use Sie::QemuSoc::C166;
 use Sie::QemuSoc::Omap;
 use Sie::QemuSoc::Pmb887x;
 
 # The QEMU table generators of each soc/<family> and dsp/<family> directory.
 my %SOC_GENERATORS = (
+	c166	=> \&Sie::QemuSoc::C166::generate,
 	omap	=> \&Sie::QemuSoc::Omap::generate,
 	pmb887x	=> \&Sie::QemuSoc::Pmb887x::generate,
 );

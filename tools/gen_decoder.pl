@@ -167,7 +167,7 @@ sub genModuleHeader {
 		$str .= printTable(\@regions, "\t{", "},");
 		$str .= "};\n\n";
 	}
-	$str .= genExportedRegs(lc($module->{name}), 4, 8, @regions ? $regions_var : undef, qemuModuleRegsVar($module));
+	$str .= genExportedRegs(lc($module->{name}), ($module->{access} // 32) / 8, 8, @regions ? $regions_var : undef, qemuModuleRegsVar($module));
 	
 	return $str."\n";
 }
