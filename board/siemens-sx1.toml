@@ -106,6 +106,12 @@ pins = {
 	CTS = "A_IPC_RTS",
 }
 
+# Service manual L2.5e section 7.7: the E-GOLD+ drives the SIM card directly through CCRST, CCLK and CCIO; CCIO has a
+# 10-kOhm pull-up to the switchable CCVCC.
+[peripheral.SIM_SLOT]
+type = "iso7816-slot"
+pins = { RST = "MODEM:CCRST", CLK = "MODEM:CCLK", IO = "MODEM:CCIO" }
+
 # The key positions [KB.R, KB.C] are those of the keymap the SX1 kernel keeps in RAM (24 keys) and of the Linux
 # board-sx1.c keymap, which agree; Linux also maps the camera key at [3, 5]. KEY_APP and SHIFT are the names on MMI
 # diagram sheet 3.
