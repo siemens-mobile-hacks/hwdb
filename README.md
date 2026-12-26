@@ -7,7 +7,7 @@ Hardware descriptions of Siemens-era phones and their chips, and the generators 
 | Path | Contents |
 |---|---|
 | `soc/<family>/<chip>.cfg` | SoC: module instances, interrupts, DMA, GPIO functions, monitor signals, QEMU wiring |
-| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx`, `ifx16` (16-bit modules of the C166 chips), `amba`, `ti` |
+| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx` (also the modules that the C166 chips share with the PMB887x), `ifx16` (modules that only the C166 chips have), `amba`, `ti` |
 | `ip/ifx-dsp/` | Registers of the Infineon DSP peripherals |
 | `ip/ati-xtensa/` | Registers of the ATI Imageon media DSP blocks (per-core control, mailbox, memory bridge, semaphores, debug) |
 | `dsp/<family>/<hardware version>.cfg` | DSP memory map and peripheral placement |
@@ -24,7 +24,7 @@ Each module instance is a row `name addr type id clock bus irqs`.
 
 | Column | Value |
 |---|---|
-| `type`, `id` | `IFX` with the Infineon module ID, `IFX16` with the 16-bit ID of a module on the C166 chips, `AMBA` with the PrimeCell peripheral ID, or `IP` with the path of a module that reports no ID or whose ID is not known (`IP ti/UART`) |
+| `type`, `id` | `IFX` with the ID of a module of `ifx`, `IFX16` with the ID of a module of `ifx16`, `AMBA` with the PrimeCell peripheral ID, or `IP` with the path of a module that reports no ID or whose ID is not known (`IP ti/UART`) |
 | `clock` | Output of the SoC clock module (CGU on the PMB887x, CLKM on the OMAP310) that clocks the module, `-` for none |
 | `bus` | Bus whose timing applies to the module in QEMU, `-` for none |
 | `irqs` | Interrupt lines in the order of the module's `.irq` declarations: a number, or `<controller>:<line>` |
@@ -46,12 +46,12 @@ Each module instance is a row `name addr type id clock bus irqs`.
 ## Register placement
 
 A module description knows no SoC and no addresses: the registers have offsets inside the module, and all instances and all chips with this module share one description.
-A module of `ifx16` that also exists in `ifx` has the same offsets and names there; `_LO` and `_HI` are the halves of a 32-bit register.
 
 On the C166 chips the registers of one module are scattered over the SFR and ESFR areas, and other chips have them at other addresses.
 Such a module gets the base `-`, and the SoC places every register itself.
 
 `.register <module> <register> <address>` in the SoC file places one register; the address `-` removes it.
+A module with 16-bit access reaches a 32-bit register as two halves, and the SoC places them as `<register>_LO` and `<register>_HI`.
 An element of an indexed register is named with its index (`CC7`), and the name without an index (`CC`) places all elements one after another.
 
 ## Boot ROM

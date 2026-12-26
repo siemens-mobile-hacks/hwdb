@@ -11,7 +11,7 @@ use Sie::Utils;
 
 my %COMMON_REGS_HEADERS = (
 	MOD		=> "hw/ifx/mod-regs.h",
-	MOD16	=> "hw/ifx16/mod-regs.h",
+	MOD16	=> "hw/ifx/mod16-regs.h",
 	AMBA	=> "hw/amba/primecell-regs.h",
 );
 

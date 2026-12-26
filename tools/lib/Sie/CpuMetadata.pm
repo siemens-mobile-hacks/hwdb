@@ -690,6 +690,7 @@ sub loadModules {
 	for my $module (values %{$self->{modules}}) {
 		$module->{width} //= $soc_width;
 		$module->{access} //= $soc_width;
+		$self->splitRegisters($module);
 		checkModuleWidth($module);
 	}
 
@@ -702,6 +703,44 @@ sub loadModules {
 	for my $module (values %{$self->{modules}}) {
 		$module->{multi} = $instances{$module->{block}} > 1 || $self->{multi_blocks}->{$module->{block}} ? 1 : 0;
 	}
+}
+
+# With the 16-bit access a 32-bit register is two registers.
+# The SoC places them with .register as <register>_LO and <register>_HI.
+# The remaining fields above bit 15 are out of reach and get no macros.
+sub splitRegisters {
+	my ($self, $module) = @_;
+	my $access = $module->{access};
+	return if $access != 16;
+
+	for my $register (grep { $_->[0] eq $module->{name} } @{$self->{soc_wiring}->{register} // []}) {
+		my $name = $register->[1];
+		next if exists $module->{regs}->{$name} || $name !~ /^(\w+)_(?:LO|HI)$/;
+		my $reg = delete $module->{regs}->{$1} or next;
+		$module->{regs}->{"$reg->{name}_LO"} = getRegisterHalf($reg, "LO", 0);
+		$module->{regs}->{"$reg->{name}_HI"} = getRegisterHalf($reg, "HI", 16);
+	}
+
+	for my $reg (values %{$module->{regs}}) {
+		delete @{$reg->{fields}}{grep { $reg->{fields}->{$_}->{start} >= $access } keys %{$reg->{fields}}};
+	}
+}
+
+sub getRegisterHalf {
+	my ($reg, $suffix, $first_bit) = @_;
+	my $half = dclone($reg);
+	$half->{name} .= "_$suffix";
+	$_ += $first_bit / 8 for @$half{qw(start end)};
+
+	for my $field (values %{$half->{fields}}) {
+		if ($field->{start} < $first_bit || $field->{start} >= $first_bit + 16) {
+			delete $half->{fields}->{$field->{name}};
+			next;
+		}
+		$field->{start} -= $first_bit;
+		$field->{mask} >>= $first_bit;
+	}
+	return $half;
 }
 
 # Infineon modules report their bus width in the ID: class 0xC0 is a 32-bit module, the others are 16-bit.
@@ -718,6 +757,10 @@ sub checkModuleWidth {
 	for my $reg (values %{$module->{regs}}) {
 		die sprintf("%s: register %s at 0x%X is not aligned to the %d-bit access", $module->{name}, $reg->{name}, $reg->{start}, $module->{access})
 			if $reg->{start} % $access_bytes || $reg->{step} % $access_bytes;
+		for my $field (values %{$reg->{fields}}) {
+			die sprintf("%s: field %s.%s does not fit the %d-bit access", $module->{name}, $reg->{name}, $field->{name}, $module->{access})
+				if $field->{start} + $field->{size} > $module->{access};
+		}
 	}
 }
 
