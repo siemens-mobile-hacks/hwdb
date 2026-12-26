@@ -69,8 +69,8 @@ The generator embeds the image into the QEMU tables of the C166 chips.
 
 `bsp.sh` and `qemu.sh` expect `hwdb`, `bsp`, `omap-bsp`, `egold-bsp`, `msm-bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
 
-`tools/gen_soc_qemu.pl QEMU_ROOT` writes the QEMU tables with one generator per `soc/<family>` (`tools/lib/Sie/QemuSoc/Pmb887x.pm`, `Omap.pm`, `C166.pm`) and per `dsp/<family>` (`tools/lib/Sie/QemuDsp/IfxTeak.pm`), on the shared helpers in `tools/lib/Sie/QemuSoc.pm`.
-A family gets QEMU tables once its generator is listed in `%SOC_GENERATORS` or `%DSP_GENERATORS` of `gen_soc_qemu.pl`; `soc/msm` and `dsp/ati-xtensa` have none yet.
+`tools/gen_soc_qemu.pl QEMU_ROOT` writes the QEMU tables with one generator per `soc/<family>` (`tools/lib/Sie/QemuSoc/Pmb887x.pm`, `Omap.pm`, `C166.pm`, `Msm.pm`) and per `dsp/<family>` (`tools/lib/Sie/QemuDsp/IfxTeak.pm`), on the shared helpers in `tools/lib/Sie/QemuSoc.pm`.
+A family gets QEMU tables once its generator is listed in `%SOC_GENERATORS` or `%DSP_GENERATORS` of `gen_soc_qemu.pl`; `dsp/ati-xtensa` has none yet.
 
 CI publishes Ghidra and IDA symbols for every SoC and every board, and the JSON catalogs, at <https://siepatch.dev/hwdb/>.
 SoC symbols name the GPIO pins after the SoC; board symbols add the board aliases.
