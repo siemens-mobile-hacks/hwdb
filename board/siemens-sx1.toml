@@ -56,15 +56,16 @@ pins = {
 	SCLK = "A_LCD_SSC_CLK",
 	SI = "A_LCD_SSC_SD",
 	XRD = "A_LCD_SSC_RD",
-	HSYNC = "LCD_HS",
-	VSYNC = "LCD_VS",
-	"D[0..15]" = "LCD_P[0..15]",
+	HSYNC = "A_LCD_HSYNC",
+	VSYNC = "A_LCD_VSYNC",
+	"D[0..15]" = "A_LCD_PIXEL_[0..15]",
 }
 
-# MMI diagram sheet 4: the power supply ASIC Sofia (D2002) sits on the OMAP I2C bus with its TWI port.
+# MMI diagram sheet 2: the power supply ASIC Sofia (D2002) sits on the OMAP I2C bus with its TWI port; R2006 and
+# R2007 pull TWI_CLK and TWI_DATA up to SOF_VDD_IO with 6.8 kOhm, and its INT output reaches MPUIO1 as A_I2C_INT.
 [peripheral.SOFIA]
 type = "d0951ba"
-pins = { TWI_CLK = "I2C_SCL", TWI_DATA = "I2C_SDA", SOF_VDD_USB = "SOF_VDD_USB" }
+pins = { TWI_CLK = "A_I2C_CLK", TWI_DATA = "A_I2C_DATA", SOF_VDD_USB = "SOF_VDD_USB" }
 
 # MMI diagram sheet 3: the buffer D3001 (TC7SZ125FU), supplied from SOF_VDD_USB, drives the 1.5-kOhm D+ pullup R3010
 # from A_USB_PUEN while A_USB_ON enables it; R3008 pulls A_USB_ON up to SOF_VDD_USB.
@@ -88,20 +89,20 @@ accessories = {
 	usb-cable = { "MODEM:VDD_CHARGE" = 1 },
 }
 
-# MAIN diagram sheet 10: the MMC connector XG2551 takes A_CLK_MMC, A_CMD_MMC, A_DAT0_MMC and A_DAT1_SD..A_DAT3_SD.
-# R2554 pulls CMD up to SOF_VDD_MMC, which the Sofia MMC regulator supplies.
-# Connector pin 6 is VSS2 of the card: R2563 pulls it up to SOF_VDD_MMC and the card pulls it low as A_MMC_IN, which
-# reaches MPUIO3 (ARMIO_3, V8) through X1100 (MMI diagram sheet 5).
+# MAIN diagram sheet 7: the MMC connector XG2551 takes A_CLK_MMC, A_CMD_MMC, A_DAT0_MMC and A_DAT1_SD..A_DAT3_SD.
+# R2555 pulls CMD up to SOF_VDD_MMC, which the Sofia MMC regulator supplies; CMD, CLK and DAT0 pass 100-Ohm resistors.
+# Connector pin 6 is VSS2 of the card: R2563 pulls it up to SOF_VDD_MMC and the card pulls it low; it reaches MPUIO3
+# (ARMIO_3, V8, MMI diagram sheet 3) as A_MMC_IN through R2562 and the board connector X1100 (MMI diagram sheet 1).
 [peripheral.MMC_SLOT]
 type = "sd-slot"
 props = { cd-pull-up = true, cd-active-high = false }
 pins = {
-	CLK = "MMC_CLK",
-	CMD = "MMC_CMD",
-	DAT0 = "MMC_DAT0",
-	DAT1 = "MMC_DAT1",
-	DAT2 = "MMC_DAT2",
-	DAT3 = "MMC_DAT3",
+	CLK = "A_CLK_MMC",
+	CMD = "A_CMD_MMC",
+	DAT0 = "A_DAT0_MMC",
+	DAT1 = "A_DAT1_SD",
+	DAT2 = "A_DAT2_SD",
+	DAT3 = "A_DAT3_SD",
 	CD = "A_MMC_IN",
 	POWER = "SOFIA:SOF_VDD_MMC",
 }
@@ -117,15 +118,18 @@ pins = {
 	CTS = "A_IPC_RTS",
 }
 
-# Service manual L2.5e section 7.7: the E-GOLD+ drives the SIM card directly through CCRST, CCLK and CCIO; CCIO has a
-# 10-kOhm pull-up to the switchable CCVCC.
+# Service manual L2.5e section 7.7 and MAIN diagram sheet 7: the E-GOLD+ drives the SIM card X2421 directly through
+# CCRST and CCCLK (330 Ohm each) and CCIO; R2410 pulls CCIO up to SAL_VDD_SIM with 4.7 kOhm (the service manual
+# says 10 kOhm).
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
 pins = { RST = "MODEM:CCRST", CLK = "MODEM:CCLK", IO = "MODEM:CCIO" }
 
 # The key positions [KB.R, KB.C] are those of the keymap the SX1 kernel keeps in RAM (24 keys) and of the Linux
-# board-sx1.c keymap, which agree; Linux also maps the camera key at [3, 5]. KEY_APP and SHIFT are the names on MMI
-# diagram sheet 3.
+# board-sx1.c keymap, which agree with the schematics: the main keys on MMI diagram sheet 1 (KEY_APP and SHIFT are
+# the names there), the joystick S1152 on MAIN diagram sheet 10 (common A_KB3).
+# MAIN diagram sheet 3: the side keys CAMERA and VOICE MEMO (contacts XG2) pull A_KB3 and A_KB4 to GND through
+# 680 Ohm, so IN6 stands for GND; Linux maps the camera key at [3, 5] instead. VOICE MEMO has no key name yet.
 [peripheral.KEYPAD_MATRIX]
 type = "key-matrix"
 pins = {
@@ -135,6 +139,7 @@ pins = {
 	IN3 = "A_KB8",
 	IN4 = "A_KB9",
 	IN5 = "A_KB10",
+	IN6 = "GND",
 	OUT0 = "A_KB0",
 	OUT1 = "A_KB1",
 	OUT2 = "A_KB2",
@@ -157,7 +162,7 @@ keys.NAV_DOWN		= [3, 2]
 
 keys.NAV_CENTER		= [3, 3]
 keys.NAV_LEFT		= [3, 4]
-keys.CAMERA			= [3, 5]
+keys.CAMERA			= [3, 6]
 
 keys.NUM1			= [0, 5]
 keys.NUM2			= [0, 4]
@@ -172,24 +177,89 @@ keys.STAR			= [4, 5]
 keys.NUM0			= [2, 5]
 keys.HASH			= [2, 4]
 
-# MMI diagram sheet 3: GPIO4 reaches DTR_BOOTHOLD through XG3027, GPIO14 drives IPC_ACTIVE, GPIO3, 7, 9, 12, 13 and
-# MCBSP3.CLKX drive the display serial port, and the keyboard is a 6x5
-# matrix on KB.C[5:0] (A_KB10..A_KB5) and KB.R[4:0] (A_KB4..A_KB0).
+# MMI diagram sheet 3 (OMAP310 D3000). GPIO4, GPIO11 and GPIO15 pass the Debug_Option pads XG3027, XG3028 and XG3017,
+# MPUIO2 the pad XG3016, MCBSP2.DX the pad XG3003. GPIO2 enables the 18.359 MHz oscillator Z3000, which feeds
+# MCBSP1.CLKS through XG3006. GPIO11 (A_SWITCH) closes the analog switches D3003/D3004 between UART3 and SC_TX/SC_RX,
+# the serial lines of the IO connector. The keyboard is a 6x5 matrix on KB.C[5:0] (A_KB10..A_KB5) and KB.R[4:0]
+# (A_KB4..A_KB0). USB.DP and USB.DM reach A_USB_DPLUS and A_USB_DMINUS through two parallel 56-Ohm resistors each
+# (_USB_DPLUS, _USB_DMINUS on the OMAP side).
 [gpio.aliases]
+GPIO0 = "M_PCM_SYNC"
+GPIO1 = "A_IRDA_OFF"
+GPIO2 = "OSC_EN"
 GPIO3 = "A_LCD_SSC_RD"
 GPIO4 = "DTR_BOOTHOLD"
 GPIO7 = "A_LCD_SSC_SD"
+GPIO8 = "GSM_WAKEUP_BT"
 GPIO9 = "_A_LCD_RESET"
+GPIO11 = "A_SWITCH"
 GPIO12 = "_A_LCD_SSC_CS"
 GPIO13 = "_A_LCD_SSC_A0"
 GPIO14 = "IPC_ACTIVE"
 GPIO15 = "A_USB_ON"
+MPUIO1 = "A_I2C_INT"
+MPUIO2 = "BATTERY_ON"
 MPUIO3 = "A_MMC_IN"
+MPUIO4 = "BT_WAKEUP_GSM"
+MPUIO5 = "A_SLEEP"
+UART1_RX = "A_UART_BT_RX"
+UART1_TX = "A_UART_BT_TX"
+UART1_RTS = "A_UART_BT_RTS"
 UART2_RX = "M_IPC_TX"
 UART2_TX = "A_IPC_TX"
 UART2_CTS = "M_IPC_RTS"
 UART2_RTS = "A_IPC_RTS"
+UART3_RX = "_A_RX_IR"
+UART3_TX = "A_TX_IR"
+MCBSP1_FSX = "A_I2S_LRCH"
+MCBSP1_DX = "A_I2S_DATA"
+MCBSP2_DR = "A_MT"
+MCBSP2_CLKX = "A_SCLK"
+MCBSP2_DOUT = "A_MR"
 MCBSP3_CLKX = "A_LCD_SSC_CLK"
+UWIRE_SCLK = "A_FM_STANDBY"
+UWIRE_CS3 = "A_CAMERA_ON"
+I2C_SCL = "A_I2C_CLK"
+I2C_SDA = "A_I2C_DATA"
+MMC_CLK = "A_CLK_MMC"
+MMC_CMD = "A_CMD_MMC"
+MMC_DAT0 = "A_DAT0_MMC"
+MMC_DAT1 = "A_DAT1_SD"
+MMC_DAT2 = "A_DAT2_SD"
+MMC_DAT3 = "A_DAT3_SD"
+CAM_EXCLK = "A_CAMERA_EXCLK"
+CAM_LCLK = "A_CAMERA_DATA_CLK"
+CAM_D0 = "A_CAMERA_DATA0"
+CAM_D1 = "A_CAMERA_DATA1"
+CAM_D2 = "A_CAMERA_DATA2"
+CAM_D3 = "A_CAMERA_DATA3"
+CAM_D4 = "A_CAMERA_DATA4"
+CAM_D5 = "A_CAMERA_DATA5"
+CAM_D6 = "A_CAMERA_DATA6"
+CAM_D7 = "A_CAMERA_DATA7"
+CAM_VS = "A_CAMERA_VSYNC"
+CAM_HS = "A_CAMERA_HSYNC"
+CAM_RSTZ = "A_CAMERA_RESET"
+LCD_P0 = "A_LCD_PIXEL_0"
+LCD_P1 = "A_LCD_PIXEL_1"
+LCD_P2 = "A_LCD_PIXEL_2"
+LCD_P3 = "A_LCD_PIXEL_3"
+LCD_P4 = "A_LCD_PIXEL_4"
+LCD_P5 = "A_LCD_PIXEL_5"
+LCD_P6 = "A_LCD_PIXEL_6"
+LCD_P7 = "A_LCD_PIXEL_7"
+LCD_P8 = "A_LCD_PIXEL_8"
+LCD_P9 = "A_LCD_PIXEL_9"
+LCD_P10 = "A_LCD_PIXEL_10"
+LCD_P11 = "A_LCD_PIXEL_11"
+LCD_P12 = "A_LCD_PIXEL_12"
+LCD_P13 = "A_LCD_PIXEL_13"
+LCD_P14 = "A_LCD_PIXEL_14"
+LCD_P15 = "A_LCD_PIXEL_15"
+LCD_PCLK = "A_LCD_MCK"
+LCD_AC = "A_LCD_AC"
+LCD_HS = "A_LCD_HSYNC"
+LCD_VS = "A_LCD_VSYNC"
 USB_DP = "A_USB_DPLUS"
 USB_DM = "A_USB_DMINUS"
 USB_PUEN = "A_USB_PUEN"
@@ -206,9 +276,16 @@ KB_C3 = "A_KB8"
 KB_C4 = "A_KB9"
 KB_C5 = "A_KB10"
 
-# MMI diagram sheet 1: R1208-R1211 and R1222 pull the rows up with 220 kOhm.
+# MMI diagram sheet 1: R1208-R1211 and R1222 pull the rows up with 220 kOhm, R1004 pulls _A_LCD_RESET up.
+# MMI diagram sheet 2: R2006, R2007 and R2008 pull the I2C bus and A_I2C_INT up to SOF_VDD_IO.
+# MMI diagram sheet 3: R3013 pulls M_PCM_SYNC and R3001 pulls OSC_EN down.
 [gpio.pull-resistors]
 _A_LCD_RESET = 1
+A_I2C_CLK = 1
+A_I2C_DATA = 1
+A_I2C_INT = 1
+M_PCM_SYNC = 0
+OSC_EN = 0
 A_KB0 = 1
 A_KB1 = 1
 A_KB2 = 1
