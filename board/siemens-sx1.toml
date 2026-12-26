@@ -75,7 +75,18 @@ pins = { VCC = "SOF_VDD_USB", NOE = "A_USB_ON", A = "A_USB_PUEN", Y = "USB_PORT:
 # MMI diagram sheets 1 and 3: USB.DP and USB.DM reach the board connector X1100 as A_USB_DPLUS and A_USB_DMINUS.
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "A_USB_DPLUS", DMINUS = "A_USB_DMINUS", POWER = "SOF_VDD_USB" }
+pins = { DPLUS = "A_USB_DPLUS", DMINUS = "A_USB_DMINUS", POWER = "SOF_VDD_USB", VBUS = "MODEM:VDD_CHARGE" }
+
+# Service manual L2.5e sections 5.4.1.1 and 7.6.1: pin 1 (POWER) of the IO connector feeds VDD_CHARGE of the modem
+# power supply ASIC, which takes a 3.6 to 5.4 V supply as a USB host; the modem reports the cable as ^SACD. The same
+# supply is the VBUS of the USB port.
+[peripheral.IO_CONNECTOR]
+type = "accessory-connector"
+props = { accessory = "usb-cable", unplugged = "none" }
+accessories = {
+	none = {},
+	usb-cable = { "MODEM:VDD_CHARGE" = 1 },
+}
 
 # MAIN diagram sheet 10: the MMC connector XG2551 takes A_CLK_MMC, A_CMD_MMC, A_DAT0_MMC and A_DAT1_SD..A_DAT3_SD.
 # R2554 pulls CMD up to SOF_VDD_MMC, which the Sofia MMC regulator supplies.
