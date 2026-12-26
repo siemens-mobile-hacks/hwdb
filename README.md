@@ -24,7 +24,7 @@ Each module instance is a row `name addr type id clock bus irqs`.
 
 | Column | Value |
 |---|---|
-| `type`, `id` | `IFX` with the Infineon module ID, `AMBA` with the PrimeCell peripheral ID, or `IP` with the path of a module that reports no ID (`IP ti/UART`) |
+| `type`, `id` | `IFX` with the Infineon module ID, `IFX16` with the 16-bit ID of a module on the C166 chips, `AMBA` with the PrimeCell peripheral ID, or `IP` with the path of a module that reports no ID or whose ID is not known (`IP ti/UART`) |
 | `clock` | Output of the SoC clock module (CGU on the PMB887x, CLKM on the OMAP310) that clocks the module, `-` for none |
 | `bus` | Bus whose timing applies to the module in QEMU, `-` for none |
 | `irqs` | Interrupt lines in the order of the module's `.irq` declarations: a number, or `<controller>:<line>` |
@@ -37,6 +37,7 @@ Each module instance is a row `name addr type id clock bus irqs`.
 | `.cpu <model>` | SoC | Core model of QEMU for the C166 chips |
 | `.irq_controller <name> <first>` | SoC | Interrupt controller whose line `n` has the number `first + n` |
 | `.constant <module> <register> <value>` | SoC | Register with a fixed value, for the C166 chips |
+| `.qemu <module> <model>` | SoC | QEMU model of a module instead of the one in its description, `-` for none |
 | `.xbus_window <window> <address> <size>` | SoC | Data addresses of the modules behind an X-Bus window |
 | `.multi <vendor>/<MODULE>` | SoC | Register macros that take the base, for a module with one instance. Modules with several instances always get them. |
 | `.width 8\|16\|32` | module | Register width. For `IFX` modules it must match the ID: class `0xC0` is 32-bit, the others 16-bit. |
@@ -44,11 +45,14 @@ Each module instance is a row `name addr type id clock bus irqs`.
 
 ## Register placement
 
-On the C166 chips the registers of one module are scattered over the SFR and ESFR areas, and other chips have them at other addresses.
-Such a module uses data addresses as offsets and gets the base `0x0000`, or `-` when the SoC places every register itself.
+A module description knows no SoC and no addresses: the registers have offsets inside the module, and all instances and all chips with this module share one description.
+A module of `ifx16` that also exists in `ifx` has the same offsets and names there; `_LO` and `_HI` are the halves of a 32-bit register.
 
-`.register <module> <register> <address>` in the SoC file moves one register to another address; the address `-` removes it.
-An element of an indexed register is named with its index: `CC0_7`.
+On the C166 chips the registers of one module are scattered over the SFR and ESFR areas, and other chips have them at other addresses.
+Such a module gets the base `-`, and the SoC places every register itself.
+
+`.register <module> <register> <address>` in the SoC file places one register; the address `-` removes it.
+An element of an indexed register is named with its index (`CC7`), and the name without an index (`CC`) places all elements one after another.
 
 ## Boot ROM
 

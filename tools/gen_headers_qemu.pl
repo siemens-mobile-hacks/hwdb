@@ -11,6 +11,7 @@ use Sie::Utils;
 
 my %COMMON_REGS_HEADERS = (
 	MOD		=> "hw/ifx/mod-regs.h",
+	MOD16	=> "hw/ifx16/mod-regs.h",
 	AMBA	=> "hw/amba/primecell-regs.h",
 );
 
@@ -239,7 +240,7 @@ sub genModuleHeader {
 	} else {
 		if ($module->{type} eq "AMBA") {
 			$module_descr = sprintf("// %s [AMBA PL%03X]\n", $name, $module->{id} & 0xFFF);
-		} elsif ($module->{type} eq "IFX") {
+		} elsif ($module->{type} =~ /^IFX(16)?$/) {
 			for my $id (@{$module->{ids}}) {
 				my $MOD_REV = $id & 0xFF;
 				my $MOD_NUM = ($id >> 16) & 0xFFFF;

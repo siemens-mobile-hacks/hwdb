@@ -109,7 +109,8 @@ sub setGpios {
 
 # The registers and regions of a module that the SoC has, by name; an indexed register has one entry per element.
 # They sit at the base address of the module.
-# .register places one of them elsewhere, or removes it with the address "-".
+# .register places one register, or all elements of an indexed register one after another.
+# The address "-" removes them.
 sub getPlacement {
 	my ($self, $module) = @_;
 	my %places;
@@ -134,8 +135,12 @@ sub getPlacement {
 
 	for my $register (grep { $_->[0] eq $module->{name} } @{$self->{soc_wiring}->{register} // []}) {
 		my (undef, $name, $address) = @$register;
-		die "Invalid .register in $self->{name}.cfg: @$register" if !defined($address) || !exists $places{$name};
-		$places{$name}->{address} = $address eq "-" ? undef : parseAnyInt($address);
+		my $reg = $module->{regs}->{$name};
+		my @elements = $reg && $reg->{step} ? map { $places{$name.$_} } 0 .. ($reg->{end} - $reg->{start}) / $reg->{step} : $places{$name};
+		die "Invalid .register in $self->{name}.cfg: @$register" if !defined($address) || !$elements[0];
+		for my $index (0 .. $#elements) {
+			$elements[$index]->{address} = $address eq "-" ? undef : parseAnyInt($address) + $index * $module->{access} / 8;
+		}
 	}
 	my @present = grep { defined($_->{address}) } values %places;
 	return [sort { $a->{address} <=> $b->{address} || $a->{name} cmp $b->{name} } @present];
@@ -363,7 +368,7 @@ sub loadCPU {
 			$self->{irq_controllers}->{$1} = parseAnyInt($2);
 		} elsif ($line =~ /^\.multi\s+(\S+)$/) {
 			$self->{multi_blocks}->{$1} = 1;
-		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel|register|constant|xbus_window)\s+(.+)$/) {
+		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel|register|constant|xbus_window|qemu)\s+(.+)$/) {
 			push @{$self->{soc_wiring}->{$1}}, [split(/\s+/, $2)];
 		} elsif ($line =~ /^\.irq_count/) {
 			my ($key, $count) = split("\t", $line);
@@ -544,7 +549,7 @@ sub findModuleDef {
 	return $def->{id} eq $module->{block} if $def->{type} eq 'IP';
 	return 0 if $def->{type} ne $module->{type};
 	
-	if ($def->{type} eq 'IFX') {
+	if ($def->{type} =~ /^IFX(16)?$/) {
 		return 1 if grep { $def->{id} == $_ } @{$module->{ids}};
 		return 0;
 	} elsif ($def->{type} eq 'AMBA') {
@@ -672,6 +677,12 @@ sub loadModules {
 
 	for my $register (@{$self->{soc_wiring}->{register} // []}) {
 		die "$self->{name}: .register names an unknown module: @$register" if !exists $self->{modules}->{$register->[0]};
+	}
+
+	for my $qemu (@{$self->{soc_wiring}->{qemu} // []}) {
+		my ($name, $model) = @$qemu;
+		die "$self->{name}: invalid .qemu: @$qemu" if !defined($model) || !exists $self->{modules}->{$name};
+		$self->{modules}->{$name}->{qemu} = $model eq "-" ? undef : $model;
 	}
 
 	die "$self->{name}: .width is required" if !$self->{soc}->{width};

@@ -70,7 +70,7 @@ for my $cpu (@cpus) {
 		$str .= "\n";
 
 		$str .= "// Common regs for all modules\n";
-		$str .= getCommonRegsHeader($cpu_meta, $cpu_meta->{common});
+		$str .= getCommonRegsHeader($cpu_meta, getUsedCommonRegs($cpu_meta));
 		$str .= "\n";
 	}
 	
@@ -233,6 +233,12 @@ sub genPeripheralHeader {
 	my $str = printTable(\@header);
 	$str =~ s/\s+\z/\n/;
 	return $str;
+}
+
+sub getUsedCommonRegs {
+	my ($cpu_meta) = @_;
+	my %used = map { $_->{common} => 1 } grep { $_->{common} } map { values %{$_->{regs}} } values %{$cpu_meta->{modules}};
+	return { map { $_ => $cpu_meta->{common}->{$_} } keys %used };
 }
 
 sub getCommonRegsHeader {
@@ -443,8 +449,9 @@ sub getIndexedRegisterMacro {
 	my ($module, $prefix, $reg, @elements) = @_;
 	my $first = $elements[0];
 	return if @elements != ($reg->{end} - $reg->{start}) / $reg->{step} + 1;
-	return if grep { $_->{address} - $_->{offset} != $first->{address} - $first->{offset} } @elements;
-	return ["#define", $prefix.$reg->{name}."(n)", sprintf("MMIO%d(0x%04X + ((n) * 0x%X))", $module->{access}, $first->{address}, $reg->{step})];
+	my $step = $elements[1]->{address} - $first->{address};
+	return if grep { $elements[$_]->{address} != $first->{address} + $_ * $step } 0 .. $#elements;
+	return ["#define", $prefix.$reg->{name}."(n)", sprintf("MMIO%d(0x%04X + ((n) * 0x%X))", $module->{access}, $first->{address}, $step)];
 }
 
 sub getPlacedRegionMacros {
