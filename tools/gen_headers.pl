@@ -18,6 +18,7 @@ my %FAMILIES = (
 	pmb887x	=> { header => "pmb887x.h", irq_prefix => "VIC_", ifx => 1, gpio => 1, placed => 0 },
 	omap	=> { header => "omap.h", irq_prefix => "", ifx => 0, gpio => 0, placed => 0 },
 	c166	=> { header => "egold.h", irq_prefix => "", ifx => 0, gpio => 1, placed => 1 },
+	msm		=> { header => "msm.h", irq_prefix => "", ifx => 0, gpio => 0, placed => 0 },
 );
 
 die "Usage: $0 FAMILY OUT_DIR\n" if @ARGV != 2;

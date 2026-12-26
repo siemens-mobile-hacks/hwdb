@@ -7,7 +7,7 @@ Hardware descriptions of Siemens-era phones and their chips, and the generators 
 | Path | Contents |
 |---|---|
 | `soc/<family>/<chip>.cfg` | SoC: module instances, interrupts, DMA, GPIO functions, monitor signals, QEMU wiring |
-| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx` (also the modules that the C166 chips share with the PMB887x), `ifx16` (modules that only the C166 chips have), `amba`, `ti` |
+| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx` (also the modules that the C166 chips share with the PMB887x), `ifx16` (modules that only the C166 chips have), `amba`, `ti`, `qcom` |
 | `ip/ifx-dsp/` | Registers of the Infineon DSP peripherals |
 | `ip/ati-xtensa/` | Registers of the ATI Imageon media DSP blocks (per-core control, mailbox, memory bridge, semaphores, debug) |
 | `dsp/<family>/<hardware version>.cfg` | DSP memory map and peripheral placement |
@@ -63,14 +63,14 @@ The generator embeds the image into the QEMU tables of the C166 chips.
 
 | Command | Output |
 |---|---|
-| `tools/bsp.sh` | `bsp/lib/gen`, `omap-bsp/include/gen` and `egold-bsp/lib/gen` of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu) |
+| `tools/bsp.sh` | `bsp/lib/gen`, `omap-bsp/include/gen`, `egold-bsp/lib/gen` and `msm-bsp/include/gen` of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu) |
 | `tools/qemu.sh` | Register headers, decoders, SoC and flash tables in `qemu` of pmb887x-emu |
-| `tools/gen_headers.pl <family> <dir>` | Headers of one SoC family, for example `omap` in [omap310-dev](https://github.com/siemens-mobile-hacks/omap310-dev) or `c166` in [egold-dev](https://github.com/siemens-mobile-hacks/egold-dev) |
+| `tools/gen_headers.pl <family> <dir>` | Headers of one SoC family, for example `omap` in [omap310-dev](https://github.com/siemens-mobile-hacks/omap310-dev), `c166` in [egold-dev](https://github.com/siemens-mobile-hacks/egold-dev) or `msm` in [msm-dev](https://github.com/siemens-mobile-hacks/msm-dev) |
 
-`bsp.sh` and `qemu.sh` expect `hwdb`, `bsp`, `omap-bsp`, `egold-bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
+`bsp.sh` and `qemu.sh` expect `hwdb`, `bsp`, `omap-bsp`, `egold-bsp`, `msm-bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
 
 `tools/gen_soc_qemu.pl QEMU_ROOT` writes the QEMU tables with one generator per `soc/<family>` (`tools/lib/Sie/QemuSoc/Pmb887x.pm`, `Omap.pm`, `C166.pm`) and per `dsp/<family>` (`tools/lib/Sie/QemuDsp/IfxTeak.pm`), on the shared helpers in `tools/lib/Sie/QemuSoc.pm`.
-A family gets QEMU tables once its generator is listed in `%SOC_GENERATORS` or `%DSP_GENERATORS` of `gen_soc_qemu.pl`; `dsp/ati-xtensa` has none yet.
+A family gets QEMU tables once its generator is listed in `%SOC_GENERATORS` or `%DSP_GENERATORS` of `gen_soc_qemu.pl`; `soc/msm` and `dsp/ati-xtensa` have none yet.
 
 CI publishes Ghidra and IDA symbols for every SoC and every board, and the JSON catalogs, at <https://siepatch.dev/hwdb/>.
 SoC symbols name the GPIO pins after the SoC; board symbols add the board aliases.
