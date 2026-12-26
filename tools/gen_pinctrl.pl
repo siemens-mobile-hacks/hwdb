@@ -13,6 +13,7 @@ my $str = "";
 
 for my $cpu (@{Sie::CpuMetadata::getCpus()}) {
 	my $cpu_meta = Sie::CpuMetadata->new($cpu);
+	next if $cpu_meta->{family} ne "pmb887x";
 	$str .= genPinctrl($cpu_meta);
 }
 

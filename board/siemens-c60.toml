@@ -1,0 +1,10 @@
+[board]
+vendor = "Siemens"
+model = "C60"
+platform = "siemens"
+
+[soc]
+type = "pmb7850"
+
+[gpio.aliases]
+P4_1 = "PM_WADOG"

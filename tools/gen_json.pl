@@ -148,9 +148,10 @@ if ($raw) {
 				name		=> ($gpio->{alias} ? $gpio->{name}."_".$gpio->{alias} : $gpio->{name}),
 				orig_name	=> $gpio->{name},
 				alias		=> $gpio->{alias},
-				id			=> int($gpio->{id}),
-				addr		=> $gpio_module->{base} + $gpio_module->{regs}->{PIN}->{start} + $gpio_module->{regs}->{PIN}->{step} * $gpio->{id}
+				id			=> int($gpio->{id})
 			};
+			$gpios[-1]->{addr} = $gpio_module->{base} + $gpio_module->{regs}->{PIN}->{start} + $gpio_module->{regs}->{PIN}->{step} * $gpio->{id}
+				if $gpio_module;
 		}
 		
 		$json->{boards}->{$board} = {

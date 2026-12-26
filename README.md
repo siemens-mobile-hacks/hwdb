@@ -51,11 +51,11 @@ An element of an indexed register is named with its index: `CC0_7`.
 
 | Command | Output |
 |---|---|
-| `tools/bsp.sh` | `bsp/lib/gen` and `omap-bsp/include/gen` of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu) |
+| `tools/bsp.sh` | `bsp/lib/gen`, `omap-bsp/include/gen` and `egold-bsp/lib/gen` of [pmb887x-emu](https://github.com/siemens-mobile-hacks/pmb887x-emu) |
 | `tools/qemu.sh` | Register headers, decoders, SoC and flash tables in `qemu` of pmb887x-emu |
-| `tools/gen_headers.pl <family> <dir>` | Headers of one SoC family, for example `omap` in [omap310-dev](https://github.com/siemens-mobile-hacks/omap310-dev) |
+| `tools/gen_headers.pl <family> <dir>` | Headers of one SoC family, for example `omap` in [omap310-dev](https://github.com/siemens-mobile-hacks/omap310-dev) or `c166` in [egold-dev](https://github.com/siemens-mobile-hacks/egold-dev) |
 
-`bsp.sh` and `qemu.sh` expect `hwdb`, `bsp`, `omap-bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
+`bsp.sh` and `qemu.sh` expect `hwdb`, `bsp`, `omap-bsp`, `egold-bsp` and `qemu` side by side, as the submodules of pmb887x-emu are.
 
 `tools/gen_soc_qemu.pl QEMU_ROOT` writes the QEMU tables with one generator per `soc/<family>` (`tools/lib/Sie/QemuSoc/Pmb887x.pm`, `Omap.pm`, `C166.pm`) and per `dsp/<family>` (`tools/lib/Sie/QemuDsp/IfxTeak.pm`), on the shared helpers in `tools/lib/Sie/QemuSoc.pm`.
 A family gets QEMU tables once its generator is listed in `%SOC_GENERATORS` or `%DSP_GENERATORS` of `gen_soc_qemu.pl`; `dsp/ati-xtensa` has none yet.

@@ -5,17 +5,19 @@ use File::Basename;
 use File::Path qw(make_path);
 use lib dirname(__FILE__).'/lib';
 use Data::Dumper;
-use List::Util qw(min max);
+use List::Util qw(min max uniq);
 use B;
 use Sie::CpuMetadata;
 use Sie::BoardMetadata;
 use Sie::Utils;
 
-# Header conventions of each SoC family: the BSP umbrella header, the IRQ macro prefix and the Infineon-only
-# sections (GPIO numbers, DMA request selectors, the common module registers and external chips).
+# Header conventions of each SoC family: the BSP umbrella header, the IRQ macro prefix, whether it has GPIO numbers,
+# whether the SoC places the registers one by one, and the Infineon-only sections (DMA request selectors, the common
+# module registers and external chips).
 my %FAMILIES = (
-	pmb887x	=> { header => "pmb887x.h", irq_prefix => "VIC_", ifx => 1 },
-	omap	=> { header => "omap.h", irq_prefix => "", ifx => 0 },
+	pmb887x	=> { header => "pmb887x.h", irq_prefix => "VIC_", ifx => 1, gpio => 1, placed => 0 },
+	omap	=> { header => "omap.h", irq_prefix => "", ifx => 0, gpio => 0, placed => 0 },
+	c166	=> { header => "egold.h", irq_prefix => "", ifx => 0, gpio => 1, placed => 1 },
 );
 
 die "Usage: $0 FAMILY OUT_DIR\n" if @ARGV != 2;
@@ -52,7 +54,7 @@ for my $cpu (@cpus) {
 	}
 	$irqs->{VIC_IRQ_COUNT} = $cpu_meta->{irq_count} if $family->{ifx};
 	
-	if ($family->{ifx}) {
+	if ($family->{gpio}) {
 		$str .= "// GPIO numbers\n";
 		$str .= getGpioHeader($cpu_meta->gpios(), 1);
 		$str .= "\n";
@@ -74,7 +76,7 @@ for my $cpu (@cpus) {
 	
 	for my $id (@{$cpu_meta->getModuleNames()}) {
 		my $module = $cpu_meta->{modules}->{$id};
-		$str .= genModuleHeader($cpu_meta, $module);
+		$str .= $family->{placed} ? genPlacedModuleHeader($cpu_meta, $module) : genModuleHeader($cpu_meta, $module);
 	}
 	$str =~ s/\s+\z/\n/;
 
@@ -121,7 +123,7 @@ for my $board (@{Sie::BoardMetadata::getBoards()}) {
 	$str .= getBoardConfigHeader($board_meta->{config});
 	$str .= "\n";
 	
-	if ($family->{ifx}) {
+	if ($family->{gpio}) {
 		$str .= "// GPIO numbers\n";
 		$str .= getGpioHeader($board_meta->gpios(), 0);
 		$str .= "\n";
@@ -379,6 +381,84 @@ sub dmaHasRequestSelector {
 	return 0;
 }
 
+sub getFieldMacros {
+	my ($reg, $prefix, $field_name) = @_;
+	my $field = $reg->{fields}->{$field_name};
+	my @macros;
+
+	my $field_name_prepared = $reg->{field_format};
+	$field_name_prepared =~ s/{reg}/$reg->{name}/g;
+	$field_name_prepared =~ s/{field}/$field_name/g;
+
+	my $descr = $field->{descr} ? " // ".$field->{descr} : "";
+	if ($field->{size} > 1) {
+		push @macros, ["#define", $prefix.$field_name_prepared, "GENMASK(".($field->{start} + $field->{size} - 1).", ".$field->{start}.")", $descr];
+		push @macros, ["#define", $prefix.$field_name_prepared."_SHIFT", $field->{start}];
+	} else {
+		push @macros, ["#define", $prefix.$field_name_prepared, "BIT(".$field->{start}.")", $descr];
+	}
+
+	for my $value_name (getSortedKeys($field->{values})) {
+		my $value_name_prepared = $reg->{enum_format};
+		$value_name_prepared =~ s/{reg}/$reg->{name}/g;
+		$value_name_prepared =~ s/{field}/$field_name/g;
+		$value_name_prepared =~ s/{value}/$value_name/g;
+
+		push @macros, ["#define", $prefix.$value_name_prepared, sprintf("0x%X", $field->{values}->{$value_name} << $field->{start})];
+	}
+	return @macros;
+}
+
+# A module whose registers the SoC places one by one: only the present registers, with absolute addresses.
+sub genPlacedModuleHeader {
+	my ($cpu_meta, $module) = @_;
+	my @places = @{$cpu_meta->getPlacement($module)};
+	return "" if !@places;
+
+	my @header;
+	my $prefix = $module->{name}."_";
+	for my $place (grep { $_->{region} } @places) {
+		push @header, getPlacedRegionMacros($prefix.$place->{name}, $place), [];
+	}
+
+	my @regs = uniq(map { $_->{reg}->{name} } grep { $_->{reg} } @places);
+	for my $reg_name (@regs) {
+		my $reg = $module->{regs}->{$reg_name};
+		my @elements = grep { $_->{reg} && $_->{reg}->{name} eq $reg_name } @places;
+
+		push @header, "/* ".$reg->{descr}." */" if $reg->{descr};
+		push @header, getIndexedRegisterMacro($module, $prefix, $reg, @elements) if $reg->{start} != $reg->{end};
+		push @header, ["#define", $prefix.$_->{name}, sprintf("MMIO%d(0x%04X)", $module->{access}, $_->{address})] for @elements;
+		push @header, getFieldMacros($reg, $prefix, $_) for getSortedKeys($reg->{fields}, 'start');
+		push @header, [];
+	}
+
+	my $descr = "// $module->{name}\n";
+	$descr .= "// $module->{descr}\n" if $module->{descr};
+	return $descr.printTable(\@header)."\n";
+}
+
+# The macro with an index exists when the SoC has every element and they are evenly spaced.
+sub getIndexedRegisterMacro {
+	my ($module, $prefix, $reg, @elements) = @_;
+	my $first = $elements[0];
+	return if @elements != ($reg->{end} - $reg->{start}) / $reg->{step} + 1;
+	return if grep { $_->{address} - $_->{offset} != $first->{address} - $first->{offset} } @elements;
+	return ["#define", $prefix.$reg->{name}."(n)", sprintf("MMIO%d(0x%04X + ((n) * 0x%X))", $module->{access}, $first->{address}, $reg->{step})];
+}
+
+sub getPlacedRegionMacros {
+	my ($name, $place) = @_;
+	my $element_size = $place->{region}->{element_size};
+	my @macros = (
+		["#define", $name."_BASE", sprintf("0x%04X", $place->{address})],
+		["#define", $name."_SIZE", sprintf("0x%X", $place->{region}->{size})],
+	);
+	push @macros, ["#define", $name."(n)", sprintf("MMIO%d(%s_BASE + ((n) * 0x%X))", $element_size * 8, $name, $element_size)]
+		if $element_size;
+	return @macros;
+}
+
 sub genModuleHeader {
 	my ($cpu_meta, $module) = @_;
 	
@@ -471,35 +551,7 @@ sub genModuleHeader {
 				next;
 			}
 
-			my $field = $reg->{fields}->{$field_name};
-
-			my $field_name_prepared = $reg->{field_format};
-			$field_name_prepared =~ s/{reg}/$reg_name/g;
-			$field_name_prepared =~ s/{field}/$field_name/g;
-
-			my $descr = "";
-
-			if ($field->{descr}) {
-				$descr = " // ".$field->{descr};
-			}
-
-			if ($field->{size} > 1) {
-				push @header, ["#define", $prefix.$field_name_prepared, "GENMASK(".($field->{start} + $field->{size} - 1).", ".$field->{start}.")", $descr];
-				push @header, ["#define", $prefix.$field_name_prepared."_SHIFT", $field->{start}];
-			} else {
-				push @header, ["#define", $prefix.$field_name_prepared, "BIT(".$field->{start}.")", $descr];
-			}
-
-			for my $val_name (getSortedKeys($field->{values})) {
-				my $val = $field->{values}->{$val_name};
-
-				my $val_name_prepared = $reg->{enum_format};
-				$val_name_prepared =~ s/{reg}/$reg_name/g;
-				$val_name_prepared =~ s/{field}/$field_name/g;
-				$val_name_prepared =~ s/{value}/$val_name/g;
-
-				push @header, ["#define", $prefix.$val_name_prepared, sprintf("0x%X", $val << $field->{start})];
-			}
+			push @header, getFieldMacros($reg, $prefix, $field_name);
 		}
 		push @header, [];
 	}
