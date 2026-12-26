@@ -356,14 +356,14 @@ sub loadCPU {
 			my ($key, $version) = split("\t", $line);
 			die "Invalid DSP hardware version: $line" if !defined($version);
 			$self->{dsp_hardware_version} = parseAnyInt($version);
-		} elsif ($line =~ /^\.(width|icache|chip_id|default_rev|default_uid|sram|sram_mirrors|brom)\s+(.+)$/) {
+		} elsif ($line =~ /^\.(width|cpu|icache|chip_id|default_rev|default_uid|sram|sram_mirrors|brom)\s+(.+)$/) {
 			die "Duplicate .$1: $line" if exists $self->{soc}->{$1};
 			$self->{soc}->{$1} = [split(/\s+/, $2)];
 		} elsif ($line =~ /^\.irq_controller\s+(\w+)\s+(\S+)$/) {
 			$self->{irq_controllers}->{$1} = parseAnyInt($2);
 		} elsif ($line =~ /^\.multi\s+(\S+)$/) {
 			$self->{multi_blocks}->{$1} = 1;
-		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel|register)\s+(.+)$/) {
+		} elsif ($line =~ /^\.(connect|clock|link|mmio|kernel|register|constant|xbus_window)\s+(.+)$/) {
 			push @{$self->{soc_wiring}->{$1}}, [split(/\s+/, $2)];
 		} elsif ($line =~ /^\.irq_count/) {
 			my ($key, $count) = split("\t", $line);

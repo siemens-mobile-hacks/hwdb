@@ -29,12 +29,15 @@ Each module instance is a row `name addr type id clock bus irqs`.
 | `bus` | Bus whose timing applies to the module in QEMU, `-` for none |
 | `irqs` | Interrupt lines in the order of the module's `.irq` declarations: a number, or `<controller>:<line>` |
 
-## Width and interrupt directives
+## Width, core and interrupt directives
 
 | Directive | File | Meaning |
 |---|---|---|
 | `.width 8\|16\|32` | SoC | Bus width of the SoC, the default for `.width` and `.access` of its modules |
+| `.cpu <model>` | SoC | Core model of QEMU for the C166 chips |
 | `.irq_controller <name> <first>` | SoC | Interrupt controller whose line `n` has the number `first + n` |
+| `.constant <module> <register> <value>` | SoC | Register with a fixed value, for the C166 chips |
+| `.xbus_window <window> <address> <size>` | SoC | Data addresses of the modules behind an X-Bus window |
 | `.multi <vendor>/<MODULE>` | SoC | Register macros that take the base, for a module with one instance. Modules with several instances always get them. |
 | `.width 8\|16\|32` | module | Register width. For `IFX` modules it must match the ID: class `0xC0` is 32-bit, the others 16-bit. |
 | `.access 8\|16\|32` | module | Access width of the generated macros, needed where the SoC width does not fit, as for registers packed by 2 bytes |
@@ -46,6 +49,11 @@ Such a module uses data addresses as offsets and gets the base `0x0000`, or `-` 
 
 `.register <module> <register> <address>` in the SoC file moves one register to another address; the address `-` removes it.
 An element of an indexed register is named with its index: `CC0_7`.
+
+## Boot ROM
+
+`.brom <address> [<image>]` in the SoC file gives the address of the boot ROM after a reset and the path of its dump, relative to the root of `hwdb`.
+The generator embeds the image into the QEMU tables of the C166 chips.
 
 ## Generators
 

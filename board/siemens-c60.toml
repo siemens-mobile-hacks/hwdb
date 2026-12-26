@@ -6,5 +6,29 @@ platform = "siemens"
 [soc]
 type = "pmb7850"
 
+# Diagram set C60, sheet 5: D202 is a 1024K x 16 PSRAM on CS_SRAM. Its A0 is the address line A1; A0 and BHE select the bytes.
+[peripheral.PSRAM]
+type = "psram"
+pins = {
+	CE = "CS_SRAM",
+	OE = "RD",
+	WE = "WR",
+	LB = "A0",
+	UB = "BHE",
+	"A[0..19]" = "A[1..20]",
+	"DQ[0..15]" = "D[0..15]",
+}
+props = { size = 0x200000 }
+
+# Diagram set C60, sheet 6: D361 is the power supply ASIC D0950.
+[peripheral.PMIC]
+type = "d0950"
+pins = { WDOG = "WA_DOG", RESET2_N = "RESET_2V9" }
+
 [gpio.aliases]
-P4_1 = "PM_WADOG"
+CS0 = "CS_FLASH_1"
+CS1 = "CS_SRAM"
+RESET_IN = "RESET_2V9"
+P4_1 = "WA_DOG"
+P7_3 = "RX"
+P7_4 = "TX"
