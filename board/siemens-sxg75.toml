@@ -8,7 +8,6 @@ model = "SXG75"
 type = "msm6250"
 
 # Not described yet, there are no models for them:
-# - D1001, HY18L512320BF: 64 MiB of 32-bit SDRAM on XMEM1_CS_N2 (sheet 10)
 # - N1300, PM6650: power management on PM_SBDT, PM_SBCK and PM_SBST (sheet 13)
 # - display on LCD2_CS_N, A2_20 selects command or data (sheet 22)
 # - keypad matrix KYPD_x and KEYSENSE_Nx (sheet 20)
@@ -27,6 +26,29 @@ pins = {
 	"IO[0..7]" = "D2_[0..7]",
 }
 props = { model = "TH58DYG0AA2XGP5" }
+
+# Sheet 10: D1001 HY18L512320BF, 64 MiB.
+[peripheral.SDRAM]
+type = "sdram"
+pins = {
+	CLK = "ROM1_CLK",
+	CKE = "CRE",
+	CE = "XMEM1_CS_N2",
+	RAS = "ROM1_ADV_N",
+	CAS = "ROM1_WAIT_N",
+	WE = "WE1_N",
+	A0 = "SDRAM_A0",
+	"A[1..12]" = "A1_[1..12]",
+	"BA[0..1]" = "A1_[13..14]",
+	DQM0 = "LB1_N",
+	DQM1 = "UB1_N",
+	DQM2 = "SDRAM_DQM2",
+	DQM3 = "SDRAM_DQM3",
+	"DQ[0..15]" = "D1_[0..15]",
+	"DQ[16..23]" = "EBI1_D[16..23]",
+	"DQ[24..31]" = "A1_[15..22]",
+}
+props = { bus-width = 32, rows = 13, columns = 9 }
 
 # Sheet 9.
 [gpio.aliases]

@@ -28,6 +28,7 @@ sub genChip {
 		push @modules, [
 			cString($name).",",
 			cString($module->{qemu}).",",
+			sprintf("0x%08X,", $module->{type} eq 'IP' ? 0 : $module->{id}),
 			sprintf("0x%08X,", $module->{base}),
 			@irqs ? "${var}_irqs," : "NULL,",
 			@irqs ? "ARRAY_SIZE(${var}_irqs)" : "0",
@@ -49,6 +50,21 @@ sub genChip {
 	$str .= printTable(\@dedicated_pins, "\t{ ", " },");
 	$str .= "};\n\n";
 
+	my @windows;
+	for my $window (@{$cpu_meta->{soc_wiring}->{window}}) {
+		my ($base, $size, $region) = @$window;
+		die "Invalid .window in $cpu.cfg: @$window" if @$window != 3 || $region !~ /^(\w+):(\d+)$/;
+		push @windows, [
+			sprintf("0x%08X,", parseAnyInt($base)),
+			sprintf("0x%08X,", parseAnyInt($size)),
+			cString($1).",",
+			$2,
+		];
+	}
+	$str .= "static const Msm6250ChipWindow ${cpu}_windows[] = {\n";
+	$str .= printTable(\@windows, "\t{ ", " },");
+	$str .= "};\n\n";
+
 	my @values = map { parseAnyInt($_) } @{socValue($cpu_meta, "sram")};
 	die "Invalid .sram in $cpu.cfg" if @values % 2;
 	my @sram;
@@ -60,7 +76,7 @@ sub genChip {
 	$str .= "};\n\n";
 
 	$str .= "const Msm6250Chip ${cpu}_chip = {\n";
-	for my $table (qw(modules dedicated_pins sram)) {
+	for my $table (qw(modules dedicated_pins windows sram)) {
 		$str .= "\t.$table = ${cpu}_$table,\n";
 		$str .= "\t.${table}_count = ARRAY_SIZE(${cpu}_$table),\n";
 	}
