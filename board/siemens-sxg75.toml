@@ -7,8 +7,8 @@ model = "SXG75"
 [soc]
 type = "msm6250"
 
-# Not described yet, there are no models for them:
-# - N1300, PM6650: power management on PM_SBDT, PM_SBCK and PM_SBST (sheet 13)
+# Not in this file yet, there are no models for them:
+# - N1300, PM6650: power management on PM_SBDT, PM_SBCK and PM_SBST (sheet 13), registers in chip/pmic/PM6650.cfg
 # - display on LCD2_CS_N, A2_20 selects command or data (sheet 22)
 # - keypad matrix KYPD_x and KEYSENSE_Nx (sheet 20)
 
