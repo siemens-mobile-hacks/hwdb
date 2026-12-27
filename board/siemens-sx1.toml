@@ -61,6 +61,31 @@ pins = {
 	"D[0..15]" = "A_LCD_PIXEL_[0..15]",
 }
 
+# MAIN diagram sheet 3: the camera module sits in X2201; the LDO N3225 (LP1986) supplies it while A_CAMERA_ON
+# (UWIRE.CS3) is high, R1000-R1003 (0 Ohm) join its I2C to the OMAP bus, R3014 (100 Ohm) passes CAM.EXCLK. The SX1
+# Symbian driver also knows Panasonic and Fujitsu modules; the board carries the Toshiba one.
+[peripheral.CAMERA_MODULE]
+type = "tcm8210md"
+pins = {
+	SCL = "A_I2C_CLK",
+	SDA = "A_I2C_DATA",
+	EXTCLK = "A_CAMERA_EXCLK",
+	DCLK = "A_CAMERA_DATA_CLK",
+	HD = "A_CAMERA_HSYNC",
+	VD = "A_CAMERA_VSYNC",
+	DOUT0 = "A_CAMERA_DATA0",
+	DOUT1 = "A_CAMERA_DATA1",
+	DOUT2 = "A_CAMERA_DATA2",
+	DOUT3 = "A_CAMERA_DATA3",
+	DOUT4 = "A_CAMERA_DATA4",
+	DOUT5 = "A_CAMERA_DATA5",
+	DOUT6 = "A_CAMERA_DATA6",
+	DOUT7 = "A_CAMERA_DATA7",
+	RESET = "A_CAMERA_RESET",
+	DVDD = "A_CAMERA_ON",
+}
+props = { addr = 0x3C }
+
 # MMI diagram sheet 2: the power supply ASIC Sofia (D2002) sits on the OMAP I2C bus with its TWI port; R2006 and
 # R2007 pull TWI_CLK and TWI_DATA up to SOF_VDD_IO with 6.8 kOhm, and its INT output reaches MPUIO1 as A_I2C_INT.
 [peripheral.SOFIA]
