@@ -84,6 +84,11 @@ sub genChip {
 		$chip .= "\t.brom = ${cpu}_brom,\n";
 		$chip .= "\t.brom_size = sizeof(${cpu}_brom),\n";
 	}
+	if ($cpu_meta->{soc}->{sram}) {
+		my ($sram_base, $sram_size) = map { parseAnyInt($_) } @{socValue($cpu_meta, "sram", 2)};
+		$chip .= sprintf("\t.sram_base = 0x%06X,\n", $sram_base);
+		$chip .= sprintf("\t.sram_size = 0x%X,\n", $sram_size);
+	}
 	return "$tables$chip};\n\n";
 }
 
