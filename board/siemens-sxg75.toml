@@ -9,10 +9,24 @@ type = "msm6250"
 
 # Not described yet, there are no models for them:
 # - D1001, HY18L512320BF: 64 MiB of 32-bit SDRAM on XMEM1_CS_N2 (sheet 10)
-# - D1000, TH58DYG0AA2XGP5: 128 MiB NAND flash on XMEM2_CS_N0 (sheet 10)
 # - N1300, PM6650: power management on PM_SBDT, PM_SBCK and PM_SBST (sheet 13)
 # - display on LCD2_CS_N, A2_20 selects command or data (sheet 22)
 # - keypad matrix KYPD_x and KEYSENSE_Nx (sheet 20)
+
+# Sheet 10: D1000. The schematic counts the data pins from I_O1.
+[peripheral.FLASH0]
+type = "nand-flash"
+pins = {
+	CE = "XMEM2_CS_N0",
+	RE = "OE2_N",
+	WE = "WE2_N",
+	ALE = "LB2_N",
+	CLE = "UB2_N",
+	WP = "RESOUT_N_EBI1",
+	RB = "NAND_FLASH_READY",
+	"IO[0..7]" = "D2_[0..7]",
+}
+props = { model = "TH58DYG0AA2XGP5" }
 
 # Sheet 9.
 [gpio.aliases]
@@ -115,6 +129,8 @@ BACKLIGHT_EN = 0
 GSM_PA_EN = 0
 # Sheet 10: R1003.
 NAND_FLASH_READY = 1
+# Sheet 17: R1700.
+BOOT_MODE = 1
 # Sheet 20: R2007, R2009, R2011, R2013 and R2015.
 KEYSENSE_N0 = 1
 KEYSENSE_N1 = 1

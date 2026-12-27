@@ -1,0 +1,33 @@
+# The references are to the sheets of the EF81 Diagram Set R1.1.
+[board]
+vendor = "Siemens"
+model = "EF81"
+
+# The diagram set names D800 MSM6250A.
+[soc]
+type = "msm6250"
+
+# Sheet 10: D1001, a package with 1 Gbit of NAND flash and 256 Mbit of SDRAM without a part number.
+# The model is a chip with the same size and page layout.
+[peripheral.FLASH0]
+type = "nand-flash"
+pins = {
+	CE = "XMEM2_CS_N0",
+	RE = "OE2_N",
+	WE = "WE2_N",
+	ALE = "LB2_N",
+	CLE = "UB2_N",
+	WP = "RESOUT_N_EBI1",
+	RB = "NAND_FLASH_READY",
+	"IO[0..7]" = "D2_[0..7]",
+}
+props = { model = "TH58DYG0AA2XGP5" }
+
+[gpio.aliases]
+GPIO33 = "NAND_FLASH_READY"
+
+[gpio.pull-resistors]
+# Sheet 10: R1003.
+NAND_FLASH_READY = 1
+# Sheet 17: R1700.
+BOOT_MODE = 1

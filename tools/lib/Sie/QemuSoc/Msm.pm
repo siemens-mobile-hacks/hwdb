@@ -17,6 +17,37 @@ sub generate {
 sub genChip {
 	my ($cpu_meta) = @_;
 	my $cpu = $cpu_meta->{name};
+	my $str = "";
+
+	my @modules;
+	for my $name (grep { $cpu_meta->{modules}->{$_}->{qemu} } @{$cpu_meta->getModuleNames()}) {
+		my $module = $cpu_meta->{modules}->{$name};
+		my $var = lc("${cpu}_$name");
+		my @irqs = map { $module->{irqs}->{$_} } grep { exists $module->{irqs}->{$_} } @{$module->{irqs_needed}};
+		$str .= "static const int ${var}_irqs[] = { ".join(", ", @irqs)." };\n\n" if @irqs;
+		push @modules, [
+			cString($name).",",
+			cString($module->{qemu}).",",
+			sprintf("0x%08X,", $module->{base}),
+			@irqs ? "${var}_irqs," : "NULL,",
+			@irqs ? "ARRAY_SIZE(${var}_irqs)" : "0",
+		];
+	}
+	$str .= "static const Msm6250ChipModule ${cpu}_modules[] = {\n";
+	$str .= printTable(\@modules, "\t{ ", " },");
+	$str .= "};\n\n";
+
+	my @dedicated_pins;
+	for my $pin_name (sort keys %{$cpu_meta->dedicatedPins()}) {
+		my ($module_name, $line) = split(/:/, $cpu_meta->dedicatedPins()->{$pin_name});
+		my $module = $cpu_meta->{modules}->{$module_name};
+		die "Unknown module $module_name for pin $pin_name" if !$module;
+		die "GPIO line $line not found in $module_name" if !grep { $_ eq $line } @{$module->{gpio_lines}};
+		push @dedicated_pins, [cString($pin_name).",", cString($module_name).",", cString($line)];
+	}
+	$str .= "static const Msm6250ChipDedicatedPin ${cpu}_dedicated_pins[] = {\n";
+	$str .= printTable(\@dedicated_pins, "\t{ ", " },");
+	$str .= "};\n\n";
 
 	my @values = map { parseAnyInt($_) } @{socValue($cpu_meta, "sram")};
 	die "Invalid .sram in $cpu.cfg" if @values % 2;
@@ -24,14 +55,15 @@ sub genChip {
 	while (my ($base, $size) = splice(@values, 0, 2)) {
 		push @sram, [sprintf("0x%08X,", $base), sprintf("0x%X", $size)];
 	}
-
-	my $str = "static const Msm6250ChipSram ${cpu}_sram[] = {\n";
+	$str .= "static const Msm6250ChipSram ${cpu}_sram[] = {\n";
 	$str .= printTable(\@sram, "\t{ ", " },");
 	$str .= "};\n\n";
 
 	$str .= "const Msm6250Chip ${cpu}_chip = {\n";
-	$str .= "\t.sram = ${cpu}_sram,\n";
-	$str .= "\t.sram_count = ARRAY_SIZE(${cpu}_sram),\n";
+	for my $table (qw(modules dedicated_pins sram)) {
+		$str .= "\t.$table = ${cpu}_$table,\n";
+		$str .= "\t.${table}_count = ARRAY_SIZE(${cpu}_$table),\n";
+	}
 	$str .= "};\n\n";
 	return $str;
 }

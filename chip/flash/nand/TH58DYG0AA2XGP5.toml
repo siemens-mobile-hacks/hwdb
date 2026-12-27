@@ -1,0 +1,20 @@
+# Toshiba 1 Gbit, 1.8 V, two dies. Its own datasheet was not found.
+# The ID and the geometry come from the flash table of the Siemens SXG75 firmware, the times from the datasheet of the
+# TC58DVM92A1FTI0, a 512 Mbit chip of the same family.
+family = "small-page"
+id = "9878"
+bus-width = 8
+page-size = 512
+spare-size = 16
+pages-per-block = 32
+blocks = 8192
+address-cycles = 4
+commands = []
+read-us = 25
+program-us = 200
+erase-us = 2000
+
+[reset-us]
+ready = 6
+program = 10
+erase = 500

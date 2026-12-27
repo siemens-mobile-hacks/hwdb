@@ -1,0 +1,18 @@
+# ST 1 Gbit, 1.8 V, datasheet "NAND128-A, NAND256-A, NAND512-A, NAND01G-A".
+family = "small-page"
+id = "2039"
+bus-width = 8
+page-size = 512
+spare-size = 16
+pages-per-block = 32
+blocks = 8192
+address-cycles = 4
+commands = ["copy-back"]
+read-us = 15
+program-us = 200
+erase-us = 2000
+
+[reset-us]
+ready = 5
+program = 10
+erase = 500
