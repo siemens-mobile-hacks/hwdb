@@ -38,6 +38,17 @@ sub genChip {
 	$str .= printTable(\@modules, "\t{ ", " },");
 	$str .= "};\n\n";
 
+	my %pulls = (pullup => "UP", pulldown => "DOWN");
+	my @gpios;
+	for my $name (getSortedKeys($cpu_meta->gpios(), 'id')) {
+		my $gpio = $cpu_meta->gpios()->{$name};
+		die "GPIO IDs of $cpu.cfg are not consecutive at $name" if $gpio->{id} != @gpios;
+		push @gpios, [cString($name).",", "PIN_PAD_PULL_".($gpio->{pull} ? $pulls{$gpio->{pull}} : "NONE")];
+	}
+	$str .= "static const Msm6250ChipGpio ${cpu}_gpios[] = {\n";
+	$str .= printTable(\@gpios, "\t{ ", " },");
+	$str .= "};\n\n";
+
 	my @dedicated_pins;
 	for my $pin_name (sort keys %{$cpu_meta->dedicatedPins()}) {
 		my ($module_name, $line) = split(/:/, $cpu_meta->dedicatedPins()->{$pin_name});
@@ -76,7 +87,7 @@ sub genChip {
 	$str .= "};\n\n";
 
 	$str .= "const Msm6250Chip ${cpu}_chip = {\n";
-	for my $table (qw(modules dedicated_pins windows sram)) {
+	for my $table (qw(modules gpios dedicated_pins windows sram)) {
 		$str .= "\t.$table = ${cpu}_$table,\n";
 		$str .= "\t.${table}_count = ARRAY_SIZE(${cpu}_$table),\n";
 	}

@@ -428,6 +428,7 @@ sub loadCPU {
 				id		=> parseAnyInt($id),
 				name	=> $name,
 				reset	=> undef,
+				pull	=> undef,
 				group	=> undef,
 				alias	=> undef,
 				mode	=> "none",
@@ -440,6 +441,8 @@ sub loadCPU {
 					if ($alt =~ /^RESET=(0x[0-9A-F]+)$/i) {
 						my $reset = $1;
 						$self->{gpios}->{$name}->{reset} = parseAnyInt($reset);
+					} elsif ($alt =~ /^PULL=(pullup|pulldown)$/) {
+						$self->{gpios}->{$name}->{pull} = $1;
 					} elsif ($alt =~ /^ALT(\d+)_(I|O|IO)S=(\w+):(\w+)$/i) {
 						push @{$self->{gpios}->{$name}->{alt}}, {
 							id		=> int($1) + 1,
