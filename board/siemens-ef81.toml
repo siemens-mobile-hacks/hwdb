@@ -7,6 +7,10 @@ model = "EF81"
 [soc]
 type = "msm6250"
 
+[startup.ONLINE]
+duration = 10
+keys = ["END_CALL"]
+
 # Sheet 10: D1001, a package of NAND flash and SDRAM without a part number, labeled 1GB/256MB.
 # FLASH0 is a chip with the same size and page layout.
 [peripheral.FLASH0]
@@ -45,6 +49,78 @@ pins = {
 	"DQ[24..31]" = "A1_[15..22]",
 }
 props = { bus-width = 32, rows = 13, columns = 9 }
+
+[peripheral.BATTERY]
+type = "battery"
+props = { voltage = 3800 }
+
+# Sheet 13: N1300. The PMIC shifts the levels of the card signals.
+[peripheral.PMIC]
+type = "pm6650"
+pins = {
+	SBCK = "PM_SBCK",
+	SBST = "PM_SBST",
+	SBDT = "PM_SBDT",
+	MSM_INT_N = "PM_INT_N",
+	MPP5 = "USIM_RESET",
+	MPP9 = "USIM_CLK",
+	MPP11 = "USIM_DATA",
+	PS_HOLD = "PS_HOLD",
+	VBAT = "BATTERY:VBAT",
+	AMUX_OUT = "HKAIN0",
+	VREG_MSMA = "VDD_A",
+}
+
+# Sheet 13: PHONE_ON.
+[peripheral.POWER_KEY]
+type = "key-switch"
+key = "END_CALL"
+props = { level = false }
+pins = { OUT = "PMIC:KPDPWR_N" }
+
+# Sheet 7: the board version B2 on HKAIN4 and HKAIN5. HDET1 on HKAIN2 is not connected here.
+[peripheral.BOARD_ID_0]
+type = "resistor"
+props = { value = 100000 }
+pins = { A = "HKAIN4" }
+
+[peripheral.BOARD_ID_1]
+type = "voltage-divider"
+props = { top = 100000, bottom = 51000 }
+pins = { IN = "VDD_A", OUT = "HKAIN5" }
+
+# Sheet 7: PA_THERM. The 22 kOhm thermistor has no known beta.
+[peripheral.PA_TEMP_PULL_UP]
+type = "resistor"
+props = { value = 47000 }
+pins = { A = "VDD_A", B = "HKAIN3" }
+
+[peripheral.PA_TEMP]
+type = "thermistor"
+props = { r25 = 22000, temperature = 25 }
+pins = { A = "HKAIN3" }
+
+# Sheet 22: UIM_P_RESET, UIM_P_CLK and UIM_P_DATA.
+[peripheral.SIM_SLOT]
+type = "iso7816-slot"
+pins = { RST = "PMIC:MPP6", CLK = "PMIC:MPP10", IO = "PMIC:MPP12" }
+
+# Sheet 13: D1301.
+[peripheral.LCD_RESET_GATE]
+type = "and-gate"
+pins = { A = "RESOUT_N_EBI1", B = "PMIC:MPP2", Y = "LCD:RESET" }
+
+# Sheet 22: X2200. The firmware drives the register set of this controller.
+[peripheral.LCD]
+type = "jbt6k71"
+props = { flip-horizontal = true }
+pins = {
+	CS_N = "LCD2_CS_N",
+	RS = "A2_20",
+	RD_N = "OE2_N",
+	WR_N = "WE2_N",
+	"DB[10..17]" = "D2_[0..7]",
+}
 
 # Sheet 9.
 [gpio.aliases]
@@ -142,6 +218,8 @@ BACKLIGHT_EN = 0
 GSM_PA_EN = 0
 # Sheet 10: R1003.
 NAND_FLASH_READY = 1
+# Sheet 13: R1306.
+PS_HOLD = 0
 # Sheet 17: R1700.
 BOOT_MODE = 1
 # Sheet 19: R2420.

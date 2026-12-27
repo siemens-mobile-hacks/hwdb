@@ -20,7 +20,7 @@ sub genChip {
 	my $str = "";
 
 	my @modules;
-	for my $name (grep { $cpu_meta->{modules}->{$_}->{qemu} } @{$cpu_meta->getModuleNames()}) {
+	for my $name (grep { $cpu_meta->{modules}->{$_}->{qemu} && defined($cpu_meta->{modules}->{$_}->{base}) } @{$cpu_meta->getModuleNames()}) {
 		my $module = $cpu_meta->{modules}->{$name};
 		my $var = lc("${cpu}_$name");
 		my @irqs = map { $module->{irqs}->{$_} } grep { exists $module->{irqs}->{$_} } @{$module->{irqs_needed}};
@@ -38,6 +38,22 @@ sub genChip {
 	$str .= printTable(\@modules, "\t{ ", " },");
 	$str .= "};\n\n";
 
+	my %directions = (I => "PIN_PAD_INPUT", O => "PIN_PAD_OUTPUT", IO => "PIN_PAD_INPUT | PIN_PAD_OUTPUT");
+	my @pin_functions;
+	for my $name (getSortedKeys($cpu_meta->gpios(), 'id')) {
+		my $gpio = $cpu_meta->gpios()->{$name};
+		for my $alt (grep { $_->{id} == 1 } @{$gpio->{alt}}) {
+			my ($module_name, $line) = split(/:/, $alt->{name});
+			my $module = $cpu_meta->{modules}->{$module_name};
+			next if !$module || !$module->{qemu} || $module_name =~ /^GPIO/;
+			die "GPIO line $line not found in $module_name" if !grep { $_ eq $line } @{$module->{gpio_lines}};
+			push @pin_functions, ["$gpio->{id},", cString($module_name).",", cString($line).",", $directions{$alt->{flags}}];
+		}
+	}
+	$str .= "static const Msm6250ChipPinFunction ${cpu}_pin_functions[] = {\n";
+	$str .= printTable(\@pin_functions, "\t{ ", " },");
+	$str .= "};\n\n";
+
 	my %pulls = (pullup => "UP", pulldown => "DOWN");
 	my @gpios;
 	for my $name (getSortedKeys($cpu_meta->gpios(), 'id')) {
@@ -51,11 +67,13 @@ sub genChip {
 
 	my @dedicated_pins;
 	for my $pin_name (sort keys %{$cpu_meta->dedicatedPins()}) {
-		my ($module_name, $line) = split(/:/, $cpu_meta->dedicatedPins()->{$pin_name});
-		my $module = $cpu_meta->{modules}->{$module_name};
-		die "Unknown module $module_name for pin $pin_name" if !$module;
-		die "GPIO line $line not found in $module_name" if !grep { $_ eq $line } @{$module->{gpio_lines}};
-		push @dedicated_pins, [cString($pin_name).",", cString($module_name).",", cString($line)];
+		for my $function (split(/,/, $cpu_meta->dedicatedPins()->{$pin_name})) {
+			my ($module_name, $line) = split(/:/, $function);
+			my $module = $cpu_meta->{modules}->{$module_name};
+			die "Unknown module $module_name for pin $pin_name" if !$module;
+			die "GPIO line $line not found in $module_name" if !grep { $_ eq $line } @{$module->{gpio_lines}};
+			push @dedicated_pins, [cString($pin_name).",", cString($module_name).",", cString($line)];
+		}
 	}
 	$str .= "static const Msm6250ChipDedicatedPin ${cpu}_dedicated_pins[] = {\n";
 	$str .= printTable(\@dedicated_pins, "\t{ ", " },");
@@ -87,7 +105,7 @@ sub genChip {
 	$str .= "};\n\n";
 
 	$str .= "const Msm6250Chip ${cpu}_chip = {\n";
-	for my $table (qw(modules gpios dedicated_pins windows sram)) {
+	for my $table (qw(modules pin_functions gpios dedicated_pins windows sram)) {
 		$str .= "\t.$table = ${cpu}_$table,\n";
 		$str .= "\t.${table}_count = ARRAY_SIZE(${cpu}_$table),\n";
 	}

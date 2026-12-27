@@ -394,7 +394,7 @@ sub loadCPU {
 			die "Invalid pinout: $line" unless $line =~ /^\.pinout\s+([a-z0-9-]+)$/;
 			push @packages, $1;
 		} elsif ($line =~ /^\.dedicated_pin\b/) {
-			die "Invalid dedicated pin: $line" unless $line =~ /^\.dedicated_pin\s+(\w+)\s+(\w+:\w+)\s*$/;
+			die "Invalid dedicated pin: $line" unless $line =~ /^\.dedicated_pin\s+(\w+)\s+(\w+:\w+(?:,\w+:\w+)*)\s*$/;
 			$self->{dedicated_pins}->{$1} = $2;
 		} elsif ($line =~ /^\.pad\t/) {
 			my ($key, $name, $ball, $mux, $pulldown, $pull, @modes) = split(/\t+/, $line);

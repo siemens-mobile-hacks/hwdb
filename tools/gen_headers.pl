@@ -489,7 +489,7 @@ sub genModuleHeader {
 				push @header, [];
 			}
 		} else {
-			push @header, ["#define", $module->{name}."_BASE", sprintf("0x%08X", $module->{base})];
+			push @header, ["#define", $module->{name}."_BASE", sprintf("0x%08X", $module->{base})] if defined($module->{base});
 		}
 	}
 
