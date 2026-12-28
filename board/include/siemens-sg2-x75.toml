@@ -27,6 +27,7 @@ pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 type = "cfi-flash"
 pins = {
 	CE = "EBU_CS0",
+	RST = "SCU:RSTOUT",
 	OE = "EBU_RD",
 	WE = "EBU_WR",
 	"A[0..23]" = "EBU_A[0..23]",
@@ -38,6 +39,7 @@ props = { vid = 0x0089, pid = 0x880D }
 type = "cfi-flash"
 pins = {
 	CE = "EBU_CS2",
+	RST = "SCU:RSTOUT",
 	OE = "EBU_RD",
 	WE = "EBU_WR",
 	"A[0..23]" = "EBU_A[0..23]",
