@@ -132,6 +132,13 @@ pins = {
 	POWER = "SOFIA:SOF_VDD_MMC",
 }
 
+# MMI diagram sheet 3: the oscillator Z3000 (SG-310, 18.359 MHz) drives MCBSP1.CLKS (G20) through XG3006 while OSC_EN
+# is high.
+[peripheral.Z3000]
+type = "oscillator"
+pins = { OE = "OSC_EN", OUT = "MCBSP1_CLKS" }
+props = { frequency = 18359000 }
+
 # Service manual L2.5e section 5.5 (UART inter-processor interface) and MMI diagram sheet 3: the E-GOLD+ modem D2300
 # talks to UART2 through M_IPC_TX (R9), A_IPC_TX (V6), M_IPC_RTS (Y5) and A_IPC_RTS (W5, through R3011).
 [peripheral.MODEM]
