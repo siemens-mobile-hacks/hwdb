@@ -240,7 +240,7 @@ sub genModuleHeader {
 	} else {
 		if ($module->{type} eq "AMBA") {
 			$module_descr = sprintf("// %s [AMBA PL%03X]\n", $name, $module->{id} & 0xFFF);
-		} elsif ($module->{type} =~ /^IFX(16)?$/) {
+		} elsif ($module->{type} eq "IFX") {
 			for my $id (@{$module->{ids}}) {
 				my $MOD_REV = $id & 0xFF;
 				my $MOD_NUM = ($id >> 16) & 0xFFFF;

@@ -7,7 +7,8 @@ Hardware descriptions of Siemens-era phones and their chips, and the generators 
 | Path | Contents |
 |---|---|
 | `soc/<family>/<chip>.cfg` | SoC: module instances, interrupts, DMA, GPIO functions, monitor signals, QEMU wiring |
-| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `ifx` (also the modules that the C166 chips share with the PMB887x), `ifx16` (modules that only the C166 chips have), `amba`, `ti`, `qcom` |
+| `ip/<vendor>/<MODULE>.cfg` | Registers of on-chip modules: `amba`, `ti`, `qcom` |
+| `ip/ifx/16/`, `ip/ifx/32/` | Registers of the Infineon modules by register width |
 | `ip/ifx-dsp/` | Registers of the Infineon DSP peripherals |
 | `ip/ati-xtensa/` | Registers of the ATI Imageon media DSP blocks (per-core control, mailbox, memory bridge, semaphores, debug) |
 | `dsp/<family>/<hardware version>.cfg` | DSP memory map and peripheral placement |
@@ -25,7 +26,7 @@ Each module instance is a row `name addr type id clock bus irqs`.
 
 | Column | Value |
 |---|---|
-| `type`, `id` | `IFX` with the ID of a module of `ifx`, `IFX16` with the ID of a module of `ifx16`, `AMBA` with the PrimeCell peripheral ID, or `IP` with the path of a module that reports no ID or whose ID is not known (`IP ti/UART`) |
+| `type`, `id` | `IFX` with the ID of an Infineon module, `AMBA` with the PrimeCell peripheral ID, or `IP` with the path of a module that reports no ID or whose ID is not known (`IP ti/UART`) |
 | `clock` | Output of the SoC clock module (CGU on the PMB887x, CLKM on the OMAP310) that clocks the module, `-` for none |
 | `bus` | Bus whose timing applies to the module in QEMU, `-` for none |
 | `irqs` | Interrupt lines in the order of the module's `.irq` declarations: a number, or `<controller>:<line>` |

@@ -549,7 +549,7 @@ sub findModuleDef {
 	return $def->{id} eq $module->{block} if $def->{type} eq 'IP';
 	return 0 if $def->{type} ne $module->{type};
 	
-	if ($def->{type} =~ /^IFX(16)?$/) {
+	if ($def->{type} eq 'IFX') {
 		return 1 if grep { $def->{id} == $_ } @{$module->{ids}};
 		return 0;
 	} elsif ($def->{type} eq 'AMBA') {
