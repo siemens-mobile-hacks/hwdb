@@ -54,6 +54,13 @@ props = { bus-width = 32, rows = 13, columns = 9 }
 type = "battery"
 props = { voltage = 3800 }
 
+# Sheet 11: the battery pack brings its gauge out on pin 2 of X1101.
+# Sheet 21: V2101 joins TXD and RXD of UART3 in this one wire.
+[peripheral.BATTERY_GAUGE]
+type = "bq27000"
+props = { capacity = 1000, charge = 60, temperature = 25 }
+pins = { BAT = "BATTERY:VBAT", HDQ = ["FUEL_GAUGE_TXD", "FUEL_GAUGE_RXD"] }
+
 # Sheet 13: N1300. The PMIC shifts the levels of the card signals.
 [peripheral.PMIC]
 type = "pm6650"
@@ -266,6 +273,8 @@ BACKLIGHT_EN = 0
 GSM_PA_EN = 0
 # Sheet 10: R1003.
 NAND_FLASH_READY = 1
+# Sheet 11: R1106.
+FUEL_GAUGE_RXD = 1
 # Sheet 13: R1306.
 PS_HOLD = 0
 # Sheet 17: R1700.

@@ -58,6 +58,22 @@ props = { bus-width = 32, rows = 13, columns = 9 }
 type = "battery"
 props = { voltage = 3800 }
 
+# Sheet 11: the battery pack brings its gauge out on pin 2 of X1100.
+# Sheet 21: V2101 joins TXD and RXD of UART3 in this one wire.
+[peripheral.BATTERY_GAUGE]
+type = "bq27000"
+props = { capacity = 1000, charge = 60, temperature = 25 }
+pins = { BAT = "BATTERY:VBAT", HDQ = ["GAUGE_TX_BUFFER:Y", "GAUGE_RX_BUFFER:A"] }
+
+# Sheet 21: D2100 NC7WZ126. IRDA_EN connects UART3 to the gauge and shuts the IrDA transceiver down.
+[peripheral.GAUGE_TX_BUFFER]
+type = "tristate-buffer"
+pins = { A = "IRDA_TXD", OE = "PMIC:MPP1" }
+
+[peripheral.GAUGE_RX_BUFFER]
+type = "tristate-buffer"
+pins = { OE = "PMIC:MPP1", Y = "IRDA_RXD" }
+
 # Sheet 13: N1300.
 [peripheral.PMIC]
 type = "pm6650"
@@ -279,6 +295,8 @@ BACKLIGHT_EN = 0
 GSM_PA_EN = 0
 # Sheet 10: R1003.
 NAND_FLASH_READY = 1
+# Sheet 11: R1106.
+"GAUGE_RX_BUFFER:A" = 1
 # Sheet 13: R1306.
 PS_HOLD = 0
 # Sheet 15: R1500.
