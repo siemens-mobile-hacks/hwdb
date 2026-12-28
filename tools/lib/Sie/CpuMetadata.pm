@@ -566,9 +566,9 @@ sub getModuleNames {
 	return [sort { ($self->{modules}->{$a}->{base} // 0) <=> ($self->{modules}->{$b}->{base} // 0) || $a cmp $b } keys %{$self->{modules}}];
 }
 
-# SoC module descriptions of all IP vendors in ip/*/ except the DSP peripherals, as one list ordered by file name.
+# SoC module descriptions of all IP vendors in ip/ except the DSP peripherals, as one list ordered by file name.
 sub getModuleFiles {
-	my @files = grep { !m{/\Q$COMMON_REGS_PATH\E$} && !m{/\Q$DSP_IP_PATH\E/} } glob(getDataDir().'/ip/*/*.cfg');
+	my @files = grep { !m{/\Q$COMMON_REGS_PATH\E$} && !m{/\Q$DSP_IP_PATH\E/} } glob(getDataDir().'/ip/{*,*/*}/*.cfg');
 	return sort { basename($a) cmp basename($b) } @files;
 }
 
