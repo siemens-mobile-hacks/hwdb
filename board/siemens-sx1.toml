@@ -150,6 +150,18 @@ pins = {
 	CTS = "A_IPC_RTS",
 }
 
+# Service manual L2.5e and the SX1 diagram set: the power supply and audio ASIC D2802 (Salzburg) takes the I2S stream of
+# McBSP1. MONO1 and MONO2 drive the single speaker.
+[peripheral.PMIC]
+type = "d0950"
+pins = { DAO = "A_I2S_DATA" }
+
+# The highest volume of the modem profiles plays a full-scale signal without clipping; not measured.
+[peripheral.LOUDSPEAKER]
+type = "speaker"
+pins = { A = "PMIC:MONO1", B = "PMIC:MONO2" }
+props = { gain = -2100 }
+
 # Service manual L2.5e section 7.7 and MAIN diagram sheet 7: the E-GOLD+ drives the SIM card X2421 directly through
 # CCRST and CCCLK (330 Ohm each) and CCIO; R2410 pulls CCIO up to SAL_VDD_SIM with 4.7 kOhm (the service manual
 # says 10 kOhm).
