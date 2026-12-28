@@ -89,6 +89,11 @@ sub genChip {
 		$chip .= sprintf("\t.sram_base = 0x%06X,\n", $sram_base);
 		$chip .= sprintf("\t.sram_size = 0x%X,\n", $sram_size);
 	}
+	if ($cpu_meta->{soc}->{xbus_ram}) {
+		my ($xbus_ram_base, $xbus_ram_size) = map { parseAnyInt($_) } @{socValue($cpu_meta, "xbus_ram", 2)};
+		$chip .= sprintf("\t.xbus_ram_base = 0x%04X,\n", $xbus_ram_base);
+		$chip .= sprintf("\t.xbus_ram_size = 0x%X,\n", $xbus_ram_size);
+	}
 	return "$tables$chip};\n\n";
 }
 
