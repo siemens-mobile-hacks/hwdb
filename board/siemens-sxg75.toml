@@ -74,6 +74,19 @@ pins = { A = "IRDA_TXD", OE = "PMIC:MPP1" }
 type = "tristate-buffer"
 pins = { OE = "PMIC:MPP1", Y = "IRDA_RXD" }
 
+# Sheet 5: D500.
+[peripheral.RF]
+type = "rtr6250"
+pins = {
+	SBCK = "SBCK",
+	SBST = "SBST",
+	SBDT = "SBDT",
+	RX_IP = "I_IP_CH0",
+	RX_IN = "I_IM_CH0",
+	RX_QP = "Q_IP_CH0",
+	RX_QN = "Q_IM_CH0",
+}
+
 # Sheet 13: N1300.
 [peripheral.PMIC]
 type = "pm6650"

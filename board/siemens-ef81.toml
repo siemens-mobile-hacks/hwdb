@@ -61,6 +61,19 @@ type = "bq27000"
 props = { capacity = 1000, charge = 60, temperature = 25 }
 pins = { BAT = "BATTERY:VBAT", HDQ = ["FUEL_GAUGE_TXD", "FUEL_GAUGE_RXD"] }
 
+# Sheet 5: D500.
+[peripheral.RF]
+type = "rtr6250"
+pins = {
+	SBCK = "SBCK",
+	SBST = "SBST",
+	SBDT = "SBDT",
+	RX_IP = "I_IP_CH0",
+	RX_IN = "I_IM_CH0",
+	RX_QP = "Q_IP_CH0",
+	RX_QN = "Q_IM_CH0",
+}
+
 # Sheet 13: N1300. The PMIC shifts the levels of the card signals.
 [peripheral.PMIC]
 type = "pm6650"
