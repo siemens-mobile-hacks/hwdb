@@ -123,11 +123,12 @@ pins = { A = "RESOUT_N_EBI1", B = "PMIC:MPP2", Y = "LCD:RESET" }
 [peripheral.LCD]
 type = "s1d19xxx"
 pins = {
-	CS_N = "LCD2_CS_N",
-	A0 = "A2_20",
-	RD_N = "OE2_N",
-	WR_N = "WE2_N",
+	CS = "LCD2_CS_N",
+	CD = "A2_20",
+	RD = "OE2_N",
+	WR = "WE2_N",
 	"D[0..15]" = "D2_[0..15]",
+	TE = "LCD_VSYNC",
 }
 
 # Sheet 20. The names come from the key codes in the boot loader: 0x23, 0x2A and 0x30 to 0x39 are ASCII, 0x50 and

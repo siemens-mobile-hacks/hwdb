@@ -115,11 +115,12 @@ pins = { A = "RESOUT_N_EBI1", B = "PMIC:MPP2", Y = "LCD:RESET" }
 type = "jbt6k71"
 props = { flip-horizontal = true }
 pins = {
-	CS_N = "LCD2_CS_N",
-	RS = "A2_20",
-	RD_N = "OE2_N",
-	WR_N = "WE2_N",
+	CS = "LCD2_CS_N",
+	CD = "A2_20",
+	RD = "OE2_N",
+	WR = "WE2_N",
 	"DB[10..17]" = "D2_[0..7]",
+	WSYNC = "LCD_VSYNC",
 }
 
 # Sheet 9.
