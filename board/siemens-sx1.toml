@@ -151,10 +151,16 @@ pins = {
 }
 
 # Service manual L2.5e and the SX1 diagram set: the power supply and audio ASIC D2802 (Salzburg) takes the I2S stream of
-# McBSP1. MONO1 and MONO2 drive the single speaker.
+# McBSP1. The modem controls it over M_I2C_CLK and M_I2C_DATA and plays tones on RINGIN. MONO1 and MONO2 drive the
+# single speaker.
 [peripheral.PMIC]
 type = "d0950"
-pins = { DAO = "A_I2S_DATA" }
+pins = {
+	DAO = "A_I2S_DATA",
+	TWI_CLK = "MODEM:SCL",
+	TWI_DATA = "MODEM:SDA",
+	RING_IN = "MODEM:RINGIN",
+}
 
 # The highest volume of the modem profiles plays a full-scale signal without clipping; not measured.
 [peripheral.LOUDSPEAKER]
