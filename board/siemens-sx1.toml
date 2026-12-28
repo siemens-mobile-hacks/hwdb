@@ -105,14 +105,25 @@ pins = { DPLUS = "A_USB_DPLUS", DMINUS = "A_USB_DMINUS", POWER = "SOF_VDD_USB", 
 
 # Service manual L2.5e sections 5.4.1.1 and 7.6.1: pin 1 (POWER) of the IO connector feeds VDD_CHARGE of the modem
 # power supply ASIC, which takes a 3.6 to 5.4 V supply as a USB host; the modem reports the cable as ^SACD. The same
-# supply is the VBUS of the USB port.
+# supply is the VBUS of the USB port. MAIN diagram sheet 7: contacts 8 and 10 (AUDIO_L and AUDIO_R) take STEREO1 and
+# STEREO2 of the ASIC. How the modem recognises a headset is not known: MODEM:HEADSET stands for its result.
 [peripheral.IO_CONNECTOR]
 type = "accessory-connector"
 props = { accessory = "usb-cable", unplugged = "none" }
 accessories = {
 	none = {},
 	usb-cable = { "MODEM:VDD_CHARGE" = 1 },
+	headset-stereo = {
+		"MODEM:HEADSET" = 1,
+		"HEADSET:A" = "PMIC:STEREO1",
+		"HEADSET:B" = "PMIC:STEREO2",
+	},
 }
+
+# The highest volume of the modem profiles plays a full-scale signal without clipping; not measured.
+[peripheral.HEADSET]
+type = "speaker"
+props = { gain = 750 }
 
 # MAIN diagram sheet 7: the MMC connector XG2551 takes A_CLK_MMC, A_CMD_MMC, A_DAT0_MMC and A_DAT1_SD..A_DAT3_SD.
 # R2555 pulls CMD up to SOF_VDD_MMC, which the Sofia MMC regulator supplies; CMD, CLK and DAT0 pass 100-Ohm resistors.
