@@ -85,6 +85,10 @@ pins = {
 	RX_IN = "I_IM_CH0",
 	RX_QP = "Q_IP_CH0",
 	RX_QN = "Q_IM_CH0",
+	TX_IP = "I_OUT",
+	TX_IN = "I_OUT_N",
+	TX_QP = "Q_OUT",
+	TX_QN = "Q_OUT_N",
 }
 
 # Sheet 13: N1300.
