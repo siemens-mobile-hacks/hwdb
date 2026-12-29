@@ -173,6 +173,13 @@ type = "microphone"
 pins = { A = "MODEM:MICP1", B = "MODEM:MICN1" }
 props = { gain = 0 }
 
+# MAIN diagram sheets 7 and 10: the FM radio D1100 shares the OMAP I2C bus through R1000 and R1002 (0 Ohm), and
+# A_FM_STANDBY drives its BUSENABLE through R1011 (1 kOhm). VAFL and VAFR reach the AUDI_C inputs of the audio ASIC
+# directly.
+[peripheral.FM]
+type = "tea5767hn"
+pins = { CLOCK = "A_I2C_CLK", DATA = "A_I2C_DATA", BUSENABLE = "A_FM_STANDBY" }
+
 # Service manual L2.5e and the SX1 diagram set: the power supply and audio ASIC D2802 (Salzburg) takes the I2S stream of
 # McBSP1. The modem controls it over M_I2C_CLK and M_I2C_DATA and plays tones on RINGIN. MONO1 and MONO2 drive the
 # single speaker.
@@ -185,6 +192,8 @@ pins = {
 	RING_IN = "MODEM:RINGIN",
 	AUDI_B1 = "MODEM:EPN2",
 	AUDI_B2 = "MODEM:EPP2",
+	AUDI_C1 = "FM:VAFL",
+	AUDI_C2 = "FM:VAFR",
 }
 
 # The highest volume of the modem profiles plays a full-scale signal without clipping; not measured.
@@ -353,12 +362,14 @@ KB_C5 = "A_KB10"
 
 # MMI diagram sheet 1: R1208-R1211 and R1222 pull the rows up with 220 kOhm, R1004 pulls _A_LCD_RESET up.
 # MMI diagram sheet 2: R2006, R2007 and R2008 pull the I2C bus and A_I2C_INT up to SOF_VDD_IO.
+# MAIN diagram sheet 7: R1010 pulls A_FM_STANDBY up to SAL_VDD_ANALOG with 100 kOhm.
 # MMI diagram sheet 3: R3013 pulls M_PCM_SYNC and R3001 pulls OSC_EN down.
 [gpio.pull-resistors]
 _A_LCD_RESET = 1
 A_I2C_CLK = 1
 A_I2C_DATA = 1
 A_I2C_INT = 1
+A_FM_STANDBY = 1
 M_PCM_SYNC = 0
 OSC_EN = 0
 A_KB0 = 1
