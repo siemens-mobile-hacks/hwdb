@@ -7,6 +7,7 @@ pins = {
 	OEB = "DIF_RD",
 	WAITB = "CIF_PCLK",
 	INT0B = "MM_INT0",
+	INT1B = "MM_INT1",
 	GPIO18 = "EXT_FL_TRIG",
 	AD0 = "DIF_CD",
 	AD2 = "DIF_BYPASS",
