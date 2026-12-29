@@ -320,9 +320,9 @@ sub parseAmdPRI {
 	$pri->{otp} = [];
 	$pri->{regions} = [];
 	$pri->{banks} = [];
+	$pri->{program_suspend} = $r->readUInt8();
 
 	if ($pri->{version} eq '1.4') {
-		$pri->{program_suspend} = $r->readUInt8();
 		$pri->{unlock_bypass} = $r->readUInt8();
 		$pri->{secsi_sector_size} = 1 << $r->readUInt8();
 		$pri->{reset_timeout_busy} = 1 << $r->readUInt8();
