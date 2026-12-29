@@ -39,6 +39,7 @@ Each module instance is a row `name addr type id clock bus irqs`.
 | `.cpu <model>` | SoC | Core model of QEMU for the C166 chips |
 | `.irq_controller <name> <first>` | SoC | Interrupt controller whose line `n` has the number `first + n` |
 | `.constant <module> <register> <value>` | SoC | Register with a fixed value, for the C166 chips |
+| `.property <module> <property> <value>` | SoC | Property of the QEMU model of a module, for the PMB887x and C166 chips |
 | `.qemu <module> <model>` | SoC | QEMU model of a module instead of the one in its description, `-` for none |
 | `.xbus_window <window> <address> <size>` | SoC | Data addresses of the modules behind an X-Bus window |
 | `.xbus_ram <address> <size>` | SoC | RAM behind an X-Bus window, at an address of its `.xbus_window` |

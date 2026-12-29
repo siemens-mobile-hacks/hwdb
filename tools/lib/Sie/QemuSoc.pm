@@ -7,7 +7,7 @@ use strict;
 use base 'Exporter';
 use Sie::Utils;
 
-our @EXPORT = qw|writeSource socValue cString parseEndpoint getWires getRealizeOrder|;
+our @EXPORT = qw|writeSource socValue cString parseEndpoint getProperties getWires getRealizeOrder|;
 
 # A generated C source: tabs become spaces and the file ends with one newline.
 sub writeSource {
@@ -36,6 +36,18 @@ sub parseEndpoint {
 	my ($device, $line, $n) = ($1, $2, $3 // 0);
 	die "Unknown device $device in $cpu_meta->{name}.cfg" if $device ne "CPU" && !$realized->{$device};
 	return ($device, $line, $n);
+}
+
+# The QEMU properties of the modules: .property <module> <property> <value>.
+sub getProperties {
+	my ($cpu_meta, $realized) = @_;
+	my @properties;
+	for my $property (@{$cpu_meta->{soc_wiring}->{property} // []}) {
+		die "Invalid .property in $cpu_meta->{name}.cfg: @$property" if @$property != 3 || !$realized->{$property->[0]};
+		my ($module_name, $name, $value) = map { cString($_) } @$property;
+		push @properties, ["$module_name,", "$name,", $value];
+	}
+	return @properties;
 }
 
 # One table row per .connect, .clock and .link of the SoC config.

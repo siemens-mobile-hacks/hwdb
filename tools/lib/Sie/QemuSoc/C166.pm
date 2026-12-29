@@ -77,6 +77,7 @@ sub genChip {
 	$add_table->("pads", "Pad", [map { [cString($_)] } @gpio_names]);
 	$add_table->("gpios", "GpioFunction", [map { getGpioFunctions($cpu_meta, $_, \%realized) } @gpio_names]);
 	$add_table->("dedicated_pins", "DedicatedPin", [getDedicatedPins($cpu_meta)]);
+	$add_table->("properties", "Property", [getProperties($cpu_meta, \%realized)]);
 	$add_table->("wires", "Wire", [getConnections($cpu_meta, \%realized)]);
 
 	if ($cpu_meta->{soc}->{brom}) {

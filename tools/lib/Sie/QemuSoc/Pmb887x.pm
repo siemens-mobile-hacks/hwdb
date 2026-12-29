@@ -153,6 +153,13 @@ sub genChip {
 	$str .= join("", map { "\t".cString($irq_names{$_}).",\n" } 0..($irq_count - 1));
 	$str .= "};\n\n";
 
+	my @properties = getProperties($cpu_meta, \%realized);
+	if (@properties) {
+		$str .= "static const Pmb887xChipProperty ${cpu}_properties[] = {\n";
+		$str .= printTable(\@properties, "\t{ ", " },");
+		$str .= "};\n\n";
+	}
+
 	my @wires = getWires($cpu_meta, \%realized, "PMB887X_CHIP_");
 	$str .= "static const Pmb887xChipWire ${cpu}_wires[] = {\n";
 	$str .= printTable(\@wires, "\t{ ", " },");
@@ -197,6 +204,8 @@ sub genChip {
 	$str .= "\t.dedicated_pins_count = ARRAY_SIZE(${cpu}_dedicated_pins),\n";
 	$str .= "\t.irq_names = ${cpu}_irq_names,\n";
 	$str .= "\t.irq_names_count = ARRAY_SIZE(${cpu}_irq_names),\n";
+	$str .= "\t.properties = ".(@properties ? "${cpu}_properties" : "NULL").",\n";
+	$str .= "\t.properties_count = ".(@properties ? "ARRAY_SIZE(${cpu}_properties)" : "0").",\n";
 	$str .= "\t.wires = ${cpu}_wires,\n";
 	$str .= "\t.wires_count = ARRAY_SIZE(${cpu}_wires),\n";
 	$str .= "\t.mmio = ".(@mmio ? "${cpu}_mmio" : "NULL").",\n";
