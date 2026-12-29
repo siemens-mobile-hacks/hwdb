@@ -20,15 +20,28 @@ pins = {
 }
 props = { size = 0x200000 }
 
-# Diagram set C60, sheet 6: D361 is the power supply ASIC D0950.
+# Diagram set C60, sheet 6: D361 is the power supply ASIC D0950. R391 and R396 pull I2C_CLK and I2C_DAT up to 2.9 V.
 [peripheral.PMIC]
 type = "d0950"
-pins = { WDOG = "WA_DOG", RESET2_N = "RESET_2V9" }
+pins = {
+	WDOG = "WA_DOG",
+	RESET2_N = "RESET_2V9",
+	TWI_CLK = "I2C_CLK",
+	TWI_DATA = "I2C_DAT",
+	TWI_INT = "I2C_IRQ",
+}
 
 [gpio.aliases]
 CS0 = "CS_FLASH_1"
 CS1 = "CS_SRAM"
 RESET_IN = "RESET_2V9"
 P4_1 = "WA_DOG"
+P6_12 = "I2C_CLK"
+P6_13 = "I2C_DAT"
 P7_3 = "RX"
 P7_4 = "TX"
+P8_2 = "I2C_IRQ"
+
+[gpio.pull-resistors]
+I2C_CLK = 1
+I2C_DAT = 1
