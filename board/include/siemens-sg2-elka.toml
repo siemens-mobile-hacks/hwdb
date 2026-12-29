@@ -13,6 +13,8 @@ props = { revision = 0x10 }
 [peripheral.BT]
 type = "brf6150"
 pins = {
+	VDD_IN = "PMIC:VRF3",
+	VDD_IO = "PMIC:VREG3",
 	NSHUT_DOWN = "PMIC:OUTPORT",
 	CTS_HCI = "BT_RTS",
 	RTS_HCI = "BT_CTS",
@@ -34,7 +36,7 @@ pins = { A = "M_10" }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "PMIC:VSIMREGA", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -65,12 +67,15 @@ pins.VREGUSB = "USB_PORT:POWER"
 pins.USBHS1 = "USB_PORT:PULLUP"
 pins.POWER_ON = "PMIC:RF3EN"
 pins.RF2EN = "PM_RF2_EN"
+pins.SLEEP1_N = "VCXO_EN"
 pins.PM_INT = "SCU:PM_INT"
 pins.ON_OFF_OUT = "KP_IN0"
 
 [peripheral.RF]
 type = "bright-6pla"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCLNA = "PMIC:VRF2",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

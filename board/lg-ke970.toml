@@ -12,12 +12,19 @@ patterns = [
 # revision = 0x10 # newer units may have 0x11, LG firmware supports both even in V10a
 props = { revision = 0x11, uid0 = 0x03157463, uid1 = 0x18000283, uid2 = 0x00090D0C }
 
+# Q203 (NTJD4105C) switches VMMC to the memory card.
+[peripheral.CARD_SWITCH]
+type = "power-switch"
+pins = { VIN = "PMIC:VMMC", EN = "TF_PWR_EN" }
+
 [peripheral.SD_SLOT]
-pins.POWER = "TF_PWR_EN"
+pins.POWER = "CARD_SWITCH:VOUT"
 
 [peripheral.LCD0]
 type = "r61505"
 pins = {
+	VDDIO = "PMIC:VINT",
+	VCI = "PMIC:VINT",
 	CS = "DIF_CS1",
 	CD = "DIF_CD",
 	WR = "DIF_WR",
@@ -43,9 +50,11 @@ pins = { A = "SPEAKER_SWITCH:COM1", B = "SPEAKER_SWITCH:COM2" }
 [peripheral.HEADSET]
 type = "speaker"
 
+[peripheral.PMIC]
+pins = { VUSB = "USB_PORT:POWER", PULLUP = "USB_PORT:PULLUP", INTOUT = "SCU:PM_INT" }
+
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
 
 [peripheral.IO_CONNECTOR]
 type = "accessory-connector"
@@ -58,11 +67,24 @@ accessories = {
 		"HEADSET:B" = "HEADSET_SWITCH:COM2",
 	},
 	data-cable = { JACK_DETECT = 1, USART0_CTS = 0 },
+	usb-cable = {
+		JACK_DETECT = 1,
+		USART0_CTS = 1,
+		"PMIC:VBUS" = "USB_PORT:VBUS",
+		"USB_PORT:DPLUS" = "USB_DPLUS",
+		"USB_PORT:DMINUS" = "USB_DMINUS",
+	},
 }
+
+# One output of U204 (ISL9014)
+[peripheral.AMP_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "AUDIO_AMP_EN" }
+props = { voltage = 3300 }
 
 [peripheral.AMP]
 type = "lm4946"
-pins = { SCL = "SCL", SDA = "SDA", LIN = "EP_PA1", RIN = "EP_PA2" }
+pins = { VDD = "AMP_LDO:VOUT", I2CSPI_VDD = "PMIC:VINT", SCL = "SCL", SDA = "SDA", LIN = "EP_PA1", RIN = "EP_PA2" }
 props = { addr = 0x7D }
 
 [peripheral.SCROLL]

@@ -13,10 +13,14 @@ pins = { A = "M_10" }
 # Same board as the CX70, so the same Sharp LS020 panel.
 [peripheral.LCD0]
 type = "lr38826"
+pins = { VDDIO = "PMIC:VREGMEM2", VCI = "PMIC:VREG1" }
 
 [peripheral.RF]
 type = "hd155155npeb"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF1",
+	VCCLNA = "PMIC:VRF1",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

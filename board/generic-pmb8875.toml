@@ -9,13 +9,21 @@ type = "pmb8875"
 [soc.DSP]
 props = { rom-version = 0x0604 }
 
+[peripheral.USB_SUPPLY]
+type = "voltage-source"
+props = { voltage = 3100 }
+
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
+pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS", POWER = "USB_SUPPLY:OUT" }
+
+[peripheral.SIM_SUPPLY]
+type = "voltage-source"
+props = { voltage = 2850 }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "SIM_SUPPLY:OUT", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"

@@ -65,6 +65,9 @@ pins = { BAT = "BATTERY:VBAT", HDQ = ["FUEL_GAUGE_TXD", "FUEL_GAUGE_RXD"] }
 [peripheral.RF]
 type = "rtr6250"
 pins = {
+	VDDM = "PMIC:VREG_MSMP",
+	VDDA1 = "PMIC:VREG_RFTX",
+	VDDA14 = "PMIC:VREG_SYNT",
 	SBCK = "SBCK",
 	SBST = "SBST",
 	SBDT = "SBDT",
@@ -127,18 +130,26 @@ pins = { A = "HKAIN3" }
 # Sheet 22: UIM_P_RESET, UIM_P_CLK and UIM_P_DATA.
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "PMIC:MPP6", CLK = "PMIC:MPP10", IO = "PMIC:MPP12" }
+pins = { VCC = "PMIC:VREG_RUIM", RST = "PMIC:MPP6", CLK = "PMIC:MPP10", IO = "PMIC:MPP12" }
 
 # Sheet 13: D1301.
 [peripheral.LCD_RESET_GATE]
 type = "and-gate"
 pins = { A = "RESOUT_N_EBI1", B = "PMIC:MPP2", Y = "LCD:RESET" }
 
+# Sheet 19: VREG_LCD.
+[peripheral.LCD_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "LCD_EN" }
+props = { voltage = 2900 }
+
 # Sheet 22: X2200. The firmware drives the register set of this controller.
 [peripheral.LCD]
 type = "jbt6k71"
 props = { flip-horizontal = true }
 pins = {
+	VDDIO = "PMIC:VREG_MSME",
+	VCI = "LCD_LDO:VOUT",
 	CS = "LCD2_CS_N",
 	CD = "A2_20",
 	RD = "OE2_N",

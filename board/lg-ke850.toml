@@ -4,8 +4,14 @@ model = "KE850"
 extends = "include/lg-sg2-sibley-dual.toml"
 mixins = ["include/mixins/lg-sg2-usb.toml"]
 
+# Q301 (SI1305), a P-channel switch, connects VMMC to the memory card while TF_PWR_EN is low. Not checked with a firmware.
+[peripheral.CARD_SWITCH]
+type = "power-switch"
+pins = { VIN = "PMIC:VMMC", EN = "TF_PWR_EN" }
+props = { active-low = true }
+
 [peripheral.SD_SLOT]
-pins.POWER = "TF_PWR_EN"
+pins.POWER = "CARD_SWITCH:VOUT"
 pins.CD = "TF_DETECT"
 
 [peripheral.RF]

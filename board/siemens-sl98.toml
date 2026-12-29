@@ -15,6 +15,8 @@ props = { revision = 0x10 }
 [peripheral.LCD0]
 type = "jbt6k71"
 pins = {
+	VDDIO = "PMIC:VINT",
+	VCI = "PMIC:VINT",
 	CS = "DIF_CS1",
 	CD = "DIF_CD",
 	WR = "DIF_WR",
@@ -23,9 +25,15 @@ pins = {
 }
 props = { rotation = 180 }
 
+# No schematic: the firmware enables LSIM, then drives DSPIN1 low, as on the boards with a P-channel switch.
+[peripheral.SIM_SWITCH]
+type = "power-switch"
+pins = { VIN = "PMIC:VSIM1", EN = "DSPIN1" }
+props = { active-low = true }
+
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "SIM_SWITCH:VOUT", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -61,23 +69,23 @@ props = { size = 0x2000000 } # 32 Mb
 # No schematic: the wiring follows the firmware audio routes.
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
+
+[peripheral.IO_CONNECTOR]
+type = "accessory-connector"
+props = { accessory = "none", unplugged = "none" }
+accessories = {
+	none = {},
+	usb-cable = {
+		"PMIC:VBUS" = "USB_PORT:VBUS",
+		"USB_PORT:DPLUS" = "USB_DPLUS",
+		"USB_PORT:DMINUS" = "USB_DMINUS",
+	},
+}
 
 [peripheral.PMIC]
 type = "pmb6812"
-pins = { SCL = "I2C_SCL", SDA = "I2C_SDA", AUIP = "EP_PA1", AUIN = "EP_PA2" }
+pins = { VUSB = "USB_PORT:POWER", PULLUP = "USB_PORT:PULLUP", SCL = "I2C_SCL", SDA = "I2C_SDA", VCXOEN = "VCXO_EN", AUIP = "EP_PA1", AUIN = "EP_PA2" }
 props = { addr = 0x08 }
-
-[peripheral.SD_SLOT]
-type = "sd-slot"
-pins = {
-	CLK = "MMCI_CLK",
-	CMD = "MMCI_CMD",
-	DAT0 = "MMCI_DAT0",
-	DAT1 = "MMCI_DAT1",
-	DAT2 = "MMCI_DAT2",
-	DAT3 = "MMCI_DAT3",
-}
 
 [peripheral.RECEIVER]
 type = "speaker"
@@ -90,6 +98,10 @@ pins = { A = "PMIC:AUOP", B = "PMIC:AUON" }
 [peripheral.RF]
 type = "pmb6272"
 pins = {
+	VDDDIG1V5 = "PMIC:VLBB2",
+	VDDDIG2V8 = "PMIC:VRF1",
+	VDDXO2V8 = "PMIC:VRF2",
+	VDDRX1V5 = "PMIC:VRFC",
 	CLK = "RF_CLK",
 	DA = "RF_DATA",
 	EN = "RF_STR0",

@@ -4,10 +4,20 @@ model = "KE600"
 extends = "include/lg-sg2-sibley-dual.toml"
 mixins = ["include/mixins/lg-sg2-usb.toml"]
 
+[peripheral.BATTERY]
+type = "battery"
+props = { voltage = 4000 }
+
+# U307 (BH29FB1WHFV) supplies the memory card.
+[peripheral.CARD_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "TF_PWR_EN" }
+props = { voltage = 2900 }
+
 # DAT3 and TF_DETECT share the card pull-up and a 470 kOhm pull-down.
 [peripheral.SD_SLOT]
 props = { cd-pull-up = true, cd-active-high = true }
-pins.POWER = "TF_PWR_EN"
+pins.POWER = "CARD_LDO:VOUT"
 pins.CD = ["TF_DAT3", "TF_DETECT"]
 
 [gpio.pull-resistors]

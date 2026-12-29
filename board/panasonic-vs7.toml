@@ -25,9 +25,10 @@ type = "resistor"
 props = { value = 100000 }
 pins = { A = "M_10" }
 
+# VS3 schematic: the switch Q500 follows bit 4 of SIM_20, which the SIM module does not model.
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "PMIC:VSIM1", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -62,15 +63,27 @@ props = { size = 0x1000000 } # 16 Mb
 
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
+
+[peripheral.IO_CONNECTOR]
+type = "accessory-connector"
+props = { accessory = "none", unplugged = "none" }
+accessories = {
+	none = {},
+	usb-cable = {
+		"PMIC:VBUS" = "USB_PORT:VBUS",
+		"USB_PORT:DPLUS" = "USB_DPLUS",
+		"USB_PORT:DMINUS" = "USB_DMINUS",
+	},
+}
 
 [peripheral.PMIC]
 type = "pmb6812"
 pins = {
-	LUSB = "USB_PORT:POWER",
+	VUSB = "USB_PORT:POWER",
 	PULLUP = "USB_PORT:PULLUP",
 	SCL = "I2C_SCL",
 	SDA = "I2C_SDA",
+	VCXOEN = "VCXO_EN",
 }
 props = { addr = 0x08 }
 
@@ -91,6 +104,8 @@ pins = { A = "MICP1", B = "MICN1" }
 [peripheral.GIMMICK]
 type = "s1d13732"
 pins = {
+	COREVDD = "PMIC:VLBB2",
+	HIOVDD = "PMIC:VINT",
 	SCK = "DIF_CLK",
 	SI = "DIF_MTSR",
 	SO = "DIF_MRST",

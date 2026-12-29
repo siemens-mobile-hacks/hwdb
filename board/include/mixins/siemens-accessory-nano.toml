@@ -1,6 +1,5 @@
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS", VBUS = "PMIC:VBUS" }
 
 [peripheral.HEADSET_STEREO]
 type = "speaker"
@@ -20,7 +19,15 @@ props = { accessory = "data-cable", unplugged = "none" }
 accessories = {
 	none = { AC_RX = 0, AC_CTS = 0, AC_RTS = 1, AC_DCD = 1 },
 	data-cable = { AC_RX = 1, AC_CTS = 0, AC_RTS = 0, AC_DCD = 0 },
-	usb-cable = { "PMIC:VBUS" = 1, AC_RX = "AC_TX", AC_CTS = 0, AC_RTS = 0, AC_DCD = 0 },
+	usb-cable = {
+		AC_RX = "AC_TX",
+		AC_CTS = 0,
+		AC_RTS = 0,
+		AC_DCD = 0,
+		"PMIC:VBUS" = "USB_PORT:VBUS",
+		"USB_PORT:DPLUS" = "USB_DPLUS",
+		"USB_PORT:DMINUS" = "USB_DMINUS",
+	},
 	usb-cable-nc = { AC_RX = "AC_TX", AC_CTS = 0, AC_RTS = 1, AC_DCD = 0 },
 	boot-box = { AC_RX = 1, AC_CTS = 0, AC_RTS = 1, AC_DCD = 1 },
 	tty = { AC_RX = 0, AC_CTS = 0, AC_RTS = 0, AC_DCD = "AC_TX" },

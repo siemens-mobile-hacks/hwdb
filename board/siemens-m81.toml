@@ -3,7 +3,10 @@ vendor = "BenQ-Siemens"
 model = "M81"
 audio-script = "M81"
 extends = "include/siemens-sg2-x75.toml"
-mixins = ["include/mixins/siemens-accessory-nano.toml"]
+mixins = [
+	"include/mixins/siemens-accessory-nano.toml",
+	"include/mixins/siemens-x75-mmc.toml",
+]
 
 [gpio.inputs]
 # HWID 405

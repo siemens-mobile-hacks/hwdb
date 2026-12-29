@@ -7,13 +7,19 @@ type = "pmb8876"
 [soc.RTC]
 props = { cnt-format = "calendar" }
 
+# A P-channel switch connects VSIM1 to the card while SIM_EN is low.
+[peripheral.SIM_SWITCH]
+type = "power-switch"
+pins = { VIN = "PMIC:VSIM1", EN = "SIM_EN" }
+props = { active-low = true }
+
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "SIM_SWITCH:VOUT", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.PMIC]
 type = "pmb6812"
-pins = { SCL = "SCL", SDA = "SDA" }
+pins = { SCL = "SCL", SDA = "SDA", VCXOEN = "VCXO_EN" }
 props = { addr = 0x08 }
 
 [peripheral.SD_SLOT]
@@ -30,6 +36,10 @@ pins = {
 [peripheral.RF]
 type = "pmb6272"
 pins = {
+	VDDDIG1V5 = "PMIC:VLBB2",
+	VDDDIG2V8 = "PMIC:VRF1",
+	VDDXO2V8 = "PMIC:VRF2",
+	VDDRX1V5 = "PMIC:VRFC",
 	CLK = "RF_CLK",
 	DA = "RF_DATA",
 	EN = "RF_EN",

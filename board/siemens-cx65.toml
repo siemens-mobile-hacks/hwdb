@@ -7,10 +7,14 @@ mixins = ["include/mixins/siemens-r65-s1d13716.toml"]
 
 [peripheral.LCD0]
 type = "lr38826"
+pins = { VDDIO = "PMIC:VREGMEM1", VCI = "PMIC:VREG1" }
 
 [peripheral.RF]
 type = "hd155155npeb"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF1",
+	VCCLNA = "PMIC:VRF1",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

@@ -12,6 +12,8 @@ pins = { A = "M_10" }
 [peripheral.GIMMICK]
 type = "s1d13732"
 pins = {
+	COREVDD = "PMIC:VREG2A",
+	HIOVDD = "PMIC:VSIMREGB",
 	SCK = "CIF_CLK",
 	SI = "CIF_MTSR",
 	SO = "CIF_MRST",
@@ -23,11 +25,14 @@ pins = {
 
 [peripheral.LCD0]
 type = "lr38826"
-pins = { SCLK = "GIMMICK:FPSCK", SDI = "GIMMICK:FPSO", CD = "GIMMICK:FPA0" }
+pins = { VDDIO = "PMIC:VREGMEM1", VCI = "PMIC:VREG1", SCLK = "GIMMICK:FPSCK", SDI = "GIMMICK:FPSO", CD = "GIMMICK:FPA0" }
 
 [peripheral.RF]
 type = "hd155155npeb"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF1",
+	VCCLNA = "PMIC:VRF1",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

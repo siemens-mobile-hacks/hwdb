@@ -16,7 +16,7 @@ pins = { A = "M_10" }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "PMIC:VSIMREGA", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -42,6 +42,8 @@ props = { size = 0x1000000 } # 16 Mb
 [peripheral.GIMMICK]
 type = "s1d13732"
 pins = {
+	COREVDD = "PMIC:VREG2A",
+	HIOVDD = "PMIC:VSIMREGB",
 	SCK = "CIF_CLK",
 	SI = "CIF_MTSR",
 	SO = "CIF_MRST",
@@ -53,6 +55,8 @@ pins = {
 [peripheral.LCD0]
 type = "ssd1286"
 pins = {
+	VDDIO = "PMIC:VREG1",
+	VCI = "PMIC:VREG1",
 	SCLK = "GIMMICK:FPSCK",
 	SDI = "GIMMICK:FPSO",
 	CS = "DISP_CS1",
@@ -62,6 +66,8 @@ pins = {
 [peripheral.SACC]
 type = "b00b10b"
 pins = {
+	HVDD = "PMIC:VREG1",
+	LVDD = "PMIC:VREGMEM1",
 	SCLK = "CIF_CLK",
 	SDI = "CIF_MTSR",
 	SDO = "CIF_MRST",
@@ -82,6 +88,7 @@ props = { gain = 880 }
 pins.VREGUSB = "USB_PORT:POWER"
 pins.USBHS1 = "USB_PORT:PULLUP"
 pins.RF2EN = "PM_RF2_EN"
+pins.SLEEP1_N = "VCXO_EN"
 pins.I2S_RX = "I2S_DAC"
 pins.I2S_TX = "PM_I2S_ADC"
 pins.SCL = "I2C_CLK"
@@ -92,6 +99,8 @@ pins.WDOG = "PM_WADOG"
 pins.RESET_N = "SCU:RESET"
 pins.PM_INT = "SCU:PM_INT"
 type = "d1094xx"
+pins.STEREO_VDD = "PMIC:VAUDREGA"
+pins.VDDAUDREGB = "PMIC:VAUDREGA"
 props = { addr = 0x31, revision = 0xEC }
 
 [peripheral.LOUDSPEAKER]
@@ -102,6 +111,9 @@ props = { gain = -700 }
 [peripheral.RF]
 type = "hd155155npeb"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF1",
+	VCCLNA = "PMIC:VRF1",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

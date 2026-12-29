@@ -17,6 +17,9 @@ props = { revision = 0xDB }
 [peripheral.RF]
 type = "hd155165bp"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF2",
+	VCCLNA = "PMIC:VRF2",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

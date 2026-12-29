@@ -16,7 +16,7 @@ pins = { A = "M_10" }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "PMIC:VSIMREGA", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -55,6 +55,8 @@ props = { size = 0x1000000 } # 16 Mb
 [peripheral.LCD0]
 type = "lr38826"
 pins = {
+	VDDIO = "PMIC:VREGMEM2",
+	VCI = "PMIC:VREG1",
 	SCLK = "DISPLAY_CLK",
 	SDI = "DISPLAY_DAT",
 	CS = "DISPLAY_CS",
@@ -64,10 +66,23 @@ pins = {
 
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
+
+[peripheral.IO_CONNECTOR]
+type = "accessory-connector"
+props = { accessory = "none", unplugged = "none" }
+accessories = {
+	none = {},
+	usb-cable = {
+		"PMIC:VBUS" = "USB_PORT:VBUS",
+		"USB_PORT:DPLUS" = "USB_DPLUS",
+		"USB_PORT:DMINUS" = "USB_DMINUS",
+	},
+}
 
 [peripheral.PMIC]
 type = "d1094xx"
+pins.STEREO_VDD = "PMIC:VAUDREGA"
+pins.VDDAUDREGB = "PMIC:VAUDREGA"
 pins.I2S_RX = "PM_I2S_DAC"
 pins.I2S_TX = "PM_I2S_ADC"
 pins.SCL = "I2C_CLK"
@@ -76,6 +91,9 @@ pins.RINGIN = "PM_RINGIN"
 pins.ON_OFF_OUT = ["PM_ON_OFF", "KEYPAD_EXPANDER:PX_IN0"]
 pins.WDOG = "PM_WADOG"
 pins.RF2EN = "PM_RF2_EN"
+pins.SLEEP1_N = "VCXO_EN"
+pins.VREGUSB = "USB_PORT:POWER"
+pins.USBHS1 = "USB_PORT:PULLUP"
 pins.RESET_N = "SCU:RESET"
 pins.PM_INT = "SCU:PM_INT"
 props = { addr = 0x31, revision = 0xDB }
@@ -202,6 +220,9 @@ props = { gain = 2000 }
 [peripheral.RF]
 type = "hd155155npeb"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF1",
+	VCCLNA = "PMIC:VRF1",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

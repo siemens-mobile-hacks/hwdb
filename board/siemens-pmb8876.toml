@@ -6,9 +6,13 @@ platform = "siemens"
 [soc]
 type = "pmb8876"
 
+[peripheral.USB_SUPPLY]
+type = "voltage-source"
+props = { voltage = 3100 }
+
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS" }
+pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS", POWER = "USB_SUPPLY:OUT" }
 
 [gpio.pull-resistors]
 I2C_SCL = 1

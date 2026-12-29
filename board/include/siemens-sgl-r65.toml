@@ -11,7 +11,7 @@ props = { revision = 0x05 }
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "PMIC:VSIMREGA", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -37,6 +37,8 @@ props = { size = 0x800000 } # 8 Mb
 [peripheral.LCD0]
 type = "ssd1286"
 pins = {
+	VDDIO = "PMIC:VREG1",
+	VCI = "PMIC:VREG1",
 	CS = "DISPLAY_CS1",
 	RESET = "DISPLAY_RESET",
 }
@@ -45,6 +47,7 @@ pins = {
 pins.VREGUSB = "USB_PORT:POWER"
 pins.USBHS1 = "USB_PORT:PULLUP"
 pins.RF2EN = "PM_RF2_EN"
+pins.SLEEP1_N = "VCXO_EN"
 pins.I2S_RX = "PM_I2S_DAC"
 pins.I2S_TX = "PM_I2S_ADC"
 pins.SCL = "I2C_CLK"
@@ -55,6 +58,8 @@ pins.WDOG = "PM_WADOG"
 pins.RESET_N = "SCU:RESET"
 pins.PM_INT = "SCU:PM_INT"
 type = "d1094xx"
+pins.STEREO_VDD = "PMIC:VAUDREGA"
+pins.VDDAUDREGB = "PMIC:VAUDREGA"
 props = { addr = 0x31, revision = 0xDB }
 
 [peripheral.LOUDSPEAKER]

@@ -1,0 +1,15 @@
+# The LDO N4800 (LP3985ITLX-2.9) supplies the memory card.
+[peripheral.MMC_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "MMC_VCC_EN" }
+props = { voltage = 2900 }
+
+[peripheral.SD_SLOT]
+type = "sd-slot"
+pins = {
+	CLK = "MMCI_CLK",
+	CMD = "MMCI_CMD",
+	DAT0 = "MMCI_DAT0",
+	POWER = "MMC_LDO:VOUT",
+	CD = "MMC_CD",
+}

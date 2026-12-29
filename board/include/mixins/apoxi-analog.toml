@@ -9,14 +9,16 @@ type = "voltage-divider"
 props = { top = 390000, bottom = 100000 }
 pins = { IN = "BATTERY:VBAT", OUT = "M_8" }
 
-[peripheral.VCXO_EN_SUPPLY]
-type = "voltage-source"
+# The output driver of the VCXO_EN pin of the SoC. The level is fitted to the firmware table.
+[peripheral.VCXO_EN_DRIVER]
+type = "ldo"
+pins = { VIN = "PMIC:SW", EN = "VCXO_EN" }
 props = { voltage = 1800 }
 
 [peripheral.BATT_TEMP_PULL_UP]
 type = "resistor"
 props = { value = 22000 }
-pins = { A = "VCXO_EN_SUPPLY:OUT", B = "M_0" }
+pins = { A = "VCXO_EN_DRIVER:VOUT", B = "M_0" }
 
 # Inside the battery; r25 and beta are fitted to the firmware table
 [peripheral.BATT_TEMP]

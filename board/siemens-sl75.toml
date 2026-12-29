@@ -25,6 +25,8 @@ props = { gain = -850 }
 [peripheral.LCD0]
 type = "l2f50333t"
 pins = {
+	VDDIO = "PMIC:VREGMEM1",
+	VCI = "PMIC:VREG1",
 	CS = "DIF_CS1",
 	CD = "DIF_CD",
 	WR = "DIF_WR",

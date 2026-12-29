@@ -1,6 +1,14 @@
+# The charge pump N5400 (LM2770) supplies the core. The chip selects 1.2 V or 1.5 V itself.
+[peripheral.GPU_CORE_SUPPLY]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "MM_EN", VSEL = "GPU:GPIOC0" }
+props = { voltage = 1200, voltage-high = 1500 }
+
 [peripheral.GPU]
 type = "w218x"
 pins = {
+	VDDC = "GPU_CORE_SUPPLY:VOUT",
+	VDDR1 = "PMIC:VREG3",
 	RESETB = "DIF_RESET",
 	CSB = "DIF_CS2",
 	WEB = "DIF_WR",
@@ -38,7 +46,12 @@ pins = {
 }
 props = { id = 0x00671D, has-vertical-write = false }
 
-# CIF_PD enables the DVDD_CAMERA LDO, which also feeds the I2C pull-ups.
+# The camera LDO (LP3985ITLX-2.9) also feeds the I2C pull-ups.
+[peripheral.CAMERA_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "CIF_PD" }
+props = { voltage = 2900 }
+
 [peripheral.CAMERA]
 type = "mt9m111"
 pins = {
@@ -49,10 +62,10 @@ pins = {
 	LINE_VALID = "GPU:VIP0HREF",
 	FRAME_VALID = "GPU:VIP0VSYNC",
 	"DOUT[0..7]" = "GPU:VIP0DATA[0..7]",
-	VDD = "CIF_PD",
+	VDD = "CAMERA_LDO:VOUT",
 }
 props = { addr = 0x5D }
 
 [gpio.pull-resistors]
-"GPU:SCL" = "CIF_PD"
-"GPU:SDA" = "CIF_PD"
+"GPU:SCL" = "CAMERA_LDO:VOUT"
+"GPU:SDA" = "CAMERA_LDO:VOUT"

@@ -61,6 +61,15 @@ pins = {
 	"D[0..15]" = "A_LCD_PIXEL_[0..15]",
 }
 
+[peripheral.BATTERY]
+type = "battery"
+props = { voltage = 3700 }
+
+[peripheral.CAMERA_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "A_CAMERA_ON" }
+props = { voltage = 2800 }
+
 # MAIN diagram sheet 3: the camera module sits in X2201; the LDO N3225 (LP1986) supplies it while A_CAMERA_ON
 # (UWIRE.CS3) is high, R1000-R1003 (0 Ohm) join its I2C to the OMAP bus, R3014 (100 Ohm) passes CAM.EXCLK. The SX1
 # Symbian driver also knows Panasonic and Fujitsu modules; the board carries the Toshiba one.
@@ -82,7 +91,7 @@ pins = {
 	DOUT6 = "A_CAMERA_DATA6",
 	DOUT7 = "A_CAMERA_DATA7",
 	RESET = "A_CAMERA_RESET",
-	DVDD = "A_CAMERA_ON",
+	DVDD = "CAMERA_LDO:VOUT",
 }
 props = { addr = 0x3C }
 
@@ -101,7 +110,7 @@ pins = { VCC = "SOF_VDD_USB", NOE = "A_USB_ON", A = "A_USB_PUEN", Y = "USB_PORT:
 # MMI diagram sheets 1 and 3: USB.DP and USB.DM reach the board connector X1100 as A_USB_DPLUS and A_USB_DMINUS.
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "A_USB_DPLUS", DMINUS = "A_USB_DMINUS", POWER = "SOF_VDD_USB", VBUS = "MODEM:VDD_CHARGE" }
+pins = { POWER = "SOF_VDD_USB" }
 
 # Service manual L2.5e sections 5.4.1.1 and 7.6.1: pin 1 (POWER) of the IO connector feeds VDD_CHARGE of the modem
 # power supply ASIC, which takes a 3.6 to 5.4 V supply as a USB host; the modem reports the cable as ^SACD. The same
@@ -112,7 +121,11 @@ type = "accessory-connector"
 props = { accessory = "usb-cable", unplugged = "none" }
 accessories = {
 	none = {},
-	usb-cable = { "MODEM:VDD_CHARGE" = 1 },
+	usb-cable = {
+		"MODEM:VDD_CHARGE" = "USB_PORT:VBUS",
+		"USB_PORT:DPLUS" = "USB_DP",
+		"USB_PORT:DMINUS" = "USB_DM",
+	},
 	headset-stereo = {
 		"MODEM:HEADSET" = 1,
 		"HEADSET:A" = "PMIC:STEREO1",
@@ -202,12 +215,17 @@ type = "speaker"
 pins = { A = "PMIC:MONO1", B = "PMIC:MONO2" }
 props = { gain = -2100 }
 
+# SAL_VDD_SIM comes from the PMIC D2802. Its register for this regulator is not known.
+[peripheral.SIM_SUPPLY]
+type = "voltage-source"
+props = { voltage = 2850 }
+
 # Service manual L2.5e section 7.7 and MAIN diagram sheet 7: the E-GOLD+ drives the SIM card X2421 directly through
 # CCRST and CCCLK (330 Ohm each) and CCIO; R2410 pulls CCIO up to SAL_VDD_SIM with 4.7 kOhm (the service manual
 # says 10 kOhm).
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "MODEM:CCRST", CLK = "MODEM:CCLK", IO = "MODEM:CCIO" }
+pins = { VCC = "SIM_SUPPLY:OUT", RST = "MODEM:CCRST", CLK = "MODEM:CCLK", IO = "MODEM:CCIO" }
 
 # The key positions [KB.R, KB.C] are those of the keymap the SX1 kernel keeps in RAM (24 keys) and of the Linux
 # board-sx1.c keymap, which agree with the schematics: the main keys on MMI diagram sheet 1 (KEY_APP and SHIFT are

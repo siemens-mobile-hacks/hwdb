@@ -5,6 +5,7 @@ audio-script = "C81"
 extends = "include/siemens-sg2-x75.toml"
 mixins = [
 	"include/mixins/siemens-accessory-nano.toml",
+	"include/mixins/siemens-x75-mmc.toml",
 	"include/mixins/siemens-x75-w218x.toml",
 ]
 

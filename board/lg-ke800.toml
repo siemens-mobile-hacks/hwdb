@@ -11,12 +11,26 @@ patterns = [
 [soc]
 props = { revision = 0x10 }
 
+# The LDO BH29FB1WHFV supplies the memory card.
+[peripheral.CARD_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "TF_PWR_EN" }
+props = { voltage = 2900 }
+
 [peripheral.SD_SLOT]
-pins.POWER = "TF_PWR_EN"
+pins.POWER = "CARD_LDO:VOUT"
+
+# U705 (BH28FB1WHFV)
+[peripheral.LCD_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "PMIC:VINT" }
+props = { voltage = 2800 }
 
 [peripheral.LCD0]
 type = "r63400"
 pins = {
+	VDDIO = "PMIC:VINT",
+	VCI = "LCD_LDO:VOUT",
 	CS = "DIF_CS1",
 	CD = "DIF_CD",
 	WR = "DIF_WR",
@@ -25,7 +39,7 @@ pins = {
 props = { rotation = 0 }
 
 [peripheral.PMIC]
-pins = { LUSB = "USB_PORT:POWER", PULLUP = "USB_PORT:PULLUP", INTOUT = "SCU:PM_INT" }
+pins = { VUSB = "USB_PORT:POWER", PULLUP = "USB_PORT:PULLUP", INTOUT = "SCU:PM_INT" }
 
 [peripheral.RECEIVER]
 type = "speaker"
@@ -44,7 +58,6 @@ type = "speaker"
 
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS", VBUS = "PMIC:VBUS" }
 
 [peripheral.IO_CONNECTOR]
 type = "accessory-connector"
@@ -52,7 +65,13 @@ props = { accessory = "data-cable", unplugged = "none" }
 accessories = {
 	none = { JACK_DETECT = 1, CTS_0 = 1 },
 	data-cable = { JACK_DETECT = 1, CTS_0 = 0 },
-	usb-cable = { JACK_DETECT = 1, CTS_0 = 1, "PMIC:VBUS" = 1 },
+	usb-cable = {
+		JACK_DETECT = 1,
+		CTS_0 = 1,
+		"PMIC:VBUS" = "USB_PORT:VBUS",
+		"USB_PORT:DPLUS" = "USB_DPLUS",
+		"USB_PORT:DMINUS" = "USB_DMINUS",
+	},
 	headset-stereo = {
 		JACK_DETECT = 0,
 		CTS_0 = 1,
@@ -65,6 +84,8 @@ accessories = {
 [peripheral.AMP]
 type = "lm4946"
 pins = {
+	VDD = "BATTERY:VBAT",
+	I2CSPI_VDD = "PMIC:VSIM2",
 	SCL = "SCL",
 	SDA = "SDA",
 	"MONO_IN+" = "EP_PA1",

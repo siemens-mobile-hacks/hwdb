@@ -68,16 +68,19 @@ pins = { BAT = "BATTERY:VBAT", HDQ = ["GAUGE_TX_BUFFER:Y", "GAUGE_RX_BUFFER:A"] 
 # Sheet 21: D2100 NC7WZ126. IRDA_EN connects UART3 to the gauge and shuts the IrDA transceiver down.
 [peripheral.GAUGE_TX_BUFFER]
 type = "tristate-buffer"
-pins = { A = "IRDA_TXD", OE = "PMIC:MPP1" }
+pins = { VCC = "PMIC:VREG_MSMP", A = "IRDA_TXD", OE = "PMIC:MPP1" }
 
 [peripheral.GAUGE_RX_BUFFER]
 type = "tristate-buffer"
-pins = { OE = "PMIC:MPP1", Y = "IRDA_RXD" }
+pins = { VCC = "PMIC:VREG_MSMP", OE = "PMIC:MPP1", Y = "IRDA_RXD" }
 
 # Sheet 5: D500.
 [peripheral.RF]
 type = "rtr6250"
 pins = {
+	VDDM = "PMIC:VREG_MSMP",
+	VDDA1 = "PMIC:VREG_RFTX",
+	VDDA14 = "PMIC:VREG_SYNT",
 	SBCK = "SBCK",
 	SBST = "SBST",
 	SBDT = "SBDT",
@@ -145,17 +148,25 @@ pins = { A = "HKAIN3" }
 # Sheet 15. The PMIC on sheet 13 shifts the levels of the card signals.
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "PMIC:MPP6", CLK = "PMIC:MPP10", IO = "PMIC:MPP12" }
+pins = { VCC = "PMIC:VREG_RUIM", RST = "PMIC:MPP6", CLK = "PMIC:MPP10", IO = "PMIC:MPP12" }
 
 # Sheet 22: D2200 NC7SZ08.
 [peripheral.LCD_RESET_GATE]
 type = "and-gate"
 pins = { A = "RESOUT_N_EBI1", B = "PMIC:MPP2", Y = "LCD:RESET" }
 
+# Sheet 22: N2201 (LP3985ITLX-2.9).
+[peripheral.LCD_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "LCD_EN" }
+props = { voltage = 2900 }
+
 # Sheet 22.
 [peripheral.LCD]
 type = "s1d19xxx"
 pins = {
+	VDDIO = "PMIC:VREG_MSME",
+	VCI = "LCD_LDO:VOUT",
 	CS = "LCD2_CS_N",
 	CD = "A2_20",
 	RD = "OE2_N",

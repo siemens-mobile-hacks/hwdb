@@ -8,6 +8,8 @@ mixins = ["include/mixins/siemens-headset-mic.toml"]
 [peripheral.LCD0]
 type = "jbt6k71"
 pins = {
+	VDDIO = "PMIC:VREG1",
+	VCI = "PMIC:VREG3",
 	CS = "DIF_CS1",
 	CD = "DIF_CD",
 	WR = "DIF_WR",
@@ -18,6 +20,8 @@ props = { rotation = 180 }
 
 [peripheral.PMIC]
 type = "d1094xx"
+pins.STEREO_VDD = "PMIC:VAUDREGA"
+pins.VDDAUDREGB = "PMIC:VAUDREGA"
 pins.LINEA = "EP_P1"
 pins.LINEB = "EP_N1"
 pins.I2S_RX = "I2S_DAC"
@@ -26,6 +30,12 @@ pins.SCL = "I2C_CLK"
 pins.SDA = "I2C_DAT"
 props = { addr = 0x31, revision = 0xAA }
 
+# The LDO N4800 (LP3985ITLX-2.9) supplies the memory card.
+[peripheral.MMC_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "MMC_VCC_EN" }
+props = { voltage = 2900 }
+
 [peripheral.SD_SLOT]
 type = "sd-slot"
 props = { cd-pull-up = true, cd-active-high = true }
@@ -33,7 +43,7 @@ pins = {
 	CLK = "MMCI_CLK",
 	CMD = "MMCI_CMD",
 	DAT0 = "MMCI_DAT0",
-	POWER = "MMC_VCC_EN",
+	POWER = "MMC_LDO:VOUT",
 	CD = "MMC_CD",
 }
 
@@ -44,8 +54,14 @@ props = { gain = -250 }
 
 [peripheral.FM]
 type = "tea5761uk"
-pins = { SCL = "I2C_CLK", SDA = "I2C_DAT", VAFL = "EP_P1", VAFR = "EP_N1" }
+pins = { VCCA = "PMIC:VREG3", VCCD = "PMIC:VREG3", SCL = "I2C_CLK", SDA = "I2C_DAT", VAFL = "EP_P1", VAFR = "EP_N1" }
 props = { addr = 0x10 }
+
+# The LDO N3500 (LP3985ITLX-2.9) supplies the camera.
+[peripheral.CAMERA_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "CIF_PD" }
+props = { voltage = 2900 }
 
 # Camera socket: CIF_PD enables the DVDD_CAMERA LDO, CLKOUT2 is the sensor XCLK (E71 schematic "Camera Interface").
 [peripheral.CAMERA]
@@ -65,7 +81,7 @@ pins = {
 	D5 = "CAM_DAT5",
 	D6 = "CAM_DAT6",
 	D7 = "CAM_DAT7",
-	DVDD = "CIF_PD",
+	DVDD = "CAMERA_LDO:VOUT",
 }
 props = { addr = 0x30 }
 

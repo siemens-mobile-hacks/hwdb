@@ -4,8 +4,13 @@ model = "KE820"
 extends = "include/lg-sg2-sibley.toml"
 mixins = ["include/mixins/lg-sg2-usb.toml"]
 
+# Q1 (NTJD4105C) switches VMMC to the memory card.
+[peripheral.CARD_SWITCH]
+type = "power-switch"
+pins = { VIN = "PMIC:VMMC", EN = "TF_PWR_EN" }
+
 [peripheral.SD_SLOT]
-pins.POWER = "TF_PWR_EN"
+pins.POWER = "CARD_SWITCH:VOUT"
 pins.CD = "TF_DETECT"
 
 [gpio.pull-resistors]

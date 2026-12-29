@@ -12,11 +12,14 @@ pins = { A = "M_10" }
 
 [peripheral.LCD0]
 type = "lr38826"
+pins = { VDDIO = "PMIC:VREGMEM2", VCI = "PMIC:VREG1" }
 
 [peripheral.RF]
 type = "pmb6270"
 # The schematic inverts both I/Q pairs.
 pins = {
+	VDDDIG = "PMIC:VRF2",
+	VDDREG = "PMIC:VRF1",
 	CLK = "RF_CLK",
 	DA = "RF_DATA",
 	EN = "RF_STR",

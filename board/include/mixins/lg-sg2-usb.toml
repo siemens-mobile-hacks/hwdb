@@ -1,9 +1,8 @@
 [peripheral.PMIC]
-pins = { LUSB = "USB_PORT:POWER", PULLUP = "USB_PORT:PULLUP", INTOUT = "SCU:PM_INT" }
+pins = { VUSB = "USB_PORT:POWER", PULLUP = "USB_PORT:PULLUP", INTOUT = "SCU:PM_INT" }
 
 [peripheral.USB_PORT]
 type = "usb-slave-port"
-pins = { DPLUS = "USB_DPLUS", DMINUS = "USB_DMINUS", VBUS = "PMIC:VBUS" }
 
 [peripheral.IO_CONNECTOR]
 type = "accessory-connector"
@@ -11,7 +10,12 @@ props = { accessory = "data-cable", unplugged = "none" }
 accessories = {
 	none = { CTS_0 = 1 },
 	data-cable = { CTS_0 = 0 },
-	usb-cable = { CTS_0 = 1, "PMIC:VBUS" = 1 },
+	usb-cable = {
+		CTS_0 = 1,
+		"PMIC:VBUS" = "USB_PORT:VBUS",
+		"USB_PORT:DPLUS" = "USB_DPLUS",
+		"USB_PORT:DMINUS" = "USB_DMINUS",
+	},
 }
 
 [gpio.pull-resistors]

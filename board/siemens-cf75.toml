@@ -17,6 +17,7 @@ props = { vid = 0x0001, pid = 0x227E, pid2 = 0x2230, pid3 = 0x2200 }
 # The panel is on the flip; the stock firmware drives it as an S6B33B2 (display code 9) with a 128x160 window from X=2.
 [peripheral.LCD0]
 type = "s6b33b2"
+pins = { VDDIO = "PMIC:VREGMEM2", VCI = "PMIC:VREG1" }
 props = {
 	width = 128,
 	height = 160,
@@ -32,6 +33,9 @@ pins = { CLOSED = "CLAM_SW1" }
 [peripheral.RF]
 type = "hd155165bp"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF2",
+	VCCLNA = "PMIC:VRF2",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

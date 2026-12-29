@@ -1,6 +1,8 @@
 [peripheral.GIMMICK]
 type = "s1d13716"
 pins = {
+	COREVDD = "PMIC:VREGMEM2",
+	HIOVDD = "PMIC:VREG1",
 	HSCLK = "CIF_CLK",
 	HSDI = "CIF_MTSR",
 	HSDO = "CIF_MRST",

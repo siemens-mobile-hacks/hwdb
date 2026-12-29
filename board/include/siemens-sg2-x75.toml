@@ -10,6 +10,8 @@ props = { revision = 0x10 }
 [peripheral.BT]
 type = "brf6150"
 pins = {
+	VDD_IN = "PMIC:VRF3",
+	VDD_IO = "PMIC:VREG3",
 	NSHUT_DOWN = "PMIC:OUTPORT",
 	CTS_HCI = "BT_RTS",
 	RTS_HCI = "BT_CTS",
@@ -21,7 +23,7 @@ pins = {
 
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
-pins = { RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
+pins = { VCC = "PMIC:VSIMREGA", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -59,6 +61,8 @@ props = { size = 0x1000000 } # 16 Mb
 [peripheral.LCD0]
 type = "ssd1286"
 pins = {
+	VDDIO = "PMIC:VREG1",
+	VCI = "PMIC:VREG1",
 	CS = "DIF_CS1",
 	CD = "DIF_CD",
 	WR = "DIF_WR",
@@ -71,7 +75,9 @@ pins.WDOG = "PM_WADOG"
 pins.RESET_N = "SCU:RESET"
 pins.VREGUSB = "USB_PORT:POWER"
 pins.USBHS1 = "USB_PORT:PULLUP"
+pins.POWER_ON = "PMIC:RF3EN"
 pins.RF2EN = "PM_RF2_EN"
+pins.SLEEP1_N = "VCXO_EN"
 pins.PM_INT = "SCU:PM_INT"
 pins.I2S_RX = "I2S2_TX"
 pins.I2S_TX = "I2S2_RX"
@@ -80,23 +86,18 @@ pins.SDA = "I2C_DAT"
 pins.RINGIN = "PM_RINGIN"
 pins.ON_OFF_OUT = "KP_IN0"
 type = "d1094xx"
+pins.STEREO_VDD = "PMIC:VAUDREGA"
+pins.VDDAUDREGB = "PMIC:VAUDREGA"
 pins.LINEA = "EP_PA2"
 pins.LINEB = "EP_PA1"
 props = { addr = 0x31, revision = 0xED }
 
-[peripheral.SD_SLOT]
-type = "sd-slot"
-pins = {
-	CLK = "MMCI_CLK",
-	CMD = "MMCI_CMD",
-	DAT0 = "MMCI_DAT0",
-	POWER = "MMC_VCC_EN",
-	CD = "MMC_CD",
-}
-
 [peripheral.RF]
 type = "hd155153np"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF1",
+	VCCLNA = "PMIC:VRF2",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",

@@ -7,6 +7,8 @@ extends = "include/siemens-sg2-elka.toml"
 [peripheral.LCD0]
 type = "l2f50333t"
 pins = {
+	VDDIO = "PMIC:VREG1",
+	VCI = "PMIC:VREG1",
 	CS = "DIF_CS1",
 	CD = "DIF_CD",
 	WR = "DIF_WR",
@@ -20,6 +22,8 @@ props = {
 
 [peripheral.PMIC]
 type = "d1094xx"
+pins.STEREO_VDD = "PMIC:VAUDREGA"
+pins.VDDAUDREGB = "PMIC:VAUDREGA"
 pins.LINEA = "EP_PA2"
 pins.LINEB = "EP_PA1"
 pins.I2S_RX = "I2S2_TX"
@@ -40,6 +44,9 @@ pins = { A = "EP_P1", B = "EP_N1" }
 [peripheral.RF]
 type = "hd155165bp"
 pins = {
+	VCCVCXO = "PMIC:VRF1",
+	VCCIFSYN = "PMIC:VRF2",
+	VCCLNA = "PMIC:VRF2",
 	CLK = "RF_CLK",
 	SDATA = "RF_DATA",
 	LE = "RF_STR",
