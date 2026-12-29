@@ -26,6 +26,11 @@ my %ICACHE_SIZES = (
 	"16K"	=> 16,
 );
 
+my %CPU_EXTENSIONS = (
+	JAZELLE	=> "has_jazelle",
+	MOVE	=> "has_move",
+);
+
 # The SoC tables in hw/ifx/soc/pmb887x.
 sub generate {
 	my ($qemu_root, @cpus) = @_;
@@ -184,6 +189,10 @@ sub genChip {
 
 	$str .= "const Pmb887xChip ${cpu}_chip = {\n";
 	$str .= sprintf("\t.icache_kb = %d,\n", $icache);
+	for my $extension (@{$cpu_meta->{soc}->{cpu_extensions} // []}) {
+		my $field = $CPU_EXTENSIONS{$extension} or die "Invalid .cpu_extensions in $cpu.cfg: $extension";
+		$str .= "\t.$field = true,\n";
+	}
 	$str .= sprintf("\t.chip_id = 0x%04X,\n", parseAnyInt(socValue($cpu_meta, "chip_id", 1)->[0]));
 	$str .= sprintf("\t.default_revision = 0x%02X,\n", parseAnyInt(socValue($cpu_meta, "default_rev", 1)->[0]));
 	$str .= sprintf("\t.default_uid = { 0x%08X, 0x%08X, 0x%08X },\n", @uid);

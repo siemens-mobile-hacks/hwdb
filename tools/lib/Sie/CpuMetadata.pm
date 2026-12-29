@@ -361,7 +361,7 @@ sub loadCPU {
 			my ($key, $version) = split("\t", $line);
 			die "Invalid DSP hardware version: $line" if !defined($version);
 			$self->{dsp_hardware_version} = parseAnyInt($version);
-		} elsif ($line =~ /^\.(width|cpu|icache|chip_id|default_rev|default_uid|sram|sram_mirrors|xbus_ram|brom)\s+(.+)$/) {
+		} elsif ($line =~ /^\.(width|cpu|cpu_extensions|icache|chip_id|default_rev|default_uid|sram|sram_mirrors|xbus_ram|brom)\s+(.+)$/) {
 			die "Duplicate .$1: $line" if exists $self->{soc}->{$1};
 			$self->{soc}->{$1} = [split(/\s+/, $2)];
 		} elsif ($line =~ /^\.irq_controller\s+(\w+)\s+(\S+)$/) {
