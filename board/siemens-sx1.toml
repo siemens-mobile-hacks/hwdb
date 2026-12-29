@@ -152,6 +152,7 @@ props = { frequency = 18359000 }
 
 # Service manual L2.5e section 5.5 (UART inter-processor interface) and MMI diagram sheet 3: the E-GOLD+ modem D2300
 # talks to UART2 through M_IPC_TX (R9), A_IPC_TX (V6), M_IPC_RTS (Y5) and A_IPC_RTS (W5, through R3011).
+# Its SSC is the slave of McBSP2, and M_PCM_SYNC (GPIO0) starts each block of PCM samples.
 [peripheral.MODEM]
 type = "sx1-modem"
 pins = {
@@ -159,7 +160,18 @@ pins = {
 	RXD = "A_IPC_TX",
 	RTS = "M_IPC_RTS",
 	CTS = "A_IPC_RTS",
+	SSCCLK = "A_SCLK",
+	MTSR = "A_MT",
+	MRST = "A_MR",
+	PCM_SYNC = "M_PCM_SYNC",
 }
+
+# MAIN diagram sheet 7: the microphone of the phone reaches only the E-GOLD+. The gain stands for the microphone
+# amplifier of the modem too; not measured.
+[peripheral.MICROPHONE]
+type = "microphone"
+pins = { A = "MODEM:MICP1", B = "MODEM:MICN1" }
+props = { gain = 0 }
 
 # Service manual L2.5e and the SX1 diagram set: the power supply and audio ASIC D2802 (Salzburg) takes the I2S stream of
 # McBSP1. The modem controls it over M_I2C_CLK and M_I2C_DATA and plays tones on RINGIN. MONO1 and MONO2 drive the
@@ -171,6 +183,8 @@ pins = {
 	TWI_CLK = "MODEM:SCL",
 	TWI_DATA = "MODEM:SDA",
 	RING_IN = "MODEM:RINGIN",
+	AUDI_B1 = "MODEM:EPN2",
+	AUDI_B2 = "MODEM:EPP2",
 }
 
 # The highest volume of the modem profiles plays a full-scale signal without clipping; not measured.
