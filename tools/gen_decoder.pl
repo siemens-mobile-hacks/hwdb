@@ -14,7 +14,8 @@ my $all_peripherals = $cpu_meta->getAllPeripherals();
 my @cpu_metadata = map { Sie::CpuMetadata->new($_) } @{Sie::CpuMetadata::getCpus()};
 my %dsp_definitions;
 
-for my $meta (@cpu_metadata) {
+# The only DSP family with a QEMU model.
+for my $meta (grep { ($_->{dsp_family} // "") eq "ifx-teak" } @cpu_metadata) {
 	for my $module (values %{$meta->dspModules()}) {
 		$dsp_definitions{$module->{definition}} = $module;
 	}

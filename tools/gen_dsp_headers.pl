@@ -7,13 +7,16 @@ use lib dirname(__FILE__).'/lib';
 use Sie::CpuMetadata;
 use Sie::Utils;
 
+# The only DSP family with a QEMU model.
+my $QEMU_DSP_FAMILY = "ifx-teak";
+
 die "Usage: $0 FAMILY OUT_DIR | --qemu REGS_HEADER\n" if @ARGV != 2;
 my $qemu = $ARGV[0] eq '--qemu';
 my ($family, $output_dir) = $qemu ? (undef, undef) : @ARGV;
 my $qemu_regs_header = $qemu ? $ARGV[1] : undef;
 
-my @cpus = sort(grep { $qemu || Sie::CpuMetadata->new($_)->{family} eq $family } @{Sie::CpuMetadata::getCpus()});
-my @cpu_metadata = map { Sie::CpuMetadata->new($_) } @cpus;
+my @cpu_metadata = grep { $qemu ? ($_->{dsp_family} // "") eq $QEMU_DSP_FAMILY : $_->{family} eq $family }
+	map { Sie::CpuMetadata->new($_) } sort @{Sie::CpuMetadata::getCpus()};
 my ($register_header, $cpu_register_headers) = genRegisterHeaders(\@cpu_metadata, !$qemu, $qemu);
 
 if ($qemu) {
