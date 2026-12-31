@@ -17,6 +17,8 @@ my $qemu_regs_header = $qemu ? $ARGV[1] : undef;
 
 my @cpu_metadata = grep { $qemu ? ($_->{dsp_family} // "") eq $QEMU_DSP_FAMILY : $_->{family} eq $family }
 	map { Sie::CpuMetadata->new($_) } sort @{Sie::CpuMetadata::getCpus()};
+# The registers follow the module order of the newest CPU.
+@cpu_metadata = reverse @cpu_metadata if $qemu;
 my ($register_header, $cpu_register_headers) = genRegisterHeaders(\@cpu_metadata, !$qemu, $qemu);
 
 if ($qemu) {
@@ -158,6 +160,27 @@ sub isVersioned {
 	return $module->{definition} =~ /v[0-9]+$/;
 }
 
+# The versions with another register map than the first one.
+sub getOwnMapModules {
+	my ($cpu_metadata) = @_;
+	my %definitions = map { $_->{definition} => $_ } map { getDspModules($_) } @$cpu_metadata;
+	my %first_maps;
+	my %modules;
+	for my $definition (sort keys %definitions) {
+		my $module = $definitions{$definition};
+		my $map = getRegisterMap($module);
+		$first_maps{$module->{base_name}} //= $map;
+		$modules{$definition} = $module if $map ne $first_maps{$module->{base_name}};
+	}
+	return \%modules;
+}
+
+sub getRegisterMap {
+	my ($module) = @_;
+	my $regs = $module->{regs};
+	return join(",", map { "$_:$regs->{$_}->{start}:$regs->{$_}->{end}:$regs->{$_}->{step}" } sort keys %$regs);
+}
+
 sub isSameRegister {
 	my ($left, $right) = @_;
 	return $left->{start} == $right->{start} && $left->{end} == $right->{end} && $left->{step} == $right->{step};
@@ -243,7 +266,8 @@ sub genRegisterHeaders {
 	my %all_names;
 	my @all_order;
 	my %versions;
-	for my $module (map { getDspModules($_) } @$cpu_metadata) {
+	my $own_map_modules = $qemu_output ? getOwnMapModules($cpu_metadata) : {};
+	for my $module (grep { !$own_map_modules->{$_->{definition}} } map { getDspModules($_) } @$cpu_metadata) {
 		$versions{$module->{name}}->{$module->{definition}} = $module if isVersioned($module);
 	}
 
@@ -251,7 +275,7 @@ sub genRegisterHeaders {
 		my $cpu = $cpu_meta->{name};
 		my %defines;
 		my @order;
-		my @modules = getDspModules($cpu_meta);
+		my @modules = grep { !$own_map_modules->{$_->{definition}} } getDspModules($cpu_meta);
 		for my $module (@modules) {
 			next if $qemu_output && isVersioned($module);
 			collectRegisterDefines(\%defines, \@order, $module, $absolute);
@@ -315,6 +339,12 @@ sub genRegisterHeaders {
 
 	my $title = $absolute ? "// TeakLite peripheral registers" : "// TeakLite peripheral register offsets";
 	my $common = renderRegisterHeader(\%common_defines, \@common_order, $title);
+	for my $definition (sort keys %$own_map_modules) {
+		my %defines;
+		my @order;
+		collectRegisterDefines(\%defines, \@order, $own_map_modules->{$definition}, 0, $definition);
+		$common .= renderRegisterHeader(\%defines, \@order, "// $definition register offsets");
+	}
 	my %specific;
 	for my $cpu_meta (@$cpu_metadata) {
 		my $cpu = $cpu_meta->{name};

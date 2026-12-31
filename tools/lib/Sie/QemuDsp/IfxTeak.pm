@@ -43,10 +43,9 @@ sub getDspPages {
 
 sub getDspPeripheralMemory {
 	my ($cpu_meta, $module) = @_;
-	my @names = ($module->{name}."_RAM", $module->{base_name}."_RAM");
-	push @names, "DEMODULATOR_RAM" if $module->{definition} eq "BASEBAND";
+	return getDspMemory($cpu_meta, "D", "DEMODULATOR_RAM") if $module->{definition} eq "BASEBAND";
 
-	for my $name (@names) {
+	for my $name ($module->{name}."_RAM", $module->{base_name}."_RAM") {
 		my @matches = grep { $_->{space} eq "D" && $_->{name} eq $name } @{$cpu_meta->dspMemory()};
 		return $matches[0] if @matches == 1;
 	}
@@ -66,13 +65,15 @@ sub genDspConfig {
 	my $var = "dsp_".lc($version);
 	my $program_rom = getDspMemory($cpu_meta, "P", "PROM_FIXED");
 	my $shared_ram = getDspMemory($cpu_meta, "D", "SHARED_RAM");
-	getDspMemory($cpu_meta, "D", "DEMODULATOR_RAM");
 	my $y_ram = getDspMemory($cpu_meta, "D", "YRAM");
 	my @program_pages = getDspPages($cpu_meta, "P", "PROM_PAGE");
 	my @data_pages = getDspPages($cpu_meta, "D", "DROM_PAGE");
-	die "Missing DSP $version ROM pages" if !@program_pages || !@data_pages;
 	# A CPU without a fixed data ROM pages its whole data ROM window.
 	my ($data_fixed) = grep { $_->{space} eq "D" && $_->{name} eq "DROM_FIXED" } @{$cpu_meta->dspMemory()};
+	# A ROM without pages is a single bank.
+	@program_pages = ($program_rom) if !@program_pages;
+	@data_pages = ($data_fixed) if !@data_pages && $data_fixed;
+	die "Missing DSP $version data ROM" if !@data_pages;
 	my $data_rom_base = $data_fixed ? $data_fixed->{base} : $data_pages[0]->{base};
 
 	my $page_mask = getPageMask(max(scalar(@program_pages), scalar(@data_pages)));
@@ -85,9 +86,8 @@ sub genDspConfig {
 
 	my @modules = values %{$cpu_meta->dspModules()};
 	die "Missing DSP $version modules" if !@modules;
-	my $mmio_base = min(map { $_->{base} } @modules);
+	my $mmio_base = min(map { $_->{base} } @modules) & ~0xFF;
 	my $mmio_end = max(map { $_->{base} + $_->{size} } @modules);
-	die "Invalid DSP $version interrupt module base" if $cpu_meta->dspModules()->{INT}->{base} != $mmio_base;
 	$mmio_end = ($mmio_end + 0xFF) & ~0xFF;
 
 	my $str = "static const IfxDspPeripheralConfig ${var}_peripherals[] = {\n";
@@ -122,6 +122,7 @@ sub genDspConfig {
 	$str .= sprintf("\t.program_bank_count = %u,\n", scalar(@program_pages));
 	$str .= sprintf("\t.data_rom_base = 0x%04X,\n", $data_rom_base);
 	$str .= sprintf("\t.data_bank_base = 0x%04X,\n", $data_pages[0]->{base});
+	$str .= sprintf("\t.data_bank_size = 0x%04X,\n", $data_pages[0]->{size});
 	$str .= sprintf("\t.data_bank_count = %u,\n", scalar(@data_pages));
 	$str .= sprintf("\t.shared_base = 0x%04X,\n", $shared_ram->{base});
 	$str .= sprintf("\t.shared_size = 0x%04X,\n", $shared_ram->{size});
