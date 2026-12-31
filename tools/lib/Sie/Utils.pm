@@ -87,6 +87,8 @@ sub qemuModuleRegsVar {
 	return "c166_".lc($module->{name})."_debug_regs" if $module->{qemu_dir} =~ m{^hw/ifx16/};
 	return "c166_debug_regs" if $module->{qemu_dir} eq "target/c166";
 	return "ati_dsp_".lc($module->{name})."_debug_regs" if $module->{qemu_dir} eq "hw/gpu/ati-dsp";
+	# The 16-bit and the 32-bit register map of one module share the directory.
+	return "ifx_".lc($module->{name})."_16_debug_regs" if ($module->{qemu_file} // "") eq "regs-16";
 	return "ifx_".lc($module->{name})."_debug_regs";
 }
 

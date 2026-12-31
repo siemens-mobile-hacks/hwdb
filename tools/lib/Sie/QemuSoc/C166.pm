@@ -64,6 +64,8 @@ sub genChip {
 		push @modules, [
 			cString($name).",",
 			cString($module->{qemu}).",",
+			sprintf("0x%04X,", $module->{type} eq 'IP' ? 0 : $module->{id}),
+			"$module->{width},",
 			cString($module->{clock}).",",
 			"${var}_mmio,",
 			"ARRAY_SIZE(${var}_mmio),",
@@ -179,7 +181,10 @@ sub getRegisters {
 	my ($cpu_meta, $module) = @_;
 	my $placement = $cpu_meta->getPlacement($module);
 	die "No registers of $module->{name} are placed in $cpu_meta->{name}.cfg" if !@$placement;
-	return map { [sprintf("0x%04X,", $_->{offset}), sprintf("0x%04X", $_->{address})] } @$placement;
+	return map {
+		my $size = $_->{region} ? sprintf(", 0x%X", $_->{region}->{end} - $_->{region}->{start}) : "";
+		[sprintf("0x%04X,", $_->{offset}), sprintf("0x%04X", $_->{address}).$size]
+	} @$placement;
 }
 
 1;

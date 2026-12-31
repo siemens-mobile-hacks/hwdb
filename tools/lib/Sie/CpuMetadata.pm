@@ -695,6 +695,7 @@ sub loadModules {
 		$module->{access} //= $soc_width;
 		$self->splitRegisters($module);
 		checkModuleWidth($module);
+		$module->{width} = min($module->{width}, $soc_width);
 	}
 
 	# A block with several instances, or one the SoC marks with .multi, gets register macros that take the base.
