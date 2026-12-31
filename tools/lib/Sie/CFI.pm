@@ -390,6 +390,7 @@ sub parseFlashDump {
 		cr		=> $amd ? 0 : $dump->[5],
 		ehcr	=> $amd ? 0 : $dump->[6],
 		indicator_bits	=> $amd ? $dump->[3] : 0,
+		autoselect_word4	=> $amd ? $dump->[4] : 0,
 		cfi		=> $cfi,
 		pri		=> $pri,
 		cfi_bin	=> substr($lo_bytes, $CFI_ADDR, $cfi->{size}),

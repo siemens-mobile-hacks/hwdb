@@ -36,6 +36,7 @@ for my $info (Sie::CFI::loadFlashes()) {
 		rcr			=> sprintf("0x%04X", $info->{cr}),
 		ecr			=> sprintf("0x%04X", $info->{ehcr}),
 		indicator_bits	=> sprintf("0x%04X", $info->{indicator_bits}),
+		autoselect_word4	=> sprintf("0x%04X", $info->{autoselect_word4}),
 	);
 
 	my @flash_table;

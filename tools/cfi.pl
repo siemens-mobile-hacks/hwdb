@@ -18,6 +18,7 @@ sub printFlashDump {
 	if ($amd) {
 		printf("Sector protection: %04X\n", $info->{lock});
 		printf("Indicator bits: %04X\n", $info->{indicator_bits});
+		printf("Autoselect word 04: %04X\n", $info->{autoselect_word4});
 	} else {
 		printf("Lock status: %04X\n", $info->{lock});
 		printf("CR: %04X\n", $info->{cr});
