@@ -43,6 +43,11 @@ pins = {
 	TWI_INT = "I2C_IRQ",
 }
 
+# Diagram set C60, sheet 9: X191 is the SIM card reader on CCVCC, CCRST, CCCLK and CCIO.
+# The card stays off: the SIM module of the PMB7850 and the SIM regulator of the D0950 have no model.
+[peripheral.SIM_SLOT]
+type = "iso7816-slot"
+
 [gpio.aliases]
 CS0 = "CS_FLASH_1"
 CS1 = "CS_SRAM"
