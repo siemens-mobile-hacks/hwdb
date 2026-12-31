@@ -104,6 +104,14 @@ pins = {
 }
 props = { addr = 0x30 }
 
+[gpio.pull-resistors]
+I2C_2_CLK = "CAMERA_LDO:VOUT"
+I2C_2_DAT = "CAMERA_LDO:VOUT"
+MMCI_CMD = "MMC_LDO:VOUT"
+MMCI_DAT0 = "MMC_LDO:VOUT"
+RF_ANT_DET = "PMIC:VRF2"
+OPEN_CLOSE_SW1 = "PMIC:VREG3"
+
 [gpio.aliases]
 MMCI_DAT1 = "OPEN_CLOSE_SW2"
 DIF_HD = "OPEN_CLOSE_SW1"
@@ -140,7 +148,7 @@ HW_DET_BAND_SEL = 0
 # The stock firmware locks the keys when SW1 is low and SW2 high.
 [peripheral.SLIDER]
 type = "slider-sensor"
-pins = { OPEN = "OPEN_CLOSE_SW2", CLOSED = "OPEN_CLOSE_SW1" }
+pins = { VS = "PMIC:VREG3", OPEN = "OPEN_CLOSE_SW2", CLOSED = "OPEN_CLOSE_SW1" }
 
 [peripheral.KEYPAD_MATRIX]
 keys.BROWSER		= [1, 6]

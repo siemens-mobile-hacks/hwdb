@@ -20,9 +20,18 @@ props = { cd-pull-up = true, cd-active-high = true }
 pins.POWER = "CARD_LDO:VOUT"
 pins.CD = ["TF_DAT3", "TF_DETECT"]
 
+# Hall switch U203 (EM-6681): the output is low while the slider is closed.
+[peripheral.SLIDER]
+type = "slider-sensor"
+pins = { VS = "PMIC:VSIM2", CLOSED = "SLIDE_DETECT" }
+
 [gpio.pull-resistors]
-TXD_0 = 1
-RTS_0 = 1
+TF_CMD = "CARD_LDO:VOUT"
+TF_DAT0 = "CARD_LDO:VOUT"
+TF_DAT1 = "CARD_LDO:VOUT"
+TF_DAT2 = "CARD_LDO:VOUT"
+TXD_0 = "PMIC:VINT"
+RTS_0 = "PMIC:VINT"
 
 [gpio.aliases]
 T_OUT8 = "HEADSET_DETECT"

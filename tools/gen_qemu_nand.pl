@@ -44,6 +44,12 @@ for my $file (sort glob("$dir/*.toml")) {
 	$output .= "\t\t.${_}_us = ".getNumber($file, $part, "$_-us").",\n" for qw(read program erase);
 	my $reset = getValue($file, $part, "reset-us");
 	$output .= "\t\t.reset_${_}_us = ".getNumber($file, $reset, $_).",\n" for qw(ready program erase);
+	my $vcc = getValue($file, $part, "vcc-mv");
+	$output .= "\t\t.vcc = {\n\t\t\t.name = \"VCC\",\n";
+	$output .= "\t\t\t.min_mv = ".getNumber($file, $vcc, "min").",\n";
+	$output .= "\t\t\t.max_mv = ".getNumber($file, $vcc, "max").",\n";
+	$output .= "\t\t\t.absolute_max_mv = ".getNumber($file, $vcc, "absolute-max").",\n";
+	$output .= "\t\t},\n";
 	$output .= "\t},\n";
 }
 $output .= "};\n";

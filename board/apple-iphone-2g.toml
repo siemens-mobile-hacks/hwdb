@@ -5,6 +5,11 @@ model = "iPhone 2G"
 [soc]
 type = "pmb8876"
 
+# SW of the PMB6812 U13 supplies the memory package U1; the PMB6812 is not modelled.
+[peripheral.MEMORY_SUPPLY]
+type = "voltage-source"
+props = { voltage = 1800 }
+
 # M68 radio sheet 3, U1 PF38F1030W0YTQ2 (Intel 251407-010, Table 23).
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -14,6 +19,8 @@ pins = {
 	WE = "EBU_WR",
 	"A[0..20]" = "EBU_A[0..20]",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VCC = "MEMORY_SUPPLY:OUT",
+	VCCQ = "MEMORY_SUPPLY:OUT",
 }
 props = { vid = 0x0089, pid = 0x8862 }
 
@@ -24,6 +31,8 @@ pins = {
 	CE = "EBU_CS1",
 	WE = "EBU_WR",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VDD = "MEMORY_SUPPLY:OUT",
+	VDDQ = "MEMORY_SUPPLY:OUT",
 }
 props = { size = 0x200000 }
 

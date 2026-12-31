@@ -15,6 +15,8 @@ pins = {
 	WE = "WR",
 	"A[0..22]" = "A[1..23]",
 	"DQ[0..15]" = "D[0..15]",
+	VCC = "PMIC:VREG1",
+	VCCQ = "PMIC:VREG1",
 }
 props = { vid = 0x0001, pid = 0x227E, pid2 = 0x2212, pid3 = 0x2200 }
 
@@ -29,6 +31,7 @@ pins = {
 	UB = "BHE",
 	"A[0..19]" = "A[1..20]",
 	"DQ[0..15]" = "D[0..15]",
+	VCC = "PMIC:VREG1",
 }
 props = { size = 0x200000 }
 
@@ -60,8 +63,8 @@ P7_4 = "TX"
 P8_2 = "I2C_IRQ"
 
 [gpio.pull-resistors]
-I2C_CLK = 1
-I2C_DAT = 1
+I2C_CLK = "PMIC:VREG1"
+I2C_DAT = "PMIC:VREG1"
 # Hardware version pins, measured on a C60. P7_12 and P8_14 are low.
 P3_10 = 1
 P7_10 = 1

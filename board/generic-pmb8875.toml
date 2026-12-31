@@ -25,6 +25,10 @@ props = { voltage = 2850 }
 type = "iso7816-slot"
 pins = { VCC = "SIM_SUPPLY:OUT", RST = "CC_RST", CLK = "CC_CLK", IO = "CC_IO" }
 
+[peripheral.MEMORY_SUPPLY]
+type = "voltage-source"
+props = { voltage = 1800 }
+
 [peripheral.FLASH0]
 type = "cfi-flash"
 pins = {
@@ -33,6 +37,8 @@ pins = {
 	WE = "EBU_WR",
 	"A[0..24]" = "EBU_A[0..24]",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VCC = "MEMORY_SUPPLY:OUT",
+	VCCQ = "MEMORY_SUPPLY:OUT",
 }
 props = { vid = 0x0020, pid = 0x8819 }
 
@@ -42,9 +48,13 @@ pins = {
 	CE = "EBU_CS1",
 	WE = "EBU_WR",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VDD = "MEMORY_SUPPLY:OUT",
+	VDDQ = "MEMORY_SUPPLY:OUT",
 }
 props = { size = 0x2000000 } # 32 MiB
 
 [gpio.pull-resistors]
 I2C_SCL = 1
 I2C_SDA = 1
+# The host keeps the serial line high while it sends nothing.
+USART0_RXD = 1

@@ -27,6 +27,8 @@ pins = {
 	WE = "EBU_WR",
 	"A[0..23]" = "EBU_A[0..23]",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VCC = "PMIC:VREGMEM2",
+	VCCQ = "PMIC:VREGMEM2",
 }
 props = { vid = 0x0089, pid = 0x880D }
 
@@ -36,6 +38,8 @@ pins = {
 	CE = "EBU_CS1",
 	WE = "EBU_WR",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VDD = "PMIC:VREGMEM1",
+	VDDQ = "PMIC:VREGMEM2",
 }
 props = { size = 0x1000000 } # 16 Mb
 
@@ -124,8 +128,8 @@ pins = {
 }
 
 [gpio.pull-resistors]
-I2C_SCL = 1
-I2C_SDA = 1
+I2C_SCL = "PMIC:VREG3"
+I2C_SDA = "PMIC:VREG3"
 
 [gpio.aliases]
 DSPOUT0 = "AC_DCD"

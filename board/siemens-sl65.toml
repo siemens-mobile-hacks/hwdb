@@ -27,6 +27,9 @@ pins = {
 	QOUTB_QINB = "BB_QX",
 }
 
+[gpio.pull-resistors]
+RF_ANT_DET = "PMIC:VRF1"
+
 [gpio.aliases]
 # DIF_CS (A6) is left open; the display CS comes from CLKOUT0 (DISP_CS_18).
 DIF_CS = "DISP_CS_NC"

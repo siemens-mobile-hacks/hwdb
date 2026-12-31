@@ -51,7 +51,7 @@ pins = { A = "AMP:MONO+", B = "AMP:MONO-" }
 
 [peripheral.HEADSET_SWITCH]
 type = "audio-switch"
-pins = { NC1 = "AMP:ROUT", NC2 = "AMP:LOUT", SELECT = "HSO_SEL" }
+pins = { VCC = "PMIC:VSIM2", NC1 = "AMP:ROUT", NC2 = "AMP:LOUT", SELECT = "HSO_SEL" }
 
 [peripheral.HEADSET]
 type = "speaker"
@@ -102,6 +102,11 @@ props = { value = 3300 }
 pins = { A = "M_7" }
 
 [gpio.pull-resistors]
+TF_CMD = "CARD_LDO:VOUT"
+TF_DAT0 = "CARD_LDO:VOUT"
+TF_DAT1 = "CARD_LDO:VOUT"
+TF_DAT2 = "CARD_LDO:VOUT"
+RXD_0 = "PMIC:VINT"
 RPWRON = 0
 
 [gpio.aliases]
@@ -130,8 +135,12 @@ I2S2_CLK1 = "WP"
 I2S1_CLK1 = "C_FLASH"
 
 [gpio.inputs]
-SLIDE_OPEN = 1
 TOUCH_CLK = 1
+
+# Hall switch U205 (A3212): the output is low while the slider is closed.
+[peripheral.SLIDER]
+type = "slider-sensor"
+pins = { VS = "PMIC:VINT", CLOSED = "SLIDE_OPEN" }
 
 [peripheral.KEYPAD_MATRIX]
 type = "key-matrix"

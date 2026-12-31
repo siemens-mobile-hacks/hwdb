@@ -23,6 +23,9 @@ pins = {
 	QOUTB_QINB = "BB_QX",
 }
 
+[gpio.pull-resistors]
+RF_ANT_DET = "PMIC:VRF1"
+
 [gpio.inputs]
 # HWID 341
 HW_DET_MOB_TYPE1 = 1

@@ -29,6 +29,9 @@ pins = {
 	QOUTB_QINB = "BB_QX",
 }
 
+[gpio.pull-resistors]
+RF_ANT_DET = "PMIC:VRF2"
+
 [gpio.aliases]
 RF_STR1 = "IR_AC_SEL"
 

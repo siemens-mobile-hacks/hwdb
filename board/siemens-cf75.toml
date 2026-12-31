@@ -28,7 +28,7 @@ props = {
 # Flip Hall switch: the stock firmware uses the main display while CLAM_SW1 is high, the outer one while it is low.
 [peripheral.FLIP]
 type = "slider-sensor"
-pins = { CLOSED = "CLAM_SW1" }
+pins = { VS = "PMIC:VREG3", CLOSED = "CLAM_SW1" }
 
 [peripheral.RF]
 type = "hd155165bp"
@@ -44,6 +44,10 @@ pins = {
 	QOUT_QIN = "BB_Q",
 	QOUTB_QINB = "BB_QX",
 }
+
+[gpio.pull-resistors]
+CLAM_SW1 = "PMIC:VREG3"
+RF_ANT_DET = "PMIC:VRF2"
 
 [gpio.aliases]
 USART1_RXD = "IR_BT_RX"

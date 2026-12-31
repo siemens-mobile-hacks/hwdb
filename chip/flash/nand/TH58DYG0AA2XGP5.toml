@@ -18,3 +18,9 @@ erase-us = 2000
 ready = 6
 program = 10
 erase = 500
+
+# The limits of the 1.8 V devices in the datasheet of the NAND01G-A.
+[vcc-mv]
+min = 1700
+max = 1950
+absolute-max = 2700

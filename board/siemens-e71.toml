@@ -85,6 +85,21 @@ pins = {
 }
 props = { addr = 0x30 }
 
+# E71 schematic: the net of VREGMEM1 supplies the flash too, and the firmware turns VREGMEM2 off.
+[peripheral.FLASH0]
+pins.VCC = "PMIC:VREGMEM1"
+pins.VCCQ = "PMIC:VREGMEM1"
+
+[peripheral.SDRAM]
+pins.VDDQ = "PMIC:VREGMEM1"
+
+[gpio.pull-resistors]
+I2C_2_CLK = "CAMERA_LDO:VOUT"
+I2C_2_DAT = "CAMERA_LDO:VOUT"
+MMCI_CMD = "MMC_LDO:VOUT"
+MMCI_DAT0 = "MMC_LDO:VOUT"
+RF_ANT_DET = "PMIC:VRF2"
+
 [gpio.aliases]
 DIF_HD = "HW_DET_FM_RADIO"
 USIF_TXD_MTSR = "A_FM_STANDBY"

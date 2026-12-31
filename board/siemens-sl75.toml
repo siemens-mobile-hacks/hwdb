@@ -47,6 +47,8 @@ pins = {
 	WE = "EBU_WR",
 	"A[0..23]" = "EBU_A[0..23]",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VCC = "PMIC:VREGMEM2",
+	VCCQ = "PMIC:VREGMEM2",
 }
 props = { vid = 0x0089, pid = 0x880D }
 
@@ -59,6 +61,8 @@ pins = {
 	WE = "EBU_WR",
 	"A[0..23]" = "EBU_A[0..23]",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VCC = "PMIC:VREGMEM2",
+	VCCQ = "PMIC:VREGMEM2",
 }
 props = { vid = 0x0089, pid = 0x8819 }
 
@@ -71,8 +75,13 @@ pins = {
 	WE = "EBU_WR",
 	"A[0..23]" = "EBU_A[0..23]",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VCC = "PMIC:VREGMEM2",
+	VCCQ = "PMIC:VREGMEM2",
 }
 props = { vid = 0x0089, pid = 0x881C }
+
+[gpio.pull-resistors]
+RF_ANT_DET = "PMIC:VRF2"
 
 [gpio.aliases]
 MMCI_DAT1 = "OPEN_CLOSE_SW2"

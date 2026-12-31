@@ -24,6 +24,7 @@ pins = {
 	WP = "RESOUT_N_EBI1",
 	RB = "NAND_FLASH_READY",
 	"IO[0..7]" = "D2_[0..7]",
+	VCC = "PMIC:VREG_MSME",
 }
 props = { model = "TH58DYG0AA2XGP5" }
 
@@ -47,6 +48,8 @@ pins = {
 	"DQ[0..15]" = "D1_[0..15]",
 	"DQ[16..23]" = "EBI1_D[16..23]",
 	"DQ[24..31]" = "A1_[15..22]",
+	VDD = "PMIC:VREG_MSME",
+	VDDQ = "PMIC:VREG_MSME",
 }
 props = { bus-width = 32, rows = 13, columns = 9 }
 
@@ -59,7 +62,7 @@ props = { voltage = 3800 }
 [peripheral.BATTERY_GAUGE]
 type = "bq27000"
 props = { capacity = 1000, charge = 60, temperature = 25 }
-pins = { BAT = "BATTERY:VBAT", HDQ = ["FUEL_GAUGE_TXD", "FUEL_GAUGE_RXD"] }
+pins = { VCC = "BATTERY:VBAT", BAT = "BATTERY:VBAT", HDQ = ["FUEL_GAUGE_TXD", "FUEL_GAUGE_RXD"] }
 
 # Sheet 5: D500.
 [peripheral.RF]
@@ -135,7 +138,7 @@ pins = { VCC = "PMIC:VREG_RUIM", RST = "PMIC:MPP6", CLK = "PMIC:MPP10", IO = "PM
 # Sheet 13: D1301.
 [peripheral.LCD_RESET_GATE]
 type = "and-gate"
-pins = { A = "RESOUT_N_EBI1", B = "PMIC:MPP2", Y = "LCD:RESET" }
+pins = { VCC = "PMIC:VREG_MSME", A = "RESOUT_N_EBI1", B = "PMIC:MPP2", Y = "LCD:RESET" }
 
 # Sheet 19: VREG_LCD.
 [peripheral.LCD_LDO]
@@ -294,26 +297,26 @@ GPIO98 = "MSM_UART1_RFR_N"
 
 [gpio.pull-resistors]
 # Sheet 9: R905, R906, R911, R912 and R914.
-I2C_SDA = 1
-I2C_SCL = 1
-GPIO37 = 1
+I2C_SDA = "PMIC:VREG_MSMP"
+I2C_SCL = "PMIC:VREG_MSMP"
+GPIO37 = "PMIC:VREG_MSMP"
 BACKLIGHT_EN = 0
 GSM_PA_EN = 0
 # Sheet 10: R1003.
-NAND_FLASH_READY = 1
+NAND_FLASH_READY = "PMIC:VREG_MSME"
 # Sheet 11: R1106.
-FUEL_GAUGE_RXD = 1
+FUEL_GAUGE_RXD = "PMIC:VREG_MSMP"
 # Sheet 13: R1306.
 PS_HOLD = 0
 # Sheet 17: R1700.
-BOOT_MODE = 1
+BOOT_MODE = "PMIC:VREG_MSMP"
 # Sheet 19: R2420.
-LCD_EN = 1
+LCD_EN = "PMIC:VREG_MSMP"
 # Sheet 22: R2207, R2233 to R2237 and R2264.
-HALL_SW_CLOSED_N = 1
-KEYSENSE_N0 = 1
-KEYSENSE_N1 = 1
-KEYSENSE_N2 = 1
-KEYSENSE_N3 = 1
-KEYSENSE_N4 = 1
+HALL_SW_CLOSED_N = "PMIC:VREG_MSMP"
+KEYSENSE_N0 = "PMIC:VREG_MSMP"
+KEYSENSE_N1 = "PMIC:VREG_MSMP"
+KEYSENSE_N2 = "PMIC:VREG_MSMP"
+KEYSENSE_N3 = "PMIC:VREG_MSMP"
+KEYSENSE_N4 = "PMIC:VREG_MSMP"
 MMC_CD = 0

@@ -37,11 +37,11 @@ props = {
 
 [peripheral.SPEAKER_SWITCH]
 type = "audio-switch"
-pins = { NC1 = "EP_P1", NC2 = "EP_N1", NO1 = "AMP:MONO+", NO2 = "AMP:MONO-", SELECT = "SPK_RCV_SEL" }
+pins = { VCC = "AMP_LDO:VOUT", NC1 = "EP_P1", NC2 = "EP_N1", NO1 = "AMP:MONO+", NO2 = "AMP:MONO-", SELECT = "SPK_RCV_SEL" }
 
 [peripheral.HEADSET_SWITCH]
 type = "audio-switch"
-pins = { NC1 = "AMP:ROUT", NC2 = "AMP:LOUT", SELECT = "HSO_SEL" }
+pins = { VCC = "PMIC:VSIM2", NC1 = "AMP:ROUT", NC2 = "AMP:LOUT", SELECT = "HSO_SEL" }
 
 [peripheral.SPEAKER]
 type = "speaker"
@@ -87,13 +87,24 @@ type = "lm4946"
 pins = { VDD = "AMP_LDO:VOUT", I2CSPI_VDD = "PMIC:VINT", SCL = "SCL", SDA = "SDA", LIN = "EP_PA1", RIN = "EP_PA2" }
 props = { addr = 0x7D }
 
+# LDO1 of U501 (MAX8645Y)
+[peripheral.SCROLL_LDO]
+type = "ldo"
+pins = { VIN = "BATTERY:VBAT", EN = "SCROLL_EN" }
+props = { voltage = 2800 }
+
 [peripheral.SCROLL]
 # Hall-effect scroll dial: two EM-0611 switches (U601, U602 on the LCD FPCB, fed from V_SCROLL_2.8) under a magnetised wheel, 90 degrees out of phase
 # SCROLL_KEY_A: rising edges captured by CAPCOM1 CC6
 # SCROLL_KEY_B: read as a level
 type = "rotary-encoder"
-pins = { A = "SCROLL_KEY_A", B = "SCROLL_KEY_B" }
+pins = { VDD = "SCROLL_LDO:VOUT", A = "SCROLL_KEY_A", B = "SCROLL_KEY_B" }
 props = { steps = 4 }
+
+# Hall switch U301 (EM-0781): the output is low while the slider is closed.
+[peripheral.SLIDER]
+type = "slider-sensor"
+pins = { VS = "PMIC:VINT", CLOSED = "SLIDE_OPEN" }
 
 [peripheral.HW_VERSION]
 type = "resistor"
@@ -101,10 +112,14 @@ props = { value = 3300 }
 pins = { A = "M_7" }
 
 [gpio.pull-resistors]
+TF_CMD = "CARD_SWITCH:VOUT"
+TF_DAT0 = "CARD_SWITCH:VOUT"
+TF_DAT1 = "CARD_SWITCH:VOUT"
+TF_DAT2 = "CARD_SWITCH:VOUT"
+TF_DAT3 = "CARD_SWITCH:VOUT"
+RXD_0 = "PMIC:VINT"
 RPWRON = 0
-
-[gpio.inputs]
-SLIDE_OPEN = 1
+HSO_SEL = "PMIC:VSIM2"
 
 [gpio.aliases]
 CLKOUT0 = "SLIDE_OPEN"

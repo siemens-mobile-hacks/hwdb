@@ -30,6 +30,9 @@ pins = {
 	QOUTB_QINB = "BB_QX",
 }
 
+[gpio.pull-resistors]
+RF_ANT_DET = "PMIC:VRF1"
+
 [gpio.aliases]
 KP_IN6 = "AC_CLIPIT_DIR"
 I2S1_RX = "LIGHT_PWM3"

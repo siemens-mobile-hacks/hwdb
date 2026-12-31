@@ -18,7 +18,12 @@ pins.CD = "TF_DETECT"
 pins = { CLK = "CLK", DA = "RF_DATA", EN = "EN" }
 
 [gpio.pull-resistors]
-JACK_DETECT = 1
+TF_CMD = "CARD_SWITCH:VOUT"
+TF_DAT0 = "CARD_SWITCH:VOUT"
+TF_DAT1 = "CARD_SWITCH:VOUT"
+TF_DAT2 = "CARD_SWITCH:VOUT"
+TF_DAT3 = "CARD_SWITCH:VOUT"
+JACK_DETECT = "PMIC:VINT"
 C_RPWRON = 0
 
 [gpio.aliases]

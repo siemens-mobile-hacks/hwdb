@@ -21,6 +21,9 @@ type = "resistor"
 props = { value = 100000 }
 pins = { A = "M_10" }
 
+[gpio.pull-resistors]
+RF_ANT_DET = "PMIC:VRF2"
+
 [gpio.aliases]
 DIF_RESET1 = "LCD_RESET"
 TRACEPKT4 = "DB_TRACEPKT4"

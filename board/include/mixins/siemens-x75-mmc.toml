@@ -13,3 +13,7 @@ pins = {
 	POWER = "MMC_LDO:VOUT",
 	CD = "MMC_CD",
 }
+
+[gpio.pull-resistors]
+MMCI_CMD = "MMC_LDO:VOUT"
+MMCI_DAT0 = "MMC_LDO:VOUT"

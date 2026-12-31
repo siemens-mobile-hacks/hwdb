@@ -24,7 +24,11 @@ pins.POWER = "CARD_LDO:VOUT"
 pins.CD = ["TF_DAT3", "TF_DETECT"]
 
 [gpio.pull-resistors]
-JACK_DETECT = 1
+TF_CMD = "CARD_LDO:VOUT"
+TF_DAT0 = "CARD_LDO:VOUT"
+TF_DAT1 = "CARD_LDO:VOUT"
+TF_DAT2 = "CARD_LDO:VOUT"
+JACK_DETECT = "PMIC:VINT"
 RPWRON = 0
 
 [gpio.aliases]

@@ -4,7 +4,7 @@ extends = "lg-sg2.toml"
 # U102 (SN74AUC1G08) ANDs CS0 and CS2 into CE# of PF38F6070M0Y0BE, CS0 drives its A25 (KE770 p. 106, KE800 p. 85, KE970 p. 117).
 [peripheral.U102]
 type = "and-gate"
-pins = { A = "EBU_CS0", B = "EBU_CS2" }
+pins = { VCC = "PMIC:SW", A = "EBU_CS0", B = "EBU_CS2" }
 
 [peripheral.FLASH0]
 type = "cfi-flash"
@@ -16,6 +16,8 @@ pins = {
 	"A[0..24]" = "EBU_A[0..24]",
 	A25 = "EBU_CS0",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VCC = "PMIC:SW",
+	VCCQ = "PMIC:SW",
 }
 
 [peripheral.SDRAM]
@@ -24,6 +26,8 @@ pins = {
 	CE = "EBU_CS1",
 	WE = "EBU_WR",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VDD = "PMIC:SW",
+	VDDQ = "PMIC:SW",
 }
 props = { size = 0x2000000 } # 32 MiB
 

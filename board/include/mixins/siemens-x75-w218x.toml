@@ -9,6 +9,7 @@ type = "w218x"
 pins = {
 	VDDC = "GPU_CORE_SUPPLY:VOUT",
 	VDDR1 = "PMIC:VREG3",
+	I_VDD = "PMIC:VREGMEM1",
 	RESETB = "DIF_RESET",
 	CSB = "DIF_CS2",
 	WEB = "DIF_WR",

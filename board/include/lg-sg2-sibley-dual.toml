@@ -11,6 +11,8 @@ pins = {
 	WE = "EBU_WR",
 	"A[0..24]" = "EBU_A[0..24]",
 	"DQ[0..15]" = "EBU_AD[0..15]",
+	VCC = "PMIC:SW",
+	VCCQ = "PMIC:SW",
 }
 props = { vid = 0x0089, pid = 0x887E }
 

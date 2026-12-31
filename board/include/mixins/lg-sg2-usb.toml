@@ -19,5 +19,5 @@ accessories = {
 }
 
 [gpio.pull-resistors]
-RXD_0 = 1
-CTS_0 = 1
+RXD_0 = "PMIC:VINT"
+CTS_0 = "PMIC:VINT"

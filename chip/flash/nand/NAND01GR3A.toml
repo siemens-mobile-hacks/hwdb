@@ -16,3 +16,8 @@ erase-us = 2000
 ready = 5
 program = 10
 erase = 500
+
+[vcc-mv]
+min = 1700
+max = 1950
+absolute-max = 2700
