@@ -99,7 +99,17 @@ pins = {
 	VBAT = "BATTERY:VBAT",
 	AMUX_OUT = "HKAIN0",
 	VREG_MSMA = "VDD_A",
+	SPKR_IN_P = "AUXOP_AUXOL",
+	SPKR_IN_M = "AUXON_AUXOR",
 }
+
+[peripheral.EARPIECE]
+type = "speaker"
+pins = { A = "EAR1OP", B = "EAR1ON" }
+
+[peripheral.LOUDSPEAKER]
+type = "speaker"
+pins = { A = "PMIC:SPKR_OUT_P", B = "PMIC:SPKR_OUT_M" }
 
 # Sheet 13: PHONE_ON.
 [peripheral.POWER_KEY]
