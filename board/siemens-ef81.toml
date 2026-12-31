@@ -103,6 +103,11 @@ pins = {
 	SPKR_IN_M = "AUXON_AUXOR",
 }
 
+# Sheet 7: the microphone of the phone. MIC2 belongs to the headset.
+[peripheral.MICROPHONE]
+type = "microphone"
+pins = { A = "MIC1P", B = "MIC1N" }
+
 [peripheral.EARPIECE]
 type = "speaker"
 pins = { A = "EAR1OP", B = "EAR1ON" }
