@@ -45,9 +45,9 @@ sub genChip {
 	}
 
 	my @windows = map { [map { parseAnyInt($_) } @$_] } @{$cpu_meta->{soc_wiring}->{xbus_window} // []};
-	$add_table->("xbus_windows", "XbusWindow",
+	$add_table->("xbus_windows", "C166ChipXbusWindow",
 		[map { [sprintf("%d,", $_->[0]), sprintf("0x%04X,", $_->[1]), sprintf("0x%X", $_->[2])] } @windows]);
-	$add_table->("constants", "Constant", [getConstants($cpu_meta)]);
+	$add_table->("constants", "C166ChipConstant", [getConstants($cpu_meta)]);
 
 	my %realized;
 	my @modules;
@@ -59,7 +59,7 @@ sub genChip {
 		my $var = lc("${cpu}_${name}");
 		my @irqs = map { $module->{irqs}->{$_} } grep { exists $module->{irqs}->{$_} } @{$module->{irqs_needed}};
 
-		$tables .= genTable("Mmio", "${var}_mmio", [getRegisters($cpu_meta, $module)]);
+		$tables .= genTable("C166ChipMmio", "${var}_mmio", [getRegisters($cpu_meta, $module)]);
 		$tables .= "static const int ${var}_irqs[] = { ".join(", ", @irqs)." };\n\n" if @irqs;
 		push @modules, [
 			cString($name).",",
@@ -73,14 +73,14 @@ sub genChip {
 			@irqs ? "ARRAY_SIZE(${var}_irqs)" : "0",
 		];
 	}
-	$add_table->("modules", "Module", \@modules);
+	$add_table->("modules", "C166ChipModule", \@modules);
 
 	my @gpio_names = $realized{PORT} ? getSortedKeys($cpu_meta->gpios(), 'id') : ();
-	$add_table->("pads", "Pad", [map { [cString($_)] } @gpio_names]);
-	$add_table->("gpios", "GpioFunction", [map { getGpioFunctions($cpu_meta, $_, \%realized) } @gpio_names]);
-	$add_table->("dedicated_pins", "DedicatedPin", [getDedicatedPins($cpu_meta)]);
-	$add_table->("properties", "Property", [getProperties($cpu_meta, \%realized)]);
-	$add_table->("wires", "Wire", [getConnections($cpu_meta, \%realized)]);
+	$add_table->("pads", "C166ChipPad", [map { [cString($_)] } @gpio_names]);
+	$add_table->("gpios", "C166ChipGpioFunction", [map { getGpioFunctions($cpu_meta, $_, \%realized) } @gpio_names]);
+	$add_table->("dedicated_pins", "C166ChipDedicatedPin", [getDedicatedPins($cpu_meta)]);
+	$add_table->("properties", "IfxProperty", [getProperties($cpu_meta, \%realized)]);
+	$add_table->("wires", "IfxWire", [getWires($cpu_meta, \%realized, "IFX_WIRE_")]);
 
 	if ($cpu_meta->{soc}->{brom}) {
 		$chip .= sprintf("\t.brom_base = 0x%06X,\n", parseAnyInt(socValue($cpu_meta, "brom", 2)->[0]));
@@ -102,7 +102,7 @@ sub genChip {
 
 sub genTable {
 	my ($type, $var, $rows) = @_;
-	return "static const C166Chip$type $var\[] = {\n".printTable($rows, "\t{ ", " },")."};\n\n";
+	return "static const $type $var\[] = {\n".printTable($rows, "\t{ ", " },")."};\n\n";
 }
 
 sub getGpioFunctions {
@@ -135,13 +135,6 @@ sub checkGpioLine {
 	my ($cpu_meta, $module_name, $line) = @_;
 	my $module = $cpu_meta->{modules}->{$module_name} or die "Unknown module $module_name in $cpu_meta->{name}.cfg";
 	die "GPIO line $line not found in $module_name" if !grep { $_ eq $line } @{$module->{gpio_lines}};
-}
-
-sub getConnections {
-	my ($cpu_meta, $realized) = @_;
-	my $wiring = $cpu_meta->{soc_wiring};
-	die "$cpu_meta->{name}.cfg: only .connect is supported" if $wiring->{clock} || $wiring->{link};
-	return map { my ($_kind, @wire) = @$_; [@wire] } getWires($cpu_meta, $realized, "");
 }
 
 sub genBrom {
