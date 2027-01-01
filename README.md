@@ -42,7 +42,7 @@ Each module instance is a row `name addr type id clock bus irqs`.
 | `.property <module> <property> <value>` | SoC, DSP | Property of the QEMU model of a module, for the PMB887x and C166 chips and the DSP |
 | `.qemu <module> <model>` | SoC | QEMU model of a module instead of the one in its description, `-` for none |
 | `.xbus_window <window> <address> <size>` | SoC | Data addresses of the modules behind an X-Bus window |
-| `.xbus_ram <address> <size>` | SoC | RAM behind an X-Bus window, at an address of its `.xbus_window` |
+| `.xbus_ram <address> <module>` | SoC | RAM of a module behind an X-Bus window, at an address of its `.xbus_window` |
 | `.multi <vendor>/<MODULE>` | SoC | Register macros that take the base, for a module with one instance. Modules with several instances always get them. |
 | `.width 8\|16\|32` | module | Register width. For `IFX` modules it must match the ID: class `0xC0` is 32-bit, the others 16-bit. |
 | `.access 8\|16\|32` | module | Access width of the generated macros, needed where the SoC width does not fit, as for registers packed by 2 bytes |

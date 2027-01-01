@@ -93,9 +93,14 @@ sub genChip {
 		$chip .= sprintf("\t.sram_size = 0x%X,\n", $sram_size);
 	}
 	if ($cpu_meta->{soc}->{xbus_ram}) {
-		my ($xbus_ram_base, $xbus_ram_size) = map { parseAnyInt($_) } @{socValue($cpu_meta, "xbus_ram", 2)};
-		$chip .= sprintf("\t.xbus_ram_base = 0x%04X,\n", $xbus_ram_base);
-		$chip .= sprintf("\t.xbus_ram_size = 0x%X,\n", $xbus_ram_size);
+		my ($xbus_ram_base, $xbus_ram_module) = @{socValue($cpu_meta, "xbus_ram", 2)};
+		die "Unknown module $xbus_ram_module in $cpu.cfg" if !$realized{$xbus_ram_module};
+		$chip .= "\t.xbus_ram_module = ".cString($xbus_ram_module).",\n";
+		$chip .= sprintf("\t.xbus_ram_base = 0x%04X,\n", parseAnyInt($xbus_ram_base));
+	}
+	if (defined($cpu_meta->dspHardwareVersion())) {
+		$chip .= sprintf("\t.dsp_hardware_version = 0x%04X,\n", $cpu_meta->dspHardwareVersion());
+		$chip .= sprintf("\t.dsp_rom_version = 0x%04X,\n", $cpu_meta->dspRomVersion());
 	}
 	return "$tables$chip};\n\n";
 }
