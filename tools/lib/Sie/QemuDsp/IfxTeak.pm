@@ -2,7 +2,6 @@ package Sie::QemuDsp::IfxTeak;
 
 use warnings;
 use strict;
-use List::Util qw(max);
 use Sie::QemuSoc;
 use Sie::Utils;
 
@@ -53,13 +52,6 @@ sub getDspWires {
 	return getWires({ name => $version, soc_wiring => \%wiring }, \%devices, "IFX_WIRE_");
 }
 
-sub getPageMask {
-	my ($count) = @_;
-	my $mask = 0;
-	$mask = ($mask << 1) | 1 while $mask + 1 < $count;
-	return $mask;
-}
-
 sub genDspConfig {
 	my ($version, $cpu_meta) = @_;
 
@@ -76,14 +68,6 @@ sub genDspConfig {
 	@data_pages = ($data_fixed) if !@data_pages && $data_fixed;
 	die "Missing DSP $version data ROM" if !@data_pages;
 	my $data_rom_base = $data_fixed ? $data_fixed->{base} : $data_pages[0]->{base};
-
-	my $page_mask = getPageMask(max(scalar(@program_pages), scalar(@data_pages)));
-	my $program_page_shift = 0;
-	my $mask = $page_mask;
-	while ($mask != 0) {
-		$program_page_shift++;
-		$mask >>= 1;
-	}
 
 	my @modules = sort { $a->{base} <=> $b->{base} } values %{$cpu_meta->dspModules()};
 	die "Missing DSP $version modules" if !@modules;
@@ -135,8 +119,6 @@ sub genDspConfig {
 	$str .= "static const IfxDspConfig ${var}_config = {\n";
 	$str .= "\t.name = \"$version\",\n";
 	$str .= sprintf("\t.hardware_version = 0x%s,\n", $version);
-	$str .= sprintf("\t.page_field_mask = 0x%04X,\n", $page_mask);
-	$str .= sprintf("\t.program_page_shift = %u,\n", $program_page_shift);
 	$str .= sprintf("\t.program_rom_base = 0x%04X,\n", $program_rom->{base});
 	$str .= sprintf("\t.program_bank_base = 0x%04X,\n", $program_pages[0]->{base});
 	$str .= sprintf("\t.program_bank_count = %u,\n", scalar(@program_pages));
