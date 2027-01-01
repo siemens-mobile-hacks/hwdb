@@ -51,6 +51,7 @@ sub getProperties {
 }
 
 # One table row per .connect, .clock and .link of the SoC config.
+# A .link points to a device or to its child, such as a bus.
 sub getWires {
 	my ($cpu_meta, $realized, $kind_prefix) = @_;
 	my $cpu = $cpu_meta->{name};
@@ -60,7 +61,7 @@ sub getWires {
 			die "Invalid .$kind in $cpu.cfg: @$wire" if @$wire != 2;
 			my ($out_device, $out_line, $out_n) = parseEndpoint($cpu_meta, $wire->[0], $realized);
 			my ($in_device, $in_line, $in_n);
-			if ($kind eq "link") {
+			if ($kind eq "link" && $wire->[1] !~ /:/) {
 				($in_device) = parseEndpoint($cpu_meta, "$wire->[1]:-", $realized);
 				($in_line, $in_n) = ("", 0);
 			} else {

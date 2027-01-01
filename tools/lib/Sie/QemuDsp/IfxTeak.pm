@@ -4,6 +4,7 @@ use warnings;
 use strict;
 use List::Util qw(max);
 use Sie::QemuSoc;
+use Sie::Utils;
 
 # The DSP configurations in hw/ifx/dsp, one per DSP hardware version of dsp/ifx-teak.
 sub generate {
@@ -41,15 +42,15 @@ sub getDspPages {
 	return @pages;
 }
 
-sub getDspPeripheralMemory {
-	my ($cpu_meta, $module) = @_;
-	return getDspMemory($cpu_meta, "D", "DEMODULATOR_RAM") if $module->{definition} eq "BASEBAND";
+# The module clock of each block and the wires of the .cfg file. EXT is the boundary of the DSP, CORE is the processor.
+sub getDspWires {
+	my ($version, $cpu_meta, @modules) = @_;
+	my %wiring = %{$cpu_meta->{dsp_wiring}};
+	my @module_clocks = map { ["EXT:$_->{clock}", "$_->{name}:CLK"] } @modules;
+	$wiring{clock} = [@module_clocks, @{$wiring{clock} // []}];
 
-	for my $name ($module->{name}."_RAM", $module->{base_name}."_RAM") {
-		my @matches = grep { $_->{space} eq "D" && $_->{name} eq $name } @{$cpu_meta->dspMemory()};
-		return $matches[0] if @matches == 1;
-	}
-	return undef;
+	my %devices = map { $_ => 1 } "EXT", "CORE", map { $_->{name} } @modules;
+	return getWires({ name => $version, soc_wiring => \%wiring }, \%devices, "IFX_WIRE_");
 }
 
 sub getPageMask {
@@ -84,38 +85,52 @@ sub genDspConfig {
 		$mask >>= 1;
 	}
 
-	my @modules = values %{$cpu_meta->dspModules()};
+	my @modules = sort { $a->{base} <=> $b->{base} } values %{$cpu_meta->dspModules()};
 	die "Missing DSP $version modules" if !@modules;
 	my $registers = getDspMemory($cpu_meta, "D", "REGISTERS");
 
 	my $str = "static const IfxDspPeripheralConfig ${var}_peripherals[] = {\n";
-	for my $module (sort { $a->{base} <=> $b->{base} } @modules) {
-		die "DSP $version module $module->{name} is outside of the registers" if $module->{base} < $registers->{base} ||
-			$module->{base} + $module->{size} > $registers->{base} + $registers->{size};
-		my $memory = getDspPeripheralMemory($cpu_meta, $module);
-
-		# Version and numeric suffixes select register layouts, not QEMU peripheral implementations.
-		my $type = $module->{definition};
-		my $version = $type =~ s/v([0-9]+)$// ? $1 : 0;
-		$type =~ s/_[0-9]+$//;
+	my $module_end = $registers->{base};
+	for my $module (@modules) {
+		die "DSP $version module $module->{name} has no .qemu type" if !$module->{qemu};
+		die "DSP $version module $module->{name} has no clock" if !$module->{clock};
+		die "DSP $version module $module->{name} overlaps another module" if $module->{base} < $module_end;
+		$module_end = $module->{base} + $module->{size};
+		die "DSP $version module $module->{name} is outside of the registers"
+			if $module_end > $registers->{base} + $registers->{size};
+		my $memory = $module->{ram} ? getDspMemory($cpu_meta, "D", $module->{ram}) : undef;
+		my ($layout) = $module->{definition} =~ /v([0-9]+)$/;
 
 		$str .= "\t{\n";
 		$str .= "\t\t.name = \"$module->{name}\",\n";
-		$str .= "\t\t.type = IFX_DSP_PERIPHERAL_$type,\n";
-		$str .= "\t\t.version = $version,\n" if $version;
+		$str .= "\t\t.type = \"$module->{qemu}\",\n";
+		$str .= "\t\t.version = $layout,\n" if $layout;
 		$str .= sprintf("\t\t.base = 0x%04X,\n", $module->{base});
 		$str .= sprintf("\t\t.size = 0x%04X,\n", $module->{size});
-		$str .= sprintf("\t\t.ram_base = 0x%04X,\n", $memory ? $memory->{base} : 0);
-		$str .= sprintf("\t\t.ram_size = 0x%04X,\n", $memory ? $memory->{size} : 0);
-		$str .= "\t\t.ram_bits = $memory->{bits},\n" if $memory;
+		if ($memory) {
+			$str .= sprintf("\t\t.ram_base = 0x%04X,\n", $memory->{base});
+			$str .= sprintf("\t\t.ram_size = 0x%04X,\n", $memory->{size});
+			$str .= "\t\t.ram_bits = $memory->{bits},\n";
+		}
 		$str .= "\t\t.regs = &ifx_dsp_".lc($module->{definition})."_debug_regs,\n";
 		$str .= "\t},\n";
 	}
 	$str .= "};\n\n";
 
+	my @wires = getDspWires($version, $cpu_meta, @modules);
+	$str .= "static const IfxWire ${var}_wires[] = {\n".printTable(\@wires, "\t{ ", " },")."};\n\n";
+
+	my @externals;
+	for my $external (@{$cpu_meta->{dsp_wiring}->{external} // []}) {
+		my ($name, $index) = @$external;
+		die "Invalid .external in $version.cfg: @$external" if @$external != 2 || !$cpu_meta->dspModules()->{$name};
+		push @externals, "\t{ ".cString($name).", $index },\n";
+	}
+	$str .= "static const IfxDspExternal ${var}_externals[] = {\n".join("", @externals)."};\n\n" if @externals;
+
 	my @waits = map { sprintf("\t{ 0x%04X, 0x%04X, %u },\n", $_->{base}, $_->{size}, $_->{wait}) }
 		grep { $_->{space} eq "D" && $_->{wait} } @{$cpu_meta->dspMemory()};
-	$str .= "static const IfxDspWaitRegion ${var}_wait_regions[] = {\n".join("", @waits)."};\n\n";
+	$str .= "static const IfxDspWaitRegion ${var}_wait_regions[] = {\n".join("", @waits)."};\n\n" if @waits;
 
 	$str .= "static const IfxDspConfig ${var}_config = {\n";
 	$str .= "\t.name = \"$version\",\n";
@@ -136,8 +151,16 @@ sub genDspConfig {
 	$str .= sprintf("\t.mmio_size = 0x%04X,\n", $registers->{size});
 	$str .= "\t.peripherals = ${var}_peripherals,\n";
 	$str .= "\t.peripheral_count = ARRAY_SIZE(${var}_peripherals),\n";
-	$str .= "\t.wait_regions = ${var}_wait_regions,\n";
-	$str .= "\t.wait_region_count = ARRAY_SIZE(${var}_wait_regions),\n";
+	$str .= "\t.wires = ${var}_wires,\n";
+	$str .= "\t.wire_count = ARRAY_SIZE(${var}_wires),\n";
+	if (@externals) {
+		$str .= "\t.externals = ${var}_externals,\n";
+		$str .= "\t.external_count = ARRAY_SIZE(${var}_externals),\n";
+	}
+	if (@waits) {
+		$str .= "\t.wait_regions = ${var}_wait_regions,\n";
+		$str .= "\t.wait_region_count = ARRAY_SIZE(${var}_wait_regions),\n";
+	}
 	$str .= "};\n\n";
 	return $str;
 }

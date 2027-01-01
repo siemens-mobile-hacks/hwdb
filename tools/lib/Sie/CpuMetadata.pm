@@ -28,6 +28,7 @@ sub new {
 		monitor_signals => [],
 		soc => {},
 		soc_wiring => {},
+		dsp_wiring => {},
 	} => $class;
 	
 	$self->{common} = $self->loadCommonRegs();
@@ -488,7 +489,8 @@ sub cleanConfigLine {
 	return $line;
 }
 
-# The DSP is described in dsp/<family>/<hardware version>.cfg: its memory map and where its peripherals sit.
+# The DSP is described in dsp/<family>/<hardware version>.cfg: its memory map, where its peripherals sit and how they are
+# wired.
 sub loadDsp {
 	my ($self) = @_;
 	my $version = sprintf("%04X", $self->{dsp_hardware_version});
@@ -516,13 +518,17 @@ sub loadDsp {
 				bits		=> parseAnyInt($bits // 16),
 			};
 		} elsif ($line =~ /^\.dsp_module/) {
-			my ($key, $name, $base, $definition) = split("\t", $line);
+			my ($key, $name, $base, $definition, $clock, $ram) = split("\t", $line);
 			die "Invalid DSP module: $line" if !defined($definition);
 			push @{$self->{available_dsp_modules}}, {
 				name		=> $name,
 				base		=> parseAnyInt($base),
 				definition	=> $definition,
+				clock		=> $clock,
+				ram			=> ($ram // "-") eq "-" ? undef : $ram,
 			};
+		} elsif ($line =~ /^\.(connect|clock|link|external)\s+(.+)$/) {
+			push @{$self->{dsp_wiring}->{$1}}, [split(/\s+/, $2)];
 		} else {
 			die "Unexpected line in $file: $line";
 		}
@@ -544,6 +550,8 @@ sub loadDspModules {
 		$module->{base} = $def->{base};
 		$module->{name} = $def->{name};
 		$module->{definition} = $def->{definition};
+		$module->{clock} = $def->{clock};
+		$module->{ram} = $def->{ram};
 		$self->{dsp_modules}->{$def->{name}} = $module;
 	}
 }

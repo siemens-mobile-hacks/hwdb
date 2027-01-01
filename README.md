@@ -11,7 +11,7 @@ Hardware descriptions of Siemens-era phones and their chips, and the generators 
 | `ip/ifx/16/`, `ip/ifx/32/` | Registers of the Infineon modules by register width |
 | `ip/ifx-dsp/` | Registers of the Infineon DSP peripherals |
 | `ip/ati-xtensa/` | Registers of the ATI Imageon media DSP blocks (per-core control, mailbox, memory bridge, semaphores, debug) |
-| `dsp/<family>/<hardware version>.cfg` | DSP memory map and peripheral placement |
+| `dsp/<family>/<hardware version>.cfg` | DSP memory map, peripheral placement and wiring |
 | `chip/<class>/<CHIP>.cfg` | Registers of external chips |
 | `chip/flash/cfi/` | Flash CFI dumps |
 | `chip/flash/nand/` | NAND flash chips: ID, geometry, delays and supply limits |
