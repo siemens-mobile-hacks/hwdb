@@ -160,7 +160,7 @@ sub genChip {
 
 	my @properties = getProperties($cpu_meta, \%realized);
 	if (@properties) {
-		$str .= "static const Pmb887xChipProperty ${cpu}_properties[] = {\n";
+		$str .= "static const IfxProperty ${cpu}_properties[] = {\n";
 		$str .= printTable(\@properties, "\t{ ", " },");
 		$str .= "};\n\n";
 	}

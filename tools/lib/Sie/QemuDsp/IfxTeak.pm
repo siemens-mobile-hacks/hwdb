@@ -41,15 +41,19 @@ sub getDspPages {
 	return @pages;
 }
 
-# The module clock of each block and the wires of the .cfg file. EXT is the boundary of the DSP, CORE is the processor.
-sub getDspWires {
+# The wires and the properties of the .cfg file with the module clock of each block and the ID that the block DSP reports.
+# EXT is the boundary of the DSP, CORE is the processor.
+sub getDspWiring {
 	my ($version, $cpu_meta, @modules) = @_;
 	my %wiring = %{$cpu_meta->{dsp_wiring}};
 	my @module_clocks = map { ["EXT:$_->{clock}", "$_->{name}:CLK"] } @modules;
 	$wiring{clock} = [@module_clocks, @{$wiring{clock} // []}];
+	$wiring{property} = [["DSP", "id", "0x$version"], @{$wiring{property} // []}];
 
-	my %devices = map { $_ => 1 } "EXT", "CORE", map { $_->{name} } @modules;
-	return getWires({ name => $version, soc_wiring => \%wiring }, \%devices, "IFX_WIRE_");
+	my %blocks = map { $_->{name} => 1 } @modules;
+	my %devices = (%blocks, EXT => 1, CORE => 1);
+	my $description = { name => $version, soc_wiring => \%wiring };
+	return ([getWires($description, \%devices, "IFX_WIRE_")], [getProperties($description, \%blocks)]);
 }
 
 sub genDspConfig {
@@ -84,12 +88,10 @@ sub genDspConfig {
 		die "DSP $version module $module->{name} is outside of the registers"
 			if $module_end > $registers->{base} + $registers->{size};
 		my $memory = $module->{ram} ? getDspMemory($cpu_meta, "D", $module->{ram}) : undef;
-		my ($layout) = $module->{definition} =~ /v([0-9]+)$/;
 
 		$str .= "\t{\n";
 		$str .= "\t\t.name = \"$module->{name}\",\n";
 		$str .= "\t\t.type = \"$module->{qemu}\",\n";
-		$str .= "\t\t.version = $layout,\n" if $layout;
 		$str .= sprintf("\t\t.base = 0x%04X,\n", $module->{base});
 		$str .= sprintf("\t\t.size = 0x%04X,\n", $module->{size});
 		if ($memory) {
@@ -102,8 +104,9 @@ sub genDspConfig {
 	}
 	$str .= "};\n\n";
 
-	my @wires = getDspWires($version, $cpu_meta, @modules);
-	$str .= "static const IfxWire ${var}_wires[] = {\n".printTable(\@wires, "\t{ ", " },")."};\n\n";
+	my ($wires, $properties) = getDspWiring($version, $cpu_meta, @modules);
+	$str .= "static const IfxWire ${var}_wires[] = {\n".printTable($wires, "\t{ ", " },")."};\n\n";
+	$str .= "static const IfxProperty ${var}_properties[] = {\n".printTable($properties, "\t{ ", " },")."};\n\n";
 
 	my @externals;
 	for my $external (@{$cpu_meta->{dsp_wiring}->{external} // []}) {
@@ -119,7 +122,6 @@ sub genDspConfig {
 
 	$str .= "static const IfxDspConfig ${var}_config = {\n";
 	$str .= "\t.name = \"$version\",\n";
-	$str .= sprintf("\t.hardware_version = 0x%s,\n", $version);
 	$str .= sprintf("\t.program_rom_base = 0x%04X,\n", $program_rom->{base});
 	$str .= sprintf("\t.program_bank_base = 0x%04X,\n", $program_pages[0]->{base});
 	$str .= sprintf("\t.program_bank_count = %u,\n", scalar(@program_pages));
@@ -137,6 +139,8 @@ sub genDspConfig {
 	$str .= "\t.peripheral_count = ARRAY_SIZE(${var}_peripherals),\n";
 	$str .= "\t.wires = ${var}_wires,\n";
 	$str .= "\t.wire_count = ARRAY_SIZE(${var}_wires),\n";
+	$str .= "\t.properties = ${var}_properties,\n";
+	$str .= "\t.property_count = ARRAY_SIZE(${var}_properties),\n";
 	if (@externals) {
 		$str .= "\t.externals = ${var}_externals,\n";
 		$str .= "\t.external_count = ARRAY_SIZE(${var}_externals),\n";

@@ -527,7 +527,7 @@ sub loadDsp {
 				clock		=> $clock,
 				ram			=> ($ram // "-") eq "-" ? undef : $ram,
 			};
-		} elsif ($line =~ /^\.(connect|clock|link|external)\s+(.+)$/) {
+		} elsif ($line =~ /^\.(connect|clock|link|property|external)\s+(.+)$/) {
 			push @{$self->{dsp_wiring}->{$1}}, [split(/\s+/, $2)];
 		} else {
 			die "Unexpected line in $file: $line";
