@@ -57,6 +57,7 @@ sub genDspConfig {
 
 	my $var = "dsp_".lc($version);
 	my $program_rom = getDspMemory($cpu_meta, "P", "PROM_FIXED");
+	my $x_ram = getDspMemory($cpu_meta, "D", "XRAM");
 	my $shared_ram = getDspMemory($cpu_meta, "D", "SHARED_RAM");
 	my $y_ram = getDspMemory($cpu_meta, "D", "YRAM");
 	my @program_pages = getDspPages($cpu_meta, "P", "PROM_PAGE");
@@ -126,6 +127,7 @@ sub genDspConfig {
 	$str .= sprintf("\t.data_bank_base = 0x%04X,\n", $data_pages[0]->{base});
 	$str .= sprintf("\t.data_bank_size = 0x%04X,\n", $data_pages[0]->{size});
 	$str .= sprintf("\t.data_bank_count = %u,\n", scalar(@data_pages));
+	$str .= sprintf("\t.x_ram_size = 0x%04X,\n", $x_ram->{size});
 	$str .= sprintf("\t.shared_base = 0x%04X,\n", $shared_ram->{base});
 	$str .= sprintf("\t.shared_size = 0x%04X,\n", $shared_ram->{size});
 	$str .= sprintf("\t.y_space_base = 0x%04X,\n", $y_ram->{base});
