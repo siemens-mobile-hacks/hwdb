@@ -165,8 +165,8 @@ sub genChip {
 		$str .= "};\n\n";
 	}
 
-	my @wires = getWires($cpu_meta, \%realized, "PMB887X_CHIP_");
-	$str .= "static const Pmb887xChipWire ${cpu}_wires[] = {\n";
+	my @wires = getWires($cpu_meta, \%realized, "IFX_WIRE_");
+	$str .= "static const IfxWire ${cpu}_wires[] = {\n";
 	$str .= printTable(\@wires, "\t{ ", " },");
 	$str .= "};\n\n";
 
