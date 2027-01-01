@@ -57,7 +57,7 @@ sub appendCpuMap {
 	return if !@{$cpu_meta->dspMemory()} && !keys %{$cpu_meta->dspModules()};
 
 	push @$header, "// ".uc($cpu_meta->{name})." TeakLite memory map";
-	for my $memory (@{$cpu_meta->dspMemory()}) {
+	for my $memory (grep { $_->{type} ne "MMIO" } @{$cpu_meta->dspMemory()}) {
 		push @$header, ["#define", $prefix.$memory->{name}."_BASE", sprintf("0x%04X", $memory->{base})];
 		push @$header, ["#define", $prefix.$memory->{name}."_SIZE", sprintf("0x%04X", $memory->{size})];
 	}

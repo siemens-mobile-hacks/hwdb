@@ -2,7 +2,7 @@ package Sie::QemuDsp::IfxTeak;
 
 use warnings;
 use strict;
-use List::Util qw(min max);
+use List::Util qw(max);
 use Sie::QemuSoc;
 
 # The DSP configurations in hw/ifx/dsp, one per DSP hardware version of dsp/ifx-teak.
@@ -86,12 +86,12 @@ sub genDspConfig {
 
 	my @modules = values %{$cpu_meta->dspModules()};
 	die "Missing DSP $version modules" if !@modules;
-	my $mmio_base = min(map { $_->{base} } @modules) & ~0xFF;
-	my $mmio_end = max(map { $_->{base} + $_->{size} } @modules);
-	$mmio_end = ($mmio_end + 0xFF) & ~0xFF;
+	my $registers = getDspMemory($cpu_meta, "D", "REGISTERS");
 
 	my $str = "static const IfxDspPeripheralConfig ${var}_peripherals[] = {\n";
 	for my $module (sort { $a->{base} <=> $b->{base} } @modules) {
+		die "DSP $version module $module->{name} is outside of the registers" if $module->{base} < $registers->{base} ||
+			$module->{base} + $module->{size} > $registers->{base} + $registers->{size};
 		my $memory = getDspPeripheralMemory($cpu_meta, $module);
 
 		# Version and numeric suffixes select register layouts, not QEMU peripheral implementations.
@@ -107,10 +107,15 @@ sub genDspConfig {
 		$str .= sprintf("\t\t.size = 0x%04X,\n", $module->{size});
 		$str .= sprintf("\t\t.ram_base = 0x%04X,\n", $memory ? $memory->{base} : 0);
 		$str .= sprintf("\t\t.ram_size = 0x%04X,\n", $memory ? $memory->{size} : 0);
+		$str .= "\t\t.ram_bits = $memory->{bits},\n" if $memory;
 		$str .= "\t\t.regs = &ifx_dsp_".lc($module->{definition})."_debug_regs,\n";
 		$str .= "\t},\n";
 	}
 	$str .= "};\n\n";
+
+	my @waits = map { sprintf("\t{ 0x%04X, 0x%04X, %u },\n", $_->{base}, $_->{size}, $_->{wait}) }
+		grep { $_->{space} eq "D" && $_->{wait} } @{$cpu_meta->dspMemory()};
+	$str .= "static const IfxDspWaitRegion ${var}_wait_regions[] = {\n".join("", @waits)."};\n\n";
 
 	$str .= "static const IfxDspConfig ${var}_config = {\n";
 	$str .= "\t.name = \"$version\",\n";
@@ -127,10 +132,12 @@ sub genDspConfig {
 	$str .= sprintf("\t.shared_base = 0x%04X,\n", $shared_ram->{base});
 	$str .= sprintf("\t.shared_size = 0x%04X,\n", $shared_ram->{size});
 	$str .= sprintf("\t.y_space_base = 0x%04X,\n", $y_ram->{base});
-	$str .= sprintf("\t.mmio_base = 0x%04X,\n", $mmio_base);
-	$str .= sprintf("\t.mmio_size = 0x%04X,\n", $mmio_end - $mmio_base);
+	$str .= sprintf("\t.mmio_base = 0x%04X,\n", $registers->{base});
+	$str .= sprintf("\t.mmio_size = 0x%04X,\n", $registers->{size});
 	$str .= "\t.peripherals = ${var}_peripherals,\n";
 	$str .= "\t.peripheral_count = ARRAY_SIZE(${var}_peripherals),\n";
+	$str .= "\t.wait_regions = ${var}_wait_regions,\n";
+	$str .= "\t.wait_region_count = ARRAY_SIZE(${var}_wait_regions),\n";
 	$str .= "};\n\n";
 	return $str;
 }
