@@ -44,7 +44,13 @@ pins = {
 	TWI_CLK = "I2C_CLK",
 	TWI_DATA = "I2C_DAT",
 	TWI_INT = "I2C_IRQ",
+	DAO = "I2SDAO",
 }
+
+# Diagram set C60, sheet 6: the nets EPP1 and EPN1. The only speaker of the phone is also the ringer.
+[peripheral.LOUDSPEAKER]
+type = "speaker"
+pins = { A = "PMIC:MONO1", B = "PMIC:MONO2" }
 
 # Diagram set C60, sheet 9: X191 is the SIM card reader on CCVCC, CCRST, CCCLK and CCIO.
 # The card stays off: the SIM module of the PMB7850 and the SIM regulator of the D0950 have no model.
@@ -56,6 +62,9 @@ CS0 = "CS_FLASH_1"
 CS1 = "CS_SRAM"
 RESET_IN = "RESET_2V9"
 P4_1 = "WA_DOG"
+P4_5 = "I2SDAO"
+P4_6 = "I2SCAO"
+P4_7 = "I2SWAO"
 P6_12 = "I2C_CLK"
 P6_13 = "I2C_DAT"
 P7_3 = "RX"

@@ -98,6 +98,7 @@ sub genDspConfig {
 			$str .= sprintf("\t\t.ram_base = 0x%04X,\n", $memory->{base});
 			$str .= sprintf("\t\t.ram_size = 0x%04X,\n", $memory->{size});
 			$str .= "\t\t.ram_bits = $memory->{bits},\n";
+			$str .= sprintf("\t\t.ram_period = 0x%04X,\n", $memory->{period}) if $memory->{period};
 		}
 		$str .= "\t\t.regs = &ifx_dsp_".lc($module->{definition})."_debug_regs,\n";
 		$str .= "\t},\n";

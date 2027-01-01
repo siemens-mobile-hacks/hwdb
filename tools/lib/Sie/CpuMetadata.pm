@@ -505,7 +505,7 @@ sub loadDsp {
 		next if !length($line);
 
 		if ($line =~ /^\.dsp_memory/) {
-			my ($key, $space, $name, $base, $size, $type, $page, $wait, $bits) = split("\t", $line);
+			my ($key, $space, $name, $base, $size, $type, $page, $wait, $bits, $period) = split("\t", $line);
 			die "Invalid DSP memory: $line" if !defined($page);
 			push @{$self->{dsp_memory}}, {
 				space		=> $space,
@@ -516,6 +516,7 @@ sub loadDsp {
 				page		=> $page eq '-' ? undef : parseAnyInt($page),
 				wait		=> parseAnyInt($wait // 0),
 				bits		=> parseAnyInt($bits // 16),
+				period		=> parseAnyInt($period // 0),
 			};
 		} elsif ($line =~ /^\.dsp_module/) {
 			my ($key, $name, $base, $definition, $clock, $ram) = split("\t", $line);
