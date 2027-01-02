@@ -52,6 +52,20 @@ pins = {
 type = "speaker"
 pins = { A = "PMIC:MONO1", B = "PMIC:MONO2" }
 
+# Diagram set C60, sheet 9: X251 is the display connector.
+# Sheet 4 names the pad of LCD_RESET CC00IO without a port bit. Measured on a C60: a low pulse on P4.2 clears the picture.
+[peripheral.LCD0]
+type = "lm15sgfnz07"
+pins = {
+	CS = "LCD_CS",
+	CD = "LCD_RS",
+	SCLK = "LCD_CLK",
+	SDI = "LCD_DAT",
+	RESET = "LCD_RESET",
+	VDDIO = "PMIC:VREG1",
+	VCI = "PMIC:VREG1",
+}
+
 # Diagram set C60, sheet 9: X191 is the SIM card reader on CCVCC, CCRST, CCCLK and CCIO.
 # The card stays off: the SIM module of the PMB7850 and the SIM regulator of the D0950 have no model.
 [peripheral.SIM_SLOT]
@@ -63,6 +77,7 @@ CS1 = "CS_SRAM"
 RESET_IN = "RESET_2V9"
 P3_11 = "LCD_CS"
 P4_1 = "WA_DOG"
+P4_2 = "LCD_RESET"
 P4_5 = "I2SDAO"
 P4_6 = "I2SCAO"
 P4_7 = "I2SWAO"
