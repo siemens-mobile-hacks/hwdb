@@ -61,6 +61,7 @@ type = "iso7816-slot"
 CS0 = "CS_FLASH_1"
 CS1 = "CS_SRAM"
 RESET_IN = "RESET_2V9"
+P3_11 = "LCD_CS"
 P4_1 = "WA_DOG"
 P4_5 = "I2SDAO"
 P4_6 = "I2SCAO"
@@ -69,7 +70,10 @@ P6_12 = "I2C_CLK"
 P6_13 = "I2C_DAT"
 P7_3 = "RX"
 P7_4 = "TX"
+P7_5 = "LCD_CLK"
+P7_7 = "LCD_DAT"
 P8_2 = "I2C_IRQ"
+P8_13 = "LCD_RS"
 
 [gpio.pull-resistors]
 I2C_CLK = "PMIC:VREG1"
@@ -77,3 +81,6 @@ I2C_DAT = "PMIC:VREG1"
 # Hardware version pins, measured on a C60. P7_12 and P8_14 are low.
 P3_10 = 1
 P7_10 = 1
+# The firmware reads the display type from these lines before it drives them. Measured on a C60 with its display; LCD_DAT is low.
+LCD_CLK = 1
+LCD_RS = 1
