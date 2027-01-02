@@ -71,10 +71,62 @@ pins = {
 [peripheral.SIM_SLOT]
 type = "iso7816-slot"
 
+# Diagram set C60, sheet 8: the key matrix. The power key connects KB7 to GND. It is the key that ends a call.
+# KB7 reaches the pad KP7 through the diode V151.
+[peripheral.KEYPAD_MATRIX]
+type = "key-matrix"
+pins = {
+	IN0 = "KB0",
+	IN2 = "KB2",
+	IN3 = "KB3",
+	IN4 = "KB4",
+	IN5 = "KB5",
+	IN10 = "GND",
+	OUT6 = "KB6",
+	OUT7 = "KB7",
+	OUT8 = "KB8",
+	OUT9 = "KB9",
+}
+# keys.NAME = [out, in]
+keys.END_CALL		= [7, 10]
+keys.SEND			= [9, 0]
+keys.SOFT_LEFT		= [6, 0]
+keys.SOFT_RIGHT		= [8, 0]
+
+keys.NAV_UP			= [6, 3]
+keys.NAV_RIGHT		= [6, 5]
+keys.NAV_LEFT		= [6, 4]
+keys.NAV_DOWN		= [6, 2]
+
+keys.NUM1			= [9, 4]
+keys.NUM2			= [8, 4]
+keys.NUM3			= [7, 4]
+
+keys.NUM4			= [9, 3]
+keys.NUM5			= [8, 3]
+keys.NUM6			= [7, 3]
+
+keys.NUM7			= [9, 2]
+keys.NUM8			= [8, 2]
+keys.NUM9			= [7, 2]
+
+keys.STAR			= [9, 5]
+keys.NUM0			= [8, 5]
+keys.HASH			= [7, 5]
+
 [gpio.aliases]
 CS0 = "CS_FLASH_1"
 CS1 = "CS_SRAM"
 RESET_IN = "RESET_2V9"
+P3_0 = "KB0"
+P3_2 = "KB2"
+P3_3 = "KB3"
+P3_4 = "KB4"
+P3_5 = "KB5"
+P3_6 = "KB6"
+P3_7 = "KB7"
+P3_8 = "KB8"
+P3_9 = "KB9"
 P3_11 = "LCD_CS"
 P4_1 = "WA_DOG"
 P4_2 = "LCD_RESET"
@@ -93,9 +145,17 @@ P8_13 = "LCD_RS"
 [gpio.pull-resistors]
 I2C_CLK = "PMIC:VREG1"
 I2C_DAT = "PMIC:VREG1"
-# Hardware version pins, measured on a C60. P7_12 and P8_14 are low.
-P3_10 = 1
+# R395 pulls the line of the power key up to VDD_RTC.
+KB7 = 1
+# Hardware version pin, measured on a C60. P7_12 and P8_14 are low, P3_10 has a pull-up in the CPU.
 P7_10 = 1
 # The firmware reads the display type from these lines before it drives them. Measured on a C60 with its display; LCD_DAT is low.
 LCD_CLK = 1
 LCD_RS = 1
+
+[startup.ONLINE]
+duration = 5
+keys = ["END_CALL"]
+
+[startup.OFFLINE]
+keys = []

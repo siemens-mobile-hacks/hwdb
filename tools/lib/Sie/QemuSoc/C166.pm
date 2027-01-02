@@ -11,6 +11,12 @@ my %GPIO_DIRECTIONS = (
 	IO	=> "PIN_PAD_INPUT | PIN_PAD_OUTPUT",
 );
 
+my %IDLE_LEVELS = (
+	""			=> -1,
+	pullup		=> 1,
+	pulldown	=> 0,
+);
+
 # The SoC tables in hw/ifx16/soc.
 sub generate {
 	my ($qemu_root, @cpus) = @_;
@@ -119,7 +125,8 @@ sub getGpioFunctions {
 		checkGpioLine($cpu_meta, $module_name, $line);
 		push @functions, [
 			cString($gpio_name).",", "$alt->{id},", cString($module_name).",", cString($line).",",
-			$GPIO_DIRECTIONS{$alt->{flags}},
+			"$GPIO_DIRECTIONS{$alt->{flags}},",
+			$IDLE_LEVELS{$cpu_meta->{modules}->{$module_name}->{gpio_line_pulls}->{$line} // ""},
 		];
 	}
 	return @functions;
